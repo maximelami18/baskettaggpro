@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-11-28-664";
+var APP_VERSION = "2026-11-28-666";
 var _SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtdXZpcndidHBmbGl6eHVwd2JyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3MTI1MDEsImV4cCI6MjA5MDI4ODUwMX0.fFQaF-zP9dzcWITJDf6GBmvu0pdcuvlaUz0A0qW0kfo";
 var _LICENCE_KEY='btp_licence';
 var _MACHINE_KEY='btp_machine';
@@ -31513,7 +31513,7 @@ window.anClose=function(){var o=document.getElementById('anOv');if(o)o.remove();
 window.schAnim=function(schs,title){schs=(schs||[]).filter(function(s){return s&&((s.items&&s.items.length)||s.img);});
   if(!schs.length){toast('Rien à animer : dessine d\'abord un schéma','red');return;}
   var old=document.getElementById('anOv');if(old)old.remove();AN={sch:anPrep(schs),mode:anHasSteps(schs)?'step':'sim',speed:1,g:0,playing:true,last:0};anBuild();
-  var o=document.createElement('div');o.id='anOv';o.style.cssText='position:fixed;inset:0;z-index:950;background:var(--bg);overflow:auto;padding:14px 18px;color:var(--txt);';
+  var o=document.createElement('div');o.id='anOv';o.style.cssText='position:fixed;inset:0;z-index:1100;background:var(--bg);overflow:auto;padding:14px 18px;color:var(--txt);';
   o.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><button class="btn bg bsm" onclick="anClose()">✕ Fermer</button><b style="font-size:18px;">▶ '+E(title||'Système')+'</b></div>'
     +'<canvas id="anCv" width="1000" height="720" style="width:100%;max-width:1000px;background:#fff;border-radius:10px;display:block;"></canvas>'
     +'<div id="anCap" style="max-width:1000px;margin:8px 0;font-size:14px;"></div>'
@@ -33467,7 +33467,7 @@ function pbOldHtml(){var l=DB.pbFilters||[];
 window.cxPbHtml=function(){cxLists();return cxClsBlock('Attaque / Défense','pbCote','préréglé · modifiable',COL.cote)+cxClsBlock('Type','pbType','100 % à toi',COL.type,'ex : Remise en jeu, Tir en fin de match…')+cxClsBlock('Pour qui','pbPour','préréglé · modifiable',COL.quoi,'Les 5 postes sont déjà là.')+cxClsBlock('Profil','pbProfil','100 % à toi',COL.pro,'Rattaché à un poste, ex : Poste 2 · Créateur / Shooteur')+pbOldHtml();};
 window.cxPbSet=function(){cxMoX();var o=document.getElementById('cxPbM');if(o)o.remove();o=document.createElement('div');o.id='cxPbM';o.className='cxm';o.style.zIndex=99980;
   o.addEventListener('mousedown',function(e){if(e.target===o)cxPbClose();});
-  o.innerHTML='<div style="width:780px;"><div style="display:flex;align-items:center;margin-bottom:4px;"><h2 style="margin:0;flex:1;">Régler mes thématiques</h2><button class="btn bg bsm" style="width:34px;height:34px;padding:0;" onclick="cxPbClose()">✕</button></div><div style="font-size:13px;color:var(--txt3);margin-bottom:14px;">Les listes qui te servent à ranger tes systèmes : Attaque / Défense, Type, Pour qui, Profil.</div><div id="cxPbBody">'+cxPbHtml()+'</div></div>';
+  o.innerHTML='<div style="width:780px;"><div style="display:flex;align-items:center;margin-bottom:4px;"><h2 style="margin:0;flex:1;">Régler mes thématiques</h2><button class="btn bg bsm" style="width:34px;height:34px;padding:0;" onclick="cxPbClose()">✕</button></div><div style="font-size:13px;color:var(--txt3);margin-bottom:14px;">Les listes qui te servent à ranger tes systèmes : Attaque / Défense et Type de jeu.</div><div id="cxPbBody">'+cxPbHtml()+'</div></div>';
   document.body.appendChild(o);};
 window.cxPbClose=function(){var o=document.getElementById('cxPbM');if(o)o.remove();try{renderPlaybookPage();}catch(e){}};
 window.cxPbOldDel=function(id){var g=(DB.pbFilters||[]).filter(function(x){return x.id==id;})[0];if(!g)return;
@@ -33478,6 +33478,91 @@ window.cxPbOldDel=function(id){var g=(DB.pbFilters||[]).filter(function(x){retur
 window.xvSyPAdd=function(k,f,single){pxFlush();var fl=[{k:'n',label:'Nom',ph:'Nouvel élément'}],ps=SY.ppour.map(posteOf).filter(Boolean);
   if(k==='pbProfil'&&ps.length!=1)fl.push({k:'p',label:'Rattaché à quel poste ?',type:'seg',opts:POSTES,val:'2'});
   cxAsk('Ajouter un élément',fl,'Ajouter',function(v){var po=k==='pbProfil'?(ps.length==1?ps[0]:(parseInt(v.p)||null)):null;var it={id:'i'+nid(),name:v.n.trim(),poste:po};pL(k).push(it);saveDB();if(single)SY[f]=it.id;else{SY[f]=SY[f]||[];SY[f].push(it.id);}pbRenderSystemModal();},'n');};
+
+// ═══ v666 : Playbook — une phrase décrit le système (jeu · attaque/défense · mots repérés → recherche) ═══
+(function(){
+var GOLD='#D4AA6A',RED='#E05252';
+function nz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+var KW=[['meneur',/\bmeneu(?:r|se)s?\b/],['créateur',/\bcreat(?:eur|rice)s?\b/],['shooteur',/\b(?:shoot(?:eur|euse)|tireur|tireuse)s?\b/],['ailier',/\bailiere?s?\b/],['pivot',/\bpivots?\b/],['intérieur',/\binterieure?s?\b/],['extérieur',/\bexterieure?s?\b/],
+['post-up',/\bpost[\s-]?ups?\b|\bposte bas\b/],['dominant',/\bdominante?s?\b/],['rapide',/\brapides?\b/],['finisseur',/\bfinisseu(?:r|se)s?\b|\bfinit\b|\bfinissent\b/],
+['individuelle',/\bindividuelle\b|\bhomme a homme\b/],['press',/\bpress\b|\btout terrain\b/],['match-up',/\bmatch[\s-]?ups?\b/],
+['pick and roll',/\bpick\s*(?:and|&|n)\s*roll\b|\bpnr\b|\bp&r\b/],['pick and pop',/\bpick\s*(?:and|&|n)\s*pop\b/],['DHO',/\bdho\b|\bdribble hand ?off\b/],['mismatch',/\bmismatchs?\b/],['switch',/\bswitch(?:e|es|er)?\b/],
+['small ball',/\bsmall[\s-]?ball\b/],['équipe mobile',/\bequipes? mobiles?\b/],['grande taille',/\bgrandes? tailles?\b/],['transition',/\btransition\b/],['remise en jeu',/\bremises? en jeu\b|\bsob\b|\bbob\b|\bato\b/],
+['lancer franc',/\blancers? francs?\b/],['3 points',/\b(?:3|trois)\s*(?:points?|pts)\b|\b3pts\b/],['raquette',/\braquette\b/],['isolation',/\biso(?:lation)?s?\b/],['écran',/\becrans?\b/],['backdoor',/\bback[\s-]?door\b/],['lob',/\blobs?\b/],['corner',/\bcorners?\b/],['fin de match',/\bfin de match\b|\bderniere possession\b/],['contre-attaque',/\bcontre[\s-]?attaques?\b/],['rebond',/\brebonds?\b/]];
+window.pbKwAuto=function(ph){var t=nz(ph),o=[];if(!t)return o;
+  var m,re=/\bposte\s*([1-5])\b/g;while((m=re.exec(t))){var l='poste '+m[1];if(o.indexOf(l)<0)o.push(l);}
+  re=/\b(?:un|le|du|des|les)\s+([1-5])\b(?!\s*(?:points?|pts|-|\/))/g;while((m=re.exec(t))){var l2='poste '+m[1];if(o.indexOf(l2)<0)o.push(l2);}
+  re=/\bzone\s*(\d(?:-\d){1,2})\b/g;var z=0;while((m=re.exec(t))){z=1;var l3='zone '+m[1];if(o.indexOf(l3)<0)o.push(l3);}
+  if(!z&&/\bzone\b/.test(t))o.push('zone');
+  KW.forEach(function(k){if(k[1].test(t)&&o.indexOf(k[0])<0)o.push(k[0]);});return o;};
+function kwList(o){var off=(o.pkwOff||[]).map(nz),a=pbKwAuto(o.pph).filter(function(w){return off.indexOf(nz(w))<0;});(o.pkwAdd||[]).forEach(function(w){if(a.map(nz).indexOf(nz(w))<0)a.push(w);});return a;}
+window.pbKwList=kwList;window.pbxL=cxL;
+function jeuName(s){return(s.ptyp||[]).map(function(i){return cxLn('pbType',i);}).filter(Boolean).join(' · ');}
+function coteName(s){return s.pcote?cxLn('pbCote',s.pcote):'';}
+function coteCol(id){var L=cxL('pbCote'),i=L.map(function(x){return x.id;}).indexOf(id);return i===1?RED:GOLD;}
+function ensureJeu(){cxLists();var L=cxL('pbType');if(!L.length&&!DB.pbJeuInit){['Jeu placé','Transition','Remise en jeu','Press','Fin de match'].forEach(function(n){L.push({id:'i'+nid(),name:n});});DB.pbJeuInit=1;saveDB();}}
+// ── CSS
+var st=document.createElement('style');st.textContent='.xvSd{position:absolute;left:12px;top:12px;z-index:3;color:#150E00;font-weight:900;letter-spacing:.16em;font-size:12px;padding:6px 14px;border-radius:8px}.xvCv .b1{top:auto!important;bottom:12px!important}.xvJt{font-size:13px;letter-spacing:.16em;font-weight:900;text-transform:uppercase;margin-bottom:4px}.xvPh{font-size:15px;line-height:1.45;color:var(--txt2);font-weight:500;margin:8px 0 2px}.xvSeg{display:inline-flex;background:var(--bg,#141414);border:1px solid var(--bdr);border-radius:14px;padding:4px;gap:4px}.xvSeg span{padding:8px 20px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;color:var(--txt2)}.xvSeg span i{opacity:.6;font-style:normal;margin-left:5px}.xvPhT{width:100%;box-sizing:border-box;border:1.5px solid rgba(212,170,106,.55);background:var(--bg,#171717);border-radius:14px;padding:14px 18px;font-size:18px;line-height:1.5;font-weight:500;color:var(--txt);font-family:inherit;resize:vertical;min-height:70px}';document.head.appendChild(st);
+// ── Filtres
+PX.cote=PX.cote||'';PX.jeu=PX.jeu||'';
+var pf0=pxFilt;
+pxFilt=function(){var q=PX.q;PX.q='';var l;try{l=pf0();}finally{PX.q=q;}
+  if(PX.cote)l=l.filter(function(s){return s.pcote===PX.cote;});
+  if(PX.jeu)l=l.filter(function(s){return(s.ptyp||[]).indexOf(PX.jeu)>=0;});
+  var tk=nz(q).split(/\s+/).filter(Boolean);
+  if(tk.length)l=l.filter(function(s){var hay=nz([s.name,jeuName(s),coteName(s),s.pph,kwList(s).join(' '),pxTagList(s).join(' '),s.notes].join(' '));return tk.every(function(w){return hay.indexOf(w)>=0;});});
+  return l;};
+window.xvCote=function(id){PX.cote=PX.cote===id?'':id;renderPlaybookPage();};
+window.xvJeu=function(id){PX.jeu=PX.jeu===id?'':id;renderPlaybookPage();};
+var pc0=window.pxClr;window.pxClr=function(){PX.cote='';PX.jeu='';pc0.apply(this,arguments);};
+pxBank=function(){ensureJeu();var all=DB.playbookSystems,n=all.length,cl=cxL('pbCote'),jl=cxL('pbType');
+  var h='<div class="xvQ"><input class="inp" placeholder="🔍 Rechercher un système ou un mot de ta phrase (poste 5, post-up, zone 2-3, transition…)" value="'+E(PX.q)+'" oninput="pxQ(this.value)"></div>';
+  var inC=all.filter(function(s){return!PX.cote||s.pcote===PX.cote;});
+  h+='<div class="bx-ftr" style="gap:10px"><span class="xvSeg"><span style="'+(!PX.cote?'background:var(--acc);color:#150E00':'')+'" onclick="xvCote(\'\')">Tous<i>'+n+'</i></span>'
+   +cl.map(function(c,i){var on=PX.cote===c.id,col=i===1?RED:GOLD,k=all.filter(function(s){return s.pcote===c.id;}).length;return'<span style="'+(on?'background:'+col+';color:#150E00':'color:'+col)+'" onclick="xvCote(\''+c.id+'\')">'+E(c.name).toUpperCase()+'<i>'+k+'</i></span>';}).join('')+'</span>'
+   +(jl.length?'<span class="bx-sub" style="margin:0 2px 0 10px">Jeu</span>'+jl.map(function(j){var on=PX.jeu===j.id,k=inC.filter(function(s){return(s.ptyp||[]).indexOf(j.id)>=0;}).length;return'<span class="bx-fc nolg '+(on?'on':'')+'" onclick="xvJeu(\''+j.id+'\')">'+E(j.name)+' · '+k+'</span>';}).join(''):'')+'</div>';
+  h+='<div class="bx-ftr"><span class="bx-sub" style="margin-right:4px;min-width:62px">Playbook</span><span class="bx-fc nolg '+(PX.fav?'on':'')+'" onclick="PX_fav()">⭐ Favoris</span>'+DB.playbooks.map(function(p){var t=gT(p.teamId),c=(p.entries||[]).length;return'<span class="bx-fc '+(PX.pbf==p.id?'on':'')+'" onclick="xvPbf(\''+p.id+'\')">'+(t?bxTeamLogo(t,24):'')+E(p.name)+' · '+c+'</span>';}).join('')+'<span class="bx-fc nolg '+(PX.pbf=='_none'?'on':'')+'" onclick="xvPbf(\'_none\')">Dans aucun playbook</span></div>';
+  if(PX.q||PX.fav||PX.pbf||PX.cote||PX.jeu)h+='<div style="margin-bottom:12px"><span class="bx-fc nolg" onclick="pxClr()">✕ Effacer les filtres</span></div>';
+  return h+'<div id="pxRes">'+pxRes()+'</div>';};
+// ── Cartes
+pxRes=function(){var l=pxFilt();
+  if(!DB.playbookSystems.length)return'<div class="xv4"><div class="bx-add" onclick="pbOpenSystemModal(null)"><b>+ Nouveau système</b><span>Dessine ton premier système dans le logiciel</span></div></div>';
+  return'<div class="xv4">'+l.map(function(s){var nb=(s.sch||[]).length,ani=(s.sch||[]).some(function(q){return q.items&&q.items.length;}),pbs=pxInPbs(s.id),cn=coteName(s),jn=jeuName(s),col=coteCol(s.pcote);
+    var lk=(s.links&&s.links.length)?s.links:(s.boardId?[{boardId:s.boardId,subFamilyLabel:s.subFamilyLabel}]:[]);
+    var ph=(s.pph||'').trim(),tg=ph?[]:pxTagList(s);
+    return'<div class="bx-bc2" style="cursor:pointer" onclick="pbOpenSystemModal(\''+s.id+'\')"><div class="bx-cv xvCv"><div class="w">'+(nb?'<canvas id="pxTh'+s.id+'"></canvas>':'<div style="font-size:40px">📐</div>')+'</div>'+(cn?'<span class="xvSd" style="background:'+col+'">'+E(cn).toUpperCase()+'</span>':'')+'<span class="b1">'+nb+' schéma'+(nb>1?'s':'')+'</span><span class="b2" onclick="event.stopPropagation();xvSyMenu(event,\''+s.id+'\')">⋯</span>'+(ani?'<span class="b3" title="Voir l’animation" onclick="event.stopPropagation();pxAnim(\''+s.id+'\')">▶</span>':'')+'</div>'
+    +'<div class="bx-bb">'+(jn?'<div class="xvJt" style="color:'+col+'">'+E(jn)+'</div>':'')+'<div class="xvTt">'+(s.fav?'⭐ ':'')+E(s.name)+'</div>'
+    +(ph?'<div class="xvPh">'+E(ph)+'</div>':'')
+    +((tg.length||lk.length)?'<div>'+tg.map(function(t){return'<span class="xvTg">'+E(t)+'</span>';}).join('')+lk.map(function(x){return x.subFamilyLabel?'<span class="xvTg b">🔗 '+E(x.subFamilyLabel)+'</span>':'';}).join('')+'</div>':'')
+    +'<div class="bx-bt"><span style="flex:1;min-width:0">'+(pbs.length?E(pbs.map(function(p){return p.name;}).join(', ')):'<span class="bx-sub">Aucun playbook</span>')+'</span></div>'
+    +'<div class="xvAb" onclick="event.stopPropagation()">'+(ani?'<button onclick="pxMp4Dlg(\''+s.id+'\')">🎬 MP4</button>':'')+'<button class="g" onclick="pbOpenExportOptions(\'system\',\''+s.id+'\')">📄 PDF</button></div>'
+    +'<div class="bx-bf"><span><span class="bx-ok">✓ '+nb+' schéma'+(nb>1?'s':'')+'</span></span><span>'+bxAgo(s.ts)+'</span></div></div></div>';}).join('')+'<div class="bx-add" onclick="pbOpenSystemModal(null)"><b>+ Nouveau système</b><span>Dessiné directement dans le logiciel</span></div></div>';};
+// ── Fiche
+function chipS(l,on,col,oc,extra){return'<span class="cxchip" onclick="'+oc+'" style="cursor:pointer;border:1.5px solid '+col+';font-size:13px;padding:6px 14px;'+(on?'background:'+col+';color:#150E00;':'background:none;color:'+col+';')+(extra||'')+'">'+(on?'✓ ':'')+l+'</span>';}
+function kwHtml(){var L=kwList(SY);return L.map(function(w,i){return'<span class="cxchip" style="border:1.5px solid '+GOLD+';background:'+GOLD+';color:#150E00;font-size:13px;padding:6px 10px 6px 14px;gap:6px">✓ '+E(w)+' <b style="cursor:pointer;opacity:.7" onclick="xvKwOff('+i+')">×</b></span>';}).join('')
+  +'<span class="cxchip" onclick="xvKwAdd()" style="cursor:pointer;border:1.5px dashed var(--bdr2);color:var(--txt3);font-size:13px;padding:6px 14px">＋ ajouter</span>';}
+famBox=function(){if(!SY)return'';ensureJeu();SY.ptyp=SY.ptyp||[];SY.pkwOff=SY.pkwOff||[];SY.pkwAdd=SY.pkwAdd||[];
+  var cl=cxL('pbCote'),jl=cxL('pbType');
+  var lab=function(t,s){return'<div style="margin:16px 0 8px;display:flex;gap:10px;align-items:baseline"><span style="font-size:14px;font-weight:900;color:'+GOLD+'">'+t+'</span>'+(s?'<span style="font-size:11.5px;color:var(--txt3)">'+s+'</span>':'')+'</div>';};
+  return'<div style="border:1px solid var(--bdr);border-radius:14px;padding:16px 18px;"><div class="xvSec" style="margin:0">Décris ton système en une phrase</div>'
+  +'<div style="display:flex;gap:10px;margin-top:12px">'+cl.map(function(c,i){var on=SY.pcote===c.id,col=i===1?RED:GOLD;return'<span onclick="xvSyP(\'pcote\',\''+c.id+'\',1)" style="flex:1;text-align:center;padding:12px;border-radius:14px;font-size:17px;font-weight:900;letter-spacing:.1em;cursor:pointer;'+(on?'background:'+col+';color:#150E00':'border:1.5px solid '+col+';color:'+col)+'">'+E(c.name).toUpperCase()+'</span>';}).join('')+'</div>'
+  +lab('Type de jeu','un seul choix · ou ajoute le tien')+'<div style="display:flex;gap:8px;flex-wrap:wrap">'+jl.map(function(j){return chipS(E(j.name),SY.ptyp.indexOf(j.id)>=0,COL.type,'xvSyJ(\''+j.id+'\')');}).join('')+'<span class="cxchip" onclick="xvSyJAdd()" style="cursor:pointer;border:1.5px dashed var(--bdr2);color:var(--txt3);font-size:13px;padding:6px 14px">＋ autre</span></div>'
+  +lab('La phrase','écris-la comme tu la dirais, ex : « pour une équipe avec un poste 5 dominant dans le post-up »')
+  +'<textarea id="pbSysPh" class="xvPhT" rows="2" placeholder="Ex : Transition pour une équipe avec un poste 5 dominant dans le post-up" oninput="xvPh(this.value)">'+E(SY.pph||'')+'</textarea>'
+  +lab('Mots trouvés automatiquement','ils servent à la recherche · tu peux en retirer ou en ajouter')+'<div id="xvKw" style="display:flex;gap:8px;flex-wrap:wrap">'+kwHtml()+'</div></div>';};
+window.xvSyP=function(f,id,single){pxFlush();if(single)SY[f]=SY[f]===id?'':id;pbRenderSystemModal();};
+window.xvSyJ=function(id){pxFlush();SY.ptyp=(SY.ptyp||[]).indexOf(id)>=0?[]:[id];pbRenderSystemModal();};
+window.xvSyJAdd=function(){pxFlush();cxAsk('Ajouter un type de jeu',[{k:'n',label:'Nom',ph:'Ex : Remise en jeu sous le panier'}],'Ajouter',function(v){var n=(v.n||'').trim();if(!n)return;var it={id:'i'+nid(),name:n};cxL('pbType').push(it);saveDB();SY.ptyp=[it.id];pbRenderSystemModal();},'n');};
+window.xvPh=function(v){if(!SY)return;SY.pph=v;var e=document.getElementById('xvKw');if(e)e.innerHTML=kwHtml();};
+window.xvKwOff=function(i){var L=kwList(SY),w=L[i];if(w==null)return;var a=(SY.pkwAdd||[]).map(nz).indexOf(nz(w));if(a>=0)SY.pkwAdd.splice(a,1);else{SY.pkwOff=SY.pkwOff||[];SY.pkwOff.push(w);}var e=document.getElementById('xvKw');if(e)e.innerHTML=kwHtml();};
+window.xvKwAdd=function(){pxFlush();cxAsk('Ajouter un mot',[{k:'n',label:'Mot ou expression',ph:'Ex : pick and roll'}],'Ajouter',function(v){var n=(v.n||'').trim();if(!n)return;SY.pkwOff=(SY.pkwOff||[]).filter(function(x){return nz(x)!==nz(n);});if(kwList(SY).map(nz).indexOf(nz(n))<0){SY.pkwAdd=SY.pkwAdd||[];SY.pkwAdd.push(n);}var e=document.getElementById('xvKw');if(e)e.innerHTML=kwHtml();},'n');};
+var pf1=pxFlush;pxFlush=function(){pf1.apply(this,arguments);var t=document.getElementById('pbSysPh');if(t&&SY)SY.pph=t.value;};
+var o3=window.pbOpenSystemModal;window.pbOpenSystemModal=function(id){var r=o3.apply(this,arguments);var sy=id?pxSys(id):null;if(SY){SY.pph=sy&&sy.pph?sy.pph:'';SY.pkwOff=sy&&sy.pkwOff?sy.pkwOff.slice():[];SY.pkwAdd=sy&&sy.pkwAdd?sy.pkwAdd.slice():[];ensureJeu();pbRenderSystemModal();}return r;};
+var sv2=window.pbSaveSystem;window.pbSaveSystem=function(){pxFlush();var a=SY&&SY.pph,b=SY&&SY.pkwOff,c=SY&&SY.pkwAdd,id=SY&&SY.id;var before=DB.playbookSystems.length;var r=sv2.apply(this,arguments);
+  var sys=id?pxSys(id):(DB.playbookSystems.length>before?DB.playbookSystems[DB.playbookSystems.length-1]:null);if(sys){sys.pph=(a||'').trim();sys.pkwOff=(b||[]).slice();sys.pkwAdd=(c||[]).slice();saveDB();renderPlaybookPage();}return r;};
+// ── Régler mes thématiques : seulement ce qui sert encore
+window.cxPbHtml=function(){cxLists();ensureJeu();return cxClsBlock('Attaque / Défense','pbCote','préréglé · modifiable',COL.cote)+cxClsBlock('Type de jeu','pbType','100 % à toi',COL.type,'ex : Jeu placé, Transition, Remise en jeu…')+pbOldHtml();};
+})();
 
 })();
 
@@ -48536,6 +48621,9 @@ renderScoutIndivPage=function(){
 };
 /*SC_END*/
 
+
+/* v665 — boutons de la fiche système lisibles (texte noir sur fond sombre) */
+(function(){var st=document.createElement('style');st.textContent='button.xvOp{color:var(--txt)}';document.head.appendChild(st);})();
 /*XV_END*/
 </script>
 </body>
