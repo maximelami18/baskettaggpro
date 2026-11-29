@@ -620,7 +620,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-11-29-699";
+var APP_VERSION = "2026-11-29-701";
 var _SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVtdXZpcndidHBmbGl6eHVwd2JyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ3MTI1MDEsImV4cCI6MjA5MDI4ODUwMX0.fFQaF-zP9dzcWITJDf6GBmvu0pdcuvlaUz0A0qW0kfo";
 var _LICENCE_KEY='btp_licence';
 var _MACHINE_KEY='btp_machine';
@@ -50383,6 +50383,20 @@ input[type=range]{accent-color:var(--gold);width:100%}
 .kw:hover .lift{animation:kfl 3.2s ease-in-out .35s infinite!important}
 .kw:hover .foil{animation:cardshine 1.1s ease!important}
 .kw .foil{display:block!important}
+/* v700: round card logo, team-colour edit button, dust across name + info block */
+.hexb,.kw .hexb{width:84px;height:84px;left:-14px;top:-16px}
+.hexb .o,.hexb .i{clip-path:none!important;border-radius:50%!important}
+.hexb .i{inset:5px}
+.hexb .i.lgi img{border-radius:50%!important}
+.kpen{border:2px solid var(--tpc)!important}
+.kpen:hover{background:var(--tpc)!important;color:var(--tpn,#fff)!important}
+.kbt{margin-top:auto;position:relative;z-index:3;display:flex;flex-direction:column;background-color:#050505;background-image:radial-gradient(circle,color-mix(in srgb,var(--tpc) 85%,#fff) 0 1px,transparent 1.6px),radial-gradient(circle,color-mix(in srgb,var(--tpc) 60%,#fff) 0 1px,transparent 1.6px),radial-gradient(circle,var(--tpc) 0 1.5px,transparent 2.1px);background-size:57px 43px,89px 61px,131px 97px;background-position:0 0,20px 10px,50px 30px;animation:dustp 16s linear infinite}
+.kbt .kpl{background:none!important;animation:none!important}
+.kbt .tg{background:none!important;margin-top:0}
+@media (prefers-reduced-motion:reduce){.kbt{animation:none}}
+/* v701: selector + card logos rendered exactly like the hero logo (plain cover, no autocrop, no backing) */
+.tit:has(img),.hexb .i.lgi:has(img){background:none!important;overflow:hidden}
+.tit img,.hexb .i.lgi img{width:100%;height:100%;object-fit:cover!important;object-position:center;border-radius:50%!important;display:block}
 </script>
 <script id="ndJs">
 /* ═══════ ND : Tableau de bord « Console » (v690) ═══════ */
@@ -50552,8 +50566,8 @@ function photoHtml(p){return p.photo?'<img class="phimg" src="'+E(p.photo)+'" lo
 function cardK(d,p,idx){var T=d.t,col=T.c,tpn=lum(col)>.62?'#150E00':'#fff',lgbg='linear-gradient(145deg,'+T.c+',color-mix(in srgb,'+T.c+' 45%,#000))',rt=rolesHtml(T,p).replace('class="rl"','class="rtab"');
  return '<div class="kw" data-i="'+idx+'" style="--tpc:'+col+';--tpn:'+tpn+';animation-delay:'+idx*.06+'s"><div class="lift"><div class="kc"><div class="ki"><span class="foil"></span>'
   +'<div class="kph"><span class="spk"></span>'+photoHtml(p)+'<button class="kpen" title="Modifier / supprimer" data-edit="'+idx+'">✎</button></div>'+rt
-  +'<div class="kpl"><span class="ps">'+(p.num!==''?'#'+E(p.num):'')+'</span><span class="nm"><small>'+E(p.first)+'</small><b>'+E(p.last||(p.first?'':'?'))+'</b></span><span class="flg" title="'+E(p.nat)+'">'+flagHtml(p.nat)+'</span></div>'
-  +gridHtml(d,p,idx,col)+'</div></div><div class="hexb"><div class="o"></div><div class="i lgi" style="'+(T.logo?'':'background:'+lgbg)+'" title="'+E(T.n)+'">'+(T.logo?'<img src="'+E(T.logo)+'" alt="">':E(T.i))+'</div></div></div></div>'}
+  +'<div class="kbt"><div class="kpl"><span class="ps">'+(p.num!==''?'#'+E(p.num):'')+'</span><span class="nm"><small>'+E(p.first)+'</small><b>'+E(p.last||(p.first?'':'?'))+'</b></span><span class="flg" title="'+E(p.nat)+'">'+flagHtml(p.nat)+'</span></div>'
+  +gridHtml(d,p,idx,col)+'</div></div></div><div class="hexb"><div class="o"></div><div class="i lgi" style="'+(T.logo?'':'background:'+lgbg)+'" title="'+E(T.n)+'">'+(T.logo?'<img src="'+E(T.logo)+'" alt="">':E(T.i))+'</div></div></div></div>'}
 function drawCards(){var d=gTd(),c=$('#cards');if(!d.P.length){c.innerHTML='<div class="nomatch">Aucun joueur dans cette équipe</div>';return}c.innerHTML=d.P.map(function(p,i){return cardK(d,p,i)}).join('');
  $$('.kw',c).forEach(function(w){w.addEventListener('mousemove',function(e){var r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;w.style.setProperty('--ry',(x-.5)*12+'deg');w.style.setProperty('--rx',-(y-.5)*8+'deg');w.style.setProperty('--gx',x*100+'%');w.style.setProperty('--gy',y*100+'%')});
   w.addEventListener('mouseleave',function(){w.style.setProperty('--ry','0deg');w.style.setProperty('--rx','0deg')});
@@ -50702,7 +50716,7 @@ var SCAF='<section class="view on" id="v-dash">'
  +'<section class="view" id="v-impact"><div id="impact"></div></section>';
 function startDust(){var d=$('#dust');for(var i=0;i<64;i++){var e=document.createElement('i');e.style.cssText='left:'+Math.random()*100+'%;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*20+'s;--dx:'+(Math.random()*80-40)+'px;width:'+(2+Math.random()*3)+'px;height:'+(2+Math.random()*3)+'px';d.appendChild(e)}}
 
-function ndFitAll(){if(!ROOT)return;ROOT.querySelectorAll('.tit img,.hexb .i img').forEach(function(im){if(im.dataset.fit)return;im.dataset.fit='1';var src=im.getAttribute('src');if(!src||!/^data:/.test(src))return;
+function ndFitAll(){return;if(!ROOT)return;ROOT.querySelectorAll('.tit img,.hexb .i img').forEach(function(im){if(im.dataset.fit)return;im.dataset.fit='1';var src=im.getAttribute('src');if(!src||!/^data:/.test(src))return;
  var t=new Image();t.onload=function(){try{var m=256,k=Math.min(1,m/Math.max(t.width,t.height)),w=Math.max(1,Math.round(t.width*k)),h=Math.max(1,Math.round(t.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(t,0,0,w,h);var d=x.getImageData(0,0,w,h).data,x0=w,y0=h,x1=-1,y1=-1;
   for(var y=0;y<h;y++)for(var xx=0;xx<w;xx++){if(d[(y*w+xx)*4+3]>24){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}
   if(x1<0)return;var cw=x1-x0+1,ch=y1-y0+1;if(cw>=w*.97&&ch>=h*.97)return;var o=document.createElement('canvas');o.width=cw;o.height=ch;o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,cw,ch);im.src=o.toDataURL('image/png')}catch(e){}};t.src=src})}
