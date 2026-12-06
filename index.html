@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-06-701";
+var APP_VERSION = "2026-12-06-702";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -2223,7 +2223,7 @@ var _SYNC_TYPES={
   pendingShots:'array',marqueurs:'array',savedQueries:'array',scoutSavedQueries:'array',cmpList:'array',expTitles:'array',expTitleModels:'array',xvKept:'array',studioDocs:'array',studioModels:'array',predictions:'array',
   statLogs:'dict',manualAdverseStats:'dict',adverseShots:'dict',teamTimeTracked:'dict',advStats:'dict',
   pStats:'dict',scoutShots:'dict',onCourtState:'dict',
-  cdcSessions:'array',cdcPresence:'dict',cdcRpe:'dict',cdcExos:'array',cdcCats:'array',cdcInj:'array',cdcTests:'array',cdcTestRes:'dict',cdcNotes:'array',cdcSkillGrids:'array',cdcSkillModels:'array',cdcSkillEvals:'array',cdcGoals:'array',cdcShootGrids:'array',cdcShootRes:'dict',cdcPhase:'dict',cdcLists:'array',cdcCycles:'array',cdcVoices:'array',cdcMins:'dict',cdcTpl:'array',scPlayers:'array',scViews:'array',scGames:'dict',scMeta:'dict',scXLg:'dict',scXTm:'dict',scXCol:'dict',scXLgz:'dict',scXSc:'dict',scXMt:'dict',scXCt:'dict',cdcShotAn:'array',cdcCge:'array',cdcCgeAx:'array',hsStats:'array',hsEvents:'array',cdcLinks:'array',cdcColors:'array',cdcTrios:'array',
+  cdcSessions:'array',cdcPresence:'dict',cdcRpe:'dict',cdcExos:'array',cdcCats:'array',cdcInj:'array',cdcTests:'array',cdcTestRes:'dict',cdcNotes:'array',cdcSkillGrids:'array',cdcSkillModels:'array',cdcSkillEvals:'array',cdcGoals:'array',cdcShootGrids:'array',cdcShootRes:'dict',cdcPhase:'dict',cdcLists:'array',cdcCycles:'array',cdcVoices:'array',cdcMins:'dict',cdcTpl:'array',scPlayers:'array',scViews:'array',scGames:'dict',scMeta:'dict',scXLg:'dict',scXTm:'dict',scXCol:'dict',scXLgz:'dict',scXSc:'dict',scXMt:'dict',scXCt:'dict',cdcShotAn:'array',cdcCge:'array',cdcCgeAx:'array',hsStats:'array',hsEvents:'array',cdcLinks:'array',cdcColors:'array',cdcTrios:'array',psAccess:'array',psRoles:'array',psAssign:'dict',psCfg:'dict',psReplies:'dict',
   lineupStats:'nested',
   settings:'blob'
 };
@@ -34620,6 +34620,173 @@ function live(type){if(String(type).indexOf('cdc')!==0&&type!=='matches')return;
  if(document.getElementById('n6Cg'))cgd();var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(document.getElementById('n6Pop')||document.getElementById('cdcSmo')||document.getElementById('cdcFt')||N.sk=='mine')return;if(document.getElementById('sgPlay'))return;draw();}
 window._n6Live=live;
 var ar=window._applyRealtimeRow;if(ar)window._applyRealtimeRow=async function(row){var r=await ar.apply(this,arguments);try{if(row)live(row.data_type);}catch(e){}return r;};
+
+// ═══════════ v702 · Espace joueur · lot 1 (côté coach) ═══════════
+// Accès joueurs (code, lien, QR) · convocation + feuille de route sur un match · Rôles de la semaine (tirage)
+// Les joueurs ouvrent une page séparée (joueur.html) : elle lit ce que le coach publie et renvoie RPE, absences, présence au match.
+var PS={sel:null,status:{},pubT:null,hash:{},edit:null,pulling:false,errAt:0};
+function psEns(){DB.psAccess=DB.psAccess||[];DB.psRoles=DB.psRoles||[];DB.psAssign=DB.psAssign||{};DB.psCfg=DB.psCfg||{};DB.psReplies=DB.psReplies||{};}
+function psCfg(){psEns();var k=String(C.tid);if(!DB.psCfg[k])DB.psCfg[k]={noSame:true,notEvery:true,rotate:true};return DB.psCfg[k];}
+function psLic(){return typeof _getLicenceKey==='function'?_getLicenceKey():null;}
+function psRpc(fn,body){return fetch(_SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||String(r.status));return t?JSON.parse(t):null;});});}
+function psPl(tid,pid){var t=gT(tid);return((t&&seaP(t))||(t&&t.players)||[]).filter(function(p){return String(p.id)==String(pid);})[0]||null;}
+function psName(p){return p?(E(p.last||p.first||'?')):'?';}
+function psLink(code){var b=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'');return b+'joueur.html#'+code;}
+function psCode(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='',a=new Uint32Array(6);(window.crypto||window.msCrypto).getRandomValues(a);for(var i=0;i<6;i++)s+=A[a[i]%A.length];return s;}
+function psNewUniq(){psEns();var c;do{c=psCode();}while(DB.psAccess.some(function(a){return a.code==c||(a.old||[]).indexOf(c)>=0;}));return c;}
+function psRecs(tid){psEns();return DB.psAccess.filter(function(a){return String(a.tid)==String(tid);});}
+function psRec(tid,pid){return psRecs(tid).filter(function(a){return String(a.pid)==String(pid);})[0];}
+function psMon(d){var n=dn(d);return dstr(n-((n+3)%7));}// lundi de la semaine de la date d (1970-01-01 = jeudi)
+function psWk(off){return dstr(dn(psMon(tdy()))+7*off);}
+function psWkLab(wk){var a=new Date(dn(wk)*864e5),b=new Date((dn(wk)+6)*864e5),o={day:'numeric',month:'long',timeZone:'UTC'};return'du '+a.toLocaleDateString('fr-FR',{day:'numeric',timeZone:'UTC'})+' au '+b.toLocaleDateString('fr-FR',o);}
+
+// ── Ce que voit un joueur ──
+function psPayload(tid,pid){psEns();var t=gT(tid),now=tdy(),from=dstr(dn(now)-14),to=dstr(dn(now)+60),ev=[];
+  DB.cdcSessions.filter(function(s){return String(s.tid)==String(tid)&&s.date>=from&&s.date<=to;}).sort(function(a,b){return(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));}).forEach(function(s){
+    var k=s.kind||'train',m=s.mid?DB.matches.filter(function(x){return x.id==s.mid;})[0]:null,cv=k=='match'&&s.conv&&s.conv.sent&&(s.conv.pids||[]).some(function(x){return String(x)==String(pid);});
+    var o={id:String(s.id),kind:k,date:s.date,time:s.time||'',min:s.min||90,theme:s.theme||'',opp:s.opp||'',room:s.room||'',conv:!!cv};
+    if(m&&m.home===false)o.home=false;
+    if(cv&&s.route&&s.route.sent){var r=s.route;o.route={rdv:r.rdv||'',warm:r.warm||'',talk:r.talk||'',outfit:r.outfit||'',file:r.file||null};}
+    ev.push(o);});
+  var roles=[];[psWk(0),psWk(1)].forEach(function(wk){DB.psRoles.filter(function(r){return String(r.tid)==String(tid);}).forEach(function(r){if(String(DB.psAssign[tid+'|'+wk+'|'+r.id])==String(pid))roles.push({wk:wk,name:r.name});});});
+  return{v:1,team:t?t.name:'',events:ev,roles:roles};}
+function psSyncList(tid){var l=[];psRecs(tid).forEach(function(a){var p=psPl(tid,a.pid);l.push({code:a.code,player_id:String(a.pid),name:p?((p.first||'')+' '+(p.last||'')).trim():'',num:p&&p.num!=null?String(p.num):'',enabled:!!a.on,payload:a.on?psPayload(tid,a.pid):{}});
+  (a.old||[]).forEach(function(c){l.push({code:c,player_id:String(a.pid),name:'',num:'',enabled:false,payload:{}});});});return l;}
+function psSyncTeam(tid,quiet){var lic=psLic();if(!lic||!navigator.onLine){if(!quiet)toast('Pas de réseau : l\'envoi se fera à la prochaine sauvegarde','red');return Promise.resolve(false);}
+  var list=psSyncList(tid),h=JSON.stringify(list);
+  return psRpc('ps_coach_sync',{p_licence_key:lic,p_team_id:String(tid),p_players:list}).then(function(){PS.hash[tid]=h;return true;}).catch(function(e){
+    var m=/code_pris:([A-Z0-9]{6})/.exec(String(e.message));
+    if(m){var a=DB.psAccess.filter(function(x){return x.code==m[1];})[0];if(a){a.old=(a.old||[]);a.code=psNewUniq();a.ts=Date.now();saveDB();return psSyncTeam(tid,quiet);}}
+    if(!quiet||Date.now()-PS.errAt>60000){PS.errAt=Date.now();toast(/Could not find the function|ps_coach_sync/i.test(String(e.message))?'Espace joueur : le fichier SQL n\'a pas encore été lancé dans Supabase':'Espace joueur : envoi impossible ('+String(e.message).slice(0,60)+')','red');}
+    return false;});}
+function psSoon(){psEns();if(!DB.psAccess.some(function(a){return a.on;}))return;clearTimeout(PS.pubT);PS.pubT=setTimeout(psPubAll,3500);}
+function psPubAll(){psEns();var tids={};DB.psAccess.forEach(function(a){tids[a.tid]=1;});Object.keys(tids).forEach(function(t){var tid=isNaN(+t)?t:+t;if(!gT(tid))return;if(JSON.stringify(psSyncList(tid))!==PS.hash[tid])psSyncTeam(tid,true);});}
+var _sv0=window.saveDB;if(typeof _sv0==='function'){window.saveDB=function(){var r=_sv0.apply(this,arguments);try{psSoon();}catch(e){}return r;};}
+
+// ── Réponses des joueurs ──
+function psPull(redraw){var lic=psLic();if(!lic||!navigator.onLine||PS.pulling)return Promise.resolve();PS.pulling=true;psEns();
+  return psRpc('ps_coach_pull',{p_licence_key:lic,p_since:null}).then(function(r){var ch=false;
+    (r.status||[]).forEach(function(s){PS.status[s.code]=s;});
+    (r.replies||[]).forEach(function(x){var d=x.data||{},key=x.kind+'|'+x.ref+'|'+x.player_id,old=DB.psReplies[key];
+      if(!old||old.at!==x.updated_at){var keep=old&&old.inj?{inj:true}:{};DB.psReplies[key]=Object.assign({},d,keep,{at:x.updated_at,tid:x.team_id});ch=true;}
+      if(x.kind=='rpe'&&d.rpe){var s=DB.cdcSessions.filter(function(q){return String(q.id)==String(x.ref);})[0],p=s&&psPl(s.tid,x.player_id);
+        if(s&&p){var k2=s.id+'_'+p.id,e=DB.cdcRpe[k2];if(!e||(e.src=='joueur'&&(e.rpe!==d.rpe||e.note!==d.note))){DB.cdcRpe[k2]={sid:s.id,pid:p.id,rpe:d.rpe,note:d.note||'',ts:d.ts||Date.now(),src:'joueur'};ch=true;}}}});
+    if(ch)saveDB();PS.pulling=false;
+    if((ch||redraw)&&(C.tab=='psacc'||C.tab=='rpe'||C.tab=='planning')&&document.getElementById('carnetView')&&document.getElementById('carnetView').style.display!='none'&&!document.getElementById('n6Pop')){var a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))draw();}
+  }).catch(function(e){PS.pulling=false;});}
+
+// ── Menu et pages ──
+var _menu0=cxMenu;cxMenu=function(){var m=_menu0();m.splice(1,0,['Espace '+J(0),[['psacc','📱','Accès '+J(1)],['psroles','⭐','Rôles de la semaine']]]);return m;};
+var _body0=cxBody;cxBody=function(){if(C.tab=='psacc')return vPsAcc();if(C.tab=='psroles')return vPsRoles();return _body0();};
+var _tab0=window.cdcTab;window.cdcTab=function(t){_tab0(t);if(t=='psacc')psPull(true);};
+var _oc0=window.openCarnet;window.openCarnet=function(){var r=_oc0.apply(this,arguments);try{psPull();}catch(e){}return r;};
+setInterval(function(){var v=document.getElementById('carnetView');if(v&&v.style.display!='none'&&!document.hidden){psEns();if(DB.psAccess.some(function(a){return a.on;}))psPull();}},90000);
+
+function psFmtDt(iso){if(!iso)return'—';var d=new Date(iso),t=new Date(),y=new Date(Date.now()-864e5),hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()==t.toDateString())return'Aujourd’hui '+hm;if(d.toDateString()==y.toDateString())return'Hier '+hm;return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+hm;}
+function psQr(url){if(typeof qrcode!=='function'){pxQr();setTimeout(function(){if(C.tab=='psacc'&&typeof qrcode==='function')draw();},1600);return'';}try{var q=qrcode(0,'M');q.addData(url);q.make();return q.createDataURL(6,2);}catch(e){return'';}}
+var PSTH='style="text-align:left;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);border-bottom:1px solid var(--bdr);background:var(--surf2)"',PSTD='style="padding:10px 12px;border-bottom:1px solid var(--bdr);font-size:13.5px"';
+function vPsAcc(){psEns();var t=team(),ps=pls(),tid=t.id,recs=psRecs(tid),h='<div class="n6">',onl=location.protocol!='file:';
+  h+='<div class="row"><h1>Accès '+J(1)+'</h1><span class="sp"></span><button class="b6" onclick="psPrint()">🖨 Imprimer les codes</button><button class="b6 o" onclick="psGiveAll()">+ Donner l’accès à toute l’équipe</button></div>';
+  if(!onl)h+='<div class="box" style="padding:10px 14px;border-color:#E05252;color:#E05252;font-size:13px">Le logiciel est ouvert depuis un fichier : les liens donnés aux '+J(1)+' ne fonctionneront pas. Ouvre le logiciel depuis son adresse en ligne (là où joueur.html est aussi déposé).</div>';
+  h+='<div class="box" style="padding:0;overflow:hidden"><div style="padding:12px 14px;font-weight:800">'+E(cap(J(1)))+' de '+E(t.name)+'</div><table style="width:100%;border-collapse:collapse"><tr><th '+PSTH+'>'+cap(J(0))+'</th><th '+PSTH+'>Accès</th><th '+PSTH+'>App installée</th><th '+PSTH+'>Dernière ouverture</th><th '+PSTH+'>Code</th><th '+PSTH+'></th></tr>';
+  ps.forEach(function(p){var a=psRec(tid,p.id),st=a&&PS.status[a.code]||{},on=a&&a.on,acc=on?(st.last_open_at?'Actif':'Invité'):'Pas d’accès',col=on?(st.last_open_at?'#3DC97A':'#E8A33D'):'var(--txt3)';
+    h+='<tr style="cursor:'+(on?'pointer':'default')+';background:'+(PS.sel==p.id&&on?'var(--acc-d)':'transparent')+'" '+(on?'onclick="psSel('+p.id+')"':'')+'><td '+PSTD+'><b>'+psName(p)+'</b> <span class="mut">'+E(p.first||'')+'</span></td><td '+PSTD+'><span style="color:'+col+';font-weight:800">'+acc+'</span></td><td '+PSTD+'>'+(on?(st.installed_at?'Oui':'Pas encore'):'—')+'</td><td '+PSTD+'>'+(on?psFmtDt(st.last_open_at):'—')+'</td><td '+PSTD+'><span style="font-family:monospace;letter-spacing:.08em">'+(on?E(a.code):'—')+'</span></td><td '+PSTD+'>'
+      +(on?'<button class="b6" onclick="event.stopPropagation();psMenu(event,'+p.id+')">⋯</button>':'<button class="b6 o" onclick="psGive('+p.id+')">Donner l’accès</button>')+'</td></tr>';});
+  h+='</table></div>';
+  var sel=PS.sel!=null&&psRec(tid,PS.sel),sp=sel&&sel.on?psPl(tid,PS.sel):null;
+  h+='<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start"><div class="box" style="padding:14px"><div class="lab">Ce que les '+J(1)+' voient</div><table style="width:100%;border-collapse:collapse;margin-top:8px">'
+   +[['Planning et convocations','Toujours ouvert',1],['RPE et absences','Le '+J(0)+' saisit',1],['Suivi compétences et grille de tir','Lecture seule',0],['Playbook','Par équipe, système par système',0],['Objectifs','Partagés depuis Objectifs',0],['Séances (programmes)','Envoyés par programme',0],['Documents','PDF mis en ligne',0],['Classement énergie','Publié après chaque entraînement',0],['Vidéos','Montages mis en ligne',0]].map(function(x){return'<tr><td '+PSTD+'><b>'+x[0]+'</b></td><td '+PSTD+' class="mut">'+x[1]+'</td><td '+PSTD+' style="text-align:right">'+(x[2]?'':'<span class="cxpill" style="background:rgba(255,255,255,.07);color:var(--txt3)">Bientôt</span>')+'</td></tr>';}).join('')+'</table></div>'
+   +'<div class="box" style="padding:14px;text-align:center">'+(sp?'<div style="font-weight:800;font-size:16px;margin-bottom:2px">'+psName(sp)+'</div><div class="mut" style="margin-bottom:10px">QR code et lien personnel</div>'+(function(){var u=psLink(sel.code),q=psQr(u);return(q?'<img src="'+q+'" style="width:170px;height:170px;background:#fff;padding:6px;image-rendering:pixelated" alt="QR code">':'<div class="mut" style="padding:60px 0">Chargement du QR code…</div>')+'<div style="font-size:11.5px;color:var(--txt3);word-break:break-all;margin:8px 0">'+E(u)+'</div><button class="b6 o" onclick="psCopy(\''+sel.code+'\')">Copier le lien</button>';})():'<div class="mut" style="padding:50px 10px">Touche un '+J(0)+' de la liste pour afficher son QR code et son lien.</div>')+'</div></div>';
+  var rep=psReplyList(tid);
+  h+='<div class="box" style="padding:14px"><div class="lab">Dernières réponses des '+J(1)+'</div>'+(rep.length?'<table style="width:100%;border-collapse:collapse;margin-top:8px">'+rep.slice(0,14).map(function(x){return'<tr><td '+PSTD+' style="width:150px"><b>'+psName(x.p)+'</b></td><td '+PSTD+'>'+x.txt+'</td><td '+PSTD+' class="mut" style="width:150px;text-align:right">'+psFmtDt(x.at)+'</td><td '+PSTD+' style="width:190px;text-align:right">'+x.act+'</td></tr>';}).join('')+'</table>':'<div class="mut" style="margin-top:8px">Aucune réponse pour l’instant : les RPE, absences et présences aux matchs arriveront ici.</div>')+'</div>';
+  return h+'</div>';}
+function psReplyList(tid){psEns();var out=[];Object.keys(DB.psReplies).forEach(function(k){var a=k.split('|'),kind=a[0],ref=a[1],pid=a[2],d=DB.psReplies[k];if(String(d.tid)!=String(tid))return;var p=psPl(tid,pid),s=DB.cdcSessions.filter(function(q){return String(q.id)==ref;})[0];if(!p||!s)return;
+  var lab=(s.kind=='match'?'Match':s.kind=='reunion'?'Réunion':s.kind=='autre'?'Séance':'Entraînement')+' du '+frL(s.date),txt='',act='';
+  if(kind=='rpe')txt='RPE <b>'+d.rpe+'</b> · '+E(lab)+(d.note?' · « '+E(d.note)+' »':'');
+  else if(kind=='conv')txt=(d.yes?'<span style="color:#3DC97A;font-weight:800">Sera présent</span>':'<span style="color:#E05252;font-weight:800">Ne peut pas venir</span>')+' · '+E(lab);
+  else if(kind=='abs'){txt='<span style="color:#E8A33D;font-weight:800">Absence · '+E(d.cause)+'</span> · '+E(lab)+(d.zone?' · '+E(zLabel(d.zone,d.side,'front'))+' ('+E((d.since||'').toLowerCase())+')':'');
+    if(d.cause=='Blessure'&&d.zone)act=d.inj?'<span class="mut">✓ Ajoutée à l’Infirmerie</span>':'<button class="b6" onclick="psToInj(\''+E(k)+'\')">🩹 Ajouter à l’Infirmerie</button>';}
+  out.push({p:p,txt:txt,at:d.at,act:act});});return out.sort(function(a,b){return String(b.at).localeCompare(String(a.at));});}
+window.psToInj=function(k){psEns();var d=DB.psReplies[k];if(!d||d.inj)return;var pid=k.split('|')[2],p=psPl(d.tid,pid);if(!p)return;ens2();
+  DB.cdcInj.push({id:nid(),tid:d.tid,pid:p.id,zone:d.zone,side:d.side||'',type:'Blessure',status:'i',start:tdy(),ret:'',note:'Déclarée par '+(F()?'la joueuse':'le joueur')+' depuis son espace',active:true});d.inj=true;saveDB();toast('✓ Ajoutée à l’Infirmerie','acc');draw();};
+window.psSel=function(pid){PS.sel=pid;draw();};
+window.psGive=function(pid){psEns();var tid=C.tid,a=psRec(tid,pid);if(a){a.on=true;}else DB.psAccess.push({id:nid(),tid:tid,pid:pid,code:psNewUniq(),on:true,ts:Date.now()});PS.sel=pid;saveDB();draw();psSyncTeam(tid).then(function(ok){if(ok)toast('✓ Accès donné','acc');});};
+window.psGiveAll=function(){psEns();var tid=C.tid,n=0;pls().forEach(function(p){var a=psRec(tid,p.id);if(a){if(!a.on){a.on=true;n++;}}else{DB.psAccess.push({id:nid(),tid:tid,pid:p.id,code:psNewUniq(),on:true,ts:Date.now()});n++;}});saveDB();draw();psSyncTeam(tid).then(function(ok){if(ok)toast(n?'✓ Accès donné à '+n+' '+J(1):'Tous les '+J(1)+' ont déjà un accès','acc');});};
+window.psMenu=function(ev,pid){var a=psRec(C.tid,pid);ddm(ev,[['Afficher le QR code et le lien',function(){psSel(pid);}],['Copier le lien',function(){psCopy(a.code);}],['Générer un nouveau code',function(){if(!confirm('L’ancien code et l’ancien lien ne fonctionneront plus. Continuer ?'))return;a.old=(a.old||[]).concat([a.code]);a.code=psNewUniq();a.ts=Date.now();saveDB();draw();psSyncTeam(C.tid).then(function(ok){if(ok)toast('✓ Nouveau code créé','acc');});}],['Retirer l’accès',function(){if(!confirm('Retirer l’accès de ce '+J(0)+' ? Son lien ne fonctionnera plus.'))return;a.on=false;saveDB();draw();psSyncTeam(C.tid);}]]);};
+window.psCopy=function(code){var u=psLink(code);if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('✓ Lien copié','acc');},function(){prompt('Copie ce lien :',u);});else prompt('Copie ce lien :',u);};
+window.psPrint=function(){var tid=C.tid,t=team(),rows=psRecs(tid).filter(function(a){return a.on;}).map(function(a){var p=psPl(tid,a.pid);return{n:p?((p.first||'')+' '+(p.last||'')).trim():'',c:a.code,u:psLink(a.code),q:psQr(psLink(a.code))};});
+  if(!rows.length){toast('Aucun accès à imprimer','red');return;}
+  var w=window.open('','_blank');if(!w){toast('Autorise les fenêtres pour imprimer','red');return;}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>Codes d’accès</title><style>body{font-family:system-ui,sans-serif;margin:24px}h1{font-size:20px}.c{display:inline-flex;gap:14px;align-items:center;border:1px solid #999;padding:12px 16px;margin:6px;width:340px;page-break-inside:avoid}.c img{width:96px;height:96px}.k{font:700 22px monospace;letter-spacing:.1em}.n{font-weight:700}.u{font-size:10px;color:#555;word-break:break-all}</style><h1>Accès '+E(J(1))+' · '+E(t.name)+'</h1>'+rows.map(function(r){return'<div class="c">'+(r.q?'<img src="'+r.q+'">':'')+'<div><div class="n">'+E(r.n)+'</div><div class="k">'+E(r.c)+'</div><div class="u">'+E(r.u)+'</div></div></div>';}).join('')+'<script>setTimeout(function(){print()},300)<\/script>');w.document.close();};
+
+// ── Rôles de la semaine ──
+function psAs(tid,wk,rid){return DB.psAssign[tid+'|'+wk+'|'+rid];}
+function vPsRoles(){psEns();var t=team(),tid=t.id,roles=DB.psRoles.filter(function(r){return String(r.tid)==String(tid);}),c=psCfg(),w0=psWk(0),w1=psWk(1),h='<div class="n6">';
+  h+='<div class="row"><h1>Rôles de la semaine</h1><span class="sp"></span><button class="b6" onclick="psRoleAdd()">+ Ajouter un rôle</button><button class="b6 o" onclick="psDraw()" '+(roles.length?'':'disabled')+'>🎲 Lancer le tirage</button></div>';
+  h+='<div class="mut">Le rôle apparaît en haut à droite du planning du '+J(0)+' (par exemple « ⭐ Joueur de la semaine »). Tu nommes les rôles, le tirage attribue la semaine prochaine.</div>';
+  if(!roles.length)h+='<div class="box" style="padding:22px;text-align:center"><div style="font-weight:800;margin-bottom:6px">Aucun rôle pour l’instant</div><div class="mut" style="margin-bottom:12px">Exemples : Joueur de la semaine, Range le matériel, Coach de la semaine.</div><button class="b6 o" onclick="psRoleAdd()">+ Ajouter un rôle</button></div>';
+  else{h+='<div class="box" style="padding:0;overflow:hidden"><table style="width:100%;border-collapse:collapse"><tr><th '+PSTH+'>Rôle</th><th '+PSTH+'>Cette semaine · '+psWkLab(w0)+'</th><th '+PSTH+'>Semaine prochaine · '+psWkLab(w1)+'</th><th '+PSTH+'></th></tr>';
+    roles.forEach(function(r){var cell=function(wk){var pid=psAs(tid,wk,r.id),p=pid!=null&&pid!==''?psPl(tid,pid):null;return'<button class="b6" style="min-width:150px;text-align:left" onclick="psPick(event,\''+wk+'\','+r.id+')">'+(p?'<b>'+psName(p)+'</b> '+E(p.first||''):'<span class="mut">— choisir —</span>')+' ▾</button>';};
+      h+='<tr><td '+PSTD+'><b>'+E(r.name)+'</b></td><td '+PSTD+'>'+cell(w0)+'</td><td '+PSTD+'>'+cell(w1)+'</td><td '+PSTD+' style="text-align:right"><button class="b6" onclick="psRoleMenu(event,'+r.id+')">⋯</button></td></tr>';});
+    h+='</table></div>';}
+  var tg=function(k,a,b){return'<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr);cursor:pointer" onclick="psRule(\''+k+'\')"><div style="width:42px;height:24px;border-radius:12px;background:'+(c[k]?'var(--acc)':'var(--surf3)')+';position:relative;flex:none"><div style="position:absolute;top:3px;left:'+(c[k]?'21':'3')+'px;width:18px;height:18px;border-radius:9px;background:#fff"></div></div><div><div style="font-weight:700;font-size:14px">'+a+'</div><div class="mut">'+b+'</div></div></div>';};
+  h+='<div class="box" style="padding:14px 16px"><div class="lab">Règles du tirage</div>'+tg('noSame','Jamais deux semaines de suite','Le même rôle')+tg('notEvery','Pas toutes les semaines','Un rôle une semaine sur deux au plus')+tg('rotate','Faire tourner tous les rôles','Avant de refaire le même')
+   +'<div style="display:flex;gap:12px;align-items:center;padding:10px 0;opacity:.55"><div style="width:42px;height:24px;border-radius:12px;background:var(--surf3);flex:none"></div><div><div style="font-weight:700;font-size:14px">Tirage automatique le dimanche · notification le lundi <span class="cxpill" style="background:rgba(255,255,255,.07);color:var(--txt3)">Bientôt</span></div><div class="mut">Arrive avec les notifications. Pour l’instant, lance le tirage toi-même.</div></div></div></div>';
+  return h+'</div>';}
+window.psRule=function(k){var c=psCfg();c[k]=!c[k];DB.psCfg[String(C.tid)]=c;saveDB();draw();};
+window.psRoleAdd=function(){pop('<div style="display:flex"><b style="font-size:17px">Nouveau rôle</b><span style="margin-left:auto;cursor:pointer" onclick="n6X()">✕</span></div><div><div class="lab">Nom du rôle</div><input class="inp" id="psRn" style="margin-top:5px" placeholder="Ex. : Range le matériel" onkeydown="if(event.key===\'Enter\')psRoleSave()"></div><button class="b6 o" style="padding:10px 28px;align-self:flex-end" onclick="psRoleSave()">Ajouter</button>');setTimeout(function(){var i=document.getElementById('psRn');if(i)i.focus();},50);};
+window.psRoleSave=function(){var i=document.getElementById('psRn'),v=i&&i.value.trim();if(!v)return;psEns();DB.psRoles.push({id:nid(),tid:C.tid,name:v});saveDB();n6X();draw();};
+window.psRoleMenu=function(ev,rid){ev.stopPropagation();var r=DB.psRoles.filter(function(x){return x.id==rid;})[0];ddm(ev,[['Renommer',function(){var v=prompt('Nom du rôle :',r.name);if(v&&v.trim()){r.name=v.trim();saveDB();draw();}}],['Supprimer',function(){if(!confirm('Supprimer le rôle « '+r.name+' » ?'))return;DB.psRoles=DB.psRoles.filter(function(x){return x.id!=rid;});Object.keys(DB.psAssign).forEach(function(k){if(k.split('|')[2]==String(rid))delete DB.psAssign[k];});saveDB();draw();}]]);};
+window.psPick=function(ev,wk,rid){var tid=C.tid,items=[['— Personne —',function(){delete DB.psAssign[tid+'|'+wk+'|'+rid];saveDB();draw();},psAs(tid,wk,rid)==null]];
+  pls().forEach(function(p){items.push([(p.num!==''&&p.num!=null?'#'+p.num+' ':'')+(p.first||'')+' '+(p.last||''),function(){DB.psAssign[tid+'|'+wk+'|'+rid]=p.id;saveDB();draw();},String(psAs(tid,wk,rid))==String(p.id)]);});ddm(ev,items);};
+// Tirage : un joueur par rôle, jamais deux rôles la même semaine ; règles assouplies dans l'ordre si personne ne convient
+function psPlan(tid,wk){var c=psCfg(),roles=DB.psRoles.filter(function(r){return String(r.tid)==String(tid);}),pl=(seaP(gT(tid))||[]),prev=dstr(dn(wk)-7),res={},used={},warn=[];
+  var had=function(pid,rid){var n=0;Object.keys(DB.psAssign).forEach(function(k){var a=k.split('|');if(a[0]==String(tid)&&a[2]==String(rid)&&String(DB.psAssign[k])==String(pid)&&a[1]<wk)n++;});return n;};
+  var prevAny=function(pid){return roles.some(function(r){return String(psAs(tid,prev,r.id))==String(pid);});};
+  roles.forEach(function(r){var cand=pl.filter(function(p){return!used[p.id];}),f1=cand;
+    var steps=[function(l){return c.noSame?l.filter(function(p){return String(psAs(tid,prev,r.id))!=String(p.id);}):l;},function(l){return c.notEvery?l.filter(function(p){return!prevAny(p.id);}):l;},function(l){if(!c.rotate||!l.length)return l;var m=Math.min.apply(null,l.map(function(p){return had(p.id,r.id);}));return l.filter(function(p){return had(p.id,r.id)==m;});}];
+    var pick=cand,relaxed=0;for(var i=0;i<steps.length;i++){var n=steps[i](pick);if(n.length)pick=n;else relaxed=1;}
+    if(!pick.length){warn.push(r.name);return;}if(relaxed)warn.push(r.name+' (règle assouplie)');
+    var ch=pick[Math.floor(Math.random()*pick.length)];res[r.id]=ch.id;used[ch.id]=1;});
+  return{res:res,warn:warn};}
+window.psDraw=function(){psEns();var tid=C.tid,wk=psWk(1),roles=DB.psRoles.filter(function(r){return String(r.tid)==String(tid);});if(!roles.length)return;
+  if(roles.some(function(r){return psAs(tid,wk,r.id)!=null;})&&!confirm('La semaine prochaine est déjà remplie. Refaire le tirage ?'))return;
+  var p=psPlan(tid,wk);roles.forEach(function(r){if(p.res[r.id]!=null)DB.psAssign[tid+'|'+wk+'|'+r.id]=p.res[r.id];else delete DB.psAssign[tid+'|'+wk+'|'+r.id];});saveDB();draw();
+  toast(p.warn.length?'Tirage fait · à vérifier : '+p.warn.join(', '):'✓ Tirage fait pour la semaine prochaine',p.warn.length?'':'acc');};
+
+// ── Convocation + feuille de route (dans l'éditeur de match) ──
+function psCur(){return PS.edit=='new'?NW:sessOf(PS.edit);}
+function psConvHtml(o){psEns();o.conv=o.conv||{pids:[]};o.route=o.route||{};var tid=C.tid,ps=pls(),sid=PS.edit=='new'?null:PS.edit,ch='',r=o.route,cv=o.conv,inT=function(k,l){return'<div style="flex:1;min-width:0"><div class="lab">'+l+'</div><input class="inp" type="time" style="margin-top:5px" value="'+E(r[k]||'')+'" onchange="psRt(\''+k+'\',this.value)"></div>';};
+  ps.forEach(function(p){var on=(cv.pids||[]).some(function(x){return String(x)==String(p.id)}),rp=sid&&cv.sent?DB.psReplies['conv|'+sid+'|'+p.id]:null,acc=psRec(tid,p.id),st=on&&cv.sent?(rp?(rp.yes?' · présent':' · absent'):' · sans réponse'):'';
+    ch+='<button class="b6" style="'+(on?'background:var(--acc-d);border-color:var(--acc);color:var(--acc)':'')+(acc&&acc.on?'':';opacity:.75')+'" onclick="psTog('+p.id+')">'+(on?'✓ ':'')+psName(p)+st+'</button>';});
+  return'<div class="lab" style="margin-top:4px">Convocation</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+ch+'<button class="b6" onclick="psAll()">Tout convoquer</button></div>'
+   +'<div class="mut" style="font-size:11.5px">Seuls les '+J(1)+' qui ont un accès (menu Espace '+J(0)+') reçoivent la convocation.'+(cv.sent?' Envoyée '+psFmtDt(new Date(cv.sent).toISOString())+'.':'')+'</div>'
+   +'<div class="lab" style="margin-top:4px">Feuille de route</div><div style="display:flex;gap:8px">'+inT('rdv','Rendez-vous')+inT('warm','Échauffement')+inT('talk','Causerie')+'</div>'
+   +'<div><div class="lab">Tenue</div><input class="inp" style="margin-top:5px" placeholder="Ex. : maillot blanc, sac avec 2 maillots" value="'+E(r.outfit||'')+'" onchange="psRt(\'outfit\',this.value)"></div>'
+   +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="b6" onclick="document.getElementById(\'psPdf\').click()">📎 Joindre un PDF</button>'+(r.file?'<span style="font-size:12.5px">'+E(r.file.name)+' <span style="cursor:pointer;color:var(--txt3)" onclick="psRt(\'file\',null,1)">✕</span></span>':'')+'<input id="psPdf" type="file" accept="application/pdf" style="display:none" onchange="psPdfPick(this)"></div>';}
+window.psRt=function(k,v,re){var o=psCur();if(!o)return;o.route=o.route||{};if(v===null||v==='')delete o.route[k];else o.route[k]=v;if(PS.edit!='new')saveDB();if(re)psRedraw();};
+window.psTog=function(pid){var o=psCur();o.conv=o.conv||{pids:[]};var i=-1;(o.conv.pids||[]).forEach(function(x,j){if(String(x)==String(pid))i=j;});if(i>=0)o.conv.pids.splice(i,1);else o.conv.pids.push(pid);if(PS.edit!='new')saveDB();psRedraw();};
+window.psAll=function(){var o=psCur();o.conv=o.conv||{pids:[]};o.conv.pids=pls().map(function(p){return p.id;});if(PS.edit!='new')saveDB();psRedraw();};
+function psRedraw(){if(PS.edit=='new')createDraw();else psConvOpen(PS.edit);}
+window.psPdfPick=function(inp){var f=inp.files&&inp.files[0];if(!f)return;if(f.size>5*1024*1024){toast('PDF trop lourd (5 Mo maximum)','red');return;}if(!navigator.onLine){toast('Il faut du réseau pour joindre un PDF','red');return;}
+  var rd=new FileReader();rd.onload=function(){var b64=String(rd.result).split(',')[1],id='rf'+nid();psRpc('ps_coach_put_file',{p_licence_key:psLic(),p_id:id,p_name:f.name,p_data:b64}).then(function(){psRt('file',{id:id,name:f.name},1);toast('✓ PDF joint','acc');}).catch(function(e){toast('Envoi du PDF impossible','red');});};rd.readAsDataURL(f);};
+window.psSend=function(what){var o=psCur();if(!o)return;var cv=o.conv||{pids:[]};
+  if(what=='conv'&&!(cv.pids||[]).length){toast('Choisis d’abord les '+J(1)+' convoqué'+(F()?'e':'')+'s','red');return;}
+  var go=function(s){var tid=C.tid;s.conv=s.conv||{pids:[]};s.route=s.route||{};var now=Date.now();if(what=='conv')s.conv.sent=now;else s.route.sent=now;
+    var noAcc=(s.conv.pids||[]).filter(function(pid){var a=psRec(tid,pid);return!(a&&a.on);}).length;saveDB();
+    psSyncTeam(tid).then(function(ok){if(ok)toast((what=='conv'?'✓ Convocation envoyée':'✓ Feuille de route envoyée')+(noAcc?' · '+noAcc+' sans accès':''),'acc');});
+    if(PS.edit!='new')psConvOpen(s.id);else n6X();};
+  if(PS.edit=='new'){var n0=DB.cdcSessions.length;n6Create();if(DB.cdcSessions.length<=n0)return;var s=DB.cdcSessions[DB.cdcSessions.length-1];PS.edit=s.id;go(s);}else go(o);};
+window.psConvOpen=function(id){var s=sessOf(id);if(!s)return;PS.edit=id;s.conv=s.conv||{pids:[]};s.route=s.route||{};
+  pop('<div style="display:flex"><b style="font-size:17px">'+E(ttl(s))+' · '+E(frW(s.date))+'</b><span style="margin-left:auto;cursor:pointer" onclick="n6X()">✕</span></div>'+psConvHtml(s)+'<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="b6" onclick="psSend(\'route\')">Envoyer la feuille de route</button><button class="b6 o" onclick="psSend(\'conv\')">Envoyer la convocation</button><button class="b6" onclick="n6X();draw()">Fermer</button></div>');
+  var d=document.querySelector('#n6Pop>div');if(d)d.style.width='min(620px,100%)';psPull();};
+var _cd0=createDraw;createDraw=function(){_cd0();if(NW&&NW.k=='match'){PS.edit='new';NW.conv=NW.conv||{pids:[]};NW.route=NW.route||{};var d=document.querySelector('#n6Pop>div');if(d){d.style.width='min(620px,100%)';var last=d.lastElementChild;if(last)last.insertAdjacentHTML('beforebegin',psConvHtml(NW));last=d.lastElementChild;var cb=last&&last.querySelector('button.o');if(cb)cb.insertAdjacentHTML('beforebegin','<button class="b6" onclick="psSend(\'route\')">Envoyer la feuille de route</button><button class="b6" onclick="psSend(\'conv\')">Envoyer la convocation</button>');}}};
+var _nc0=window.n6Create;window.n6Create=function(){var f=NW,keep=f&&f.k=='match'?{conv:f.conv,route:f.route}:null,n0=DB.cdcSessions.length;_nc0.apply(this,arguments);
+  if(keep&&DB.cdcSessions.length>n0){var s=DB.cdcSessions[DB.cdcSessions.length-1],hasR=keep.route&&Object.keys(keep.route).length;if(keep.conv&&(keep.conv.pids||[]).length||hasR){s.conv=keep.conv||{pids:[]};s.route=keep.route||{};saveDB();}}};
+var _sm1=window.cdcSm;window.cdcSm=function(id,d,t,full){var r=_sm1.apply(this,arguments);
+  if(id&&!full){var s=sessOf(id);if(s&&s.kind=='match'){var dd=document.querySelector('#n6Pop>div');if(dd){var ob=dd.querySelector('button.o');var b='<button class="b6" style="padding:12px" onclick="psConvOpen('+id+')">📱 Convocation et feuille de route'+(s.conv&&s.conv.sent?' · envoyée':'')+'</button>';if(ob)ob.insertAdjacentHTML('afterend',b);else dd.lastElementChild.insertAdjacentHTML('beforebegin',b);}}}return r;};
+window._ps={PS:PS,wk:psWk,cur:psCur,payload:psPayload,plan:psPlan};
 })();
 
 })();
