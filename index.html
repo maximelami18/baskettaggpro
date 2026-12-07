@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-07-719";
+var APP_VERSION = "2026-12-07-720";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -34729,14 +34729,15 @@ function vPsAcc(){psEns();var t=team(),ps=pls(),tid=t.id,recs=psRecs(tid),h='<di
   var rep=psReplyList(tid);
   h+='<div class="box" style="padding:14px"><div style="display:flex;align-items:center"><div class="lab">Dernières réponses des '+J(1)+'</div>'+(rep.length?'<button class="b6" style="margin-left:auto" onclick="psRepClear()">Effacer l’historique</button>':'')+'</div>'+(rep.length?'<table style="width:100%;border-collapse:collapse;margin-top:8px">'+rep.slice(0,14).map(function(x){return'<tr><td '+PSTD+' style="width:150px"><b>'+psName(x.p)+'</b></td><td '+PSTD+'>'+x.txt+'</td><td '+PSTD+' class="mut" style="width:150px;text-align:right">'+psFmtDt(x.at)+'</td><td '+PSTD+' style="width:190px;text-align:right">'+x.act+'</td><td '+PSTD+' style="width:40px;text-align:right"><span style="cursor:pointer;color:var(--txt3)" title="Effacer cette ligne" onclick="psRepHide(\''+E(x.k)+'\')">✕</span></td></tr>';}).join('')+'</table>':'<div class="mut" style="margin-top:8px">Aucune réponse pour l’instant : les RPE, absences et présences aux matchs arriveront ici.</div>')+'</div>';
   return h+'</div>';}
-function psReplyList(tid){psEns();var out=[],clr=(DB.psRepClr||{})[String(tid)]||'',hid=DB.psRepHid||{};Object.keys(DB.psReplies).forEach(function(k){var a=k.split('|'),kind=a[0],ref=a[1],pid=a[2],d=DB.psReplies[k];if(String(d.tid)!=String(tid)||hid[k]||(clr&&String(d.at)<=clr))return;var p=psPl(tid,pid),s=DB.cdcSessions.filter(function(q){return String(q.id)==ref;})[0];if(!p||!s)return;
+function psReplyList(tid){psEns();var out=[],clr=(DB.psRepClr||{})[String(tid)]||'',hid=DB.psRepHid||{};Object.keys(DB.psReplies).forEach(function(k){var a=k.split('|'),kind=a[0],ref=a[1],pid=a[2],d=DB.psReplies[k];if(hid[k]===1||hid[k]===true){hid[k]=String(d.at||'0');}
+  if(String(d.tid)!=String(tid)||(hid[k]&&String(d.at||'0')<=String(hid[k]))||(clr&&String(d.at)<=clr))return;var p=psPl(tid,pid),s=DB.cdcSessions.filter(function(q){return String(q.id)==ref;})[0];if(!p||!s)return;
   var lab=(s.kind=='match'?'Match':s.kind=='reunion'?'Réunion':s.kind=='autre'?'Séance':'Entraînement')+' du '+frL(s.date),txt='',act='';
   if(kind=='rpe')txt='RPE <b>'+d.rpe+'</b> · '+E(lab)+(d.note?' · « '+E(d.note)+' »':'');
   else if(kind=='conv')txt=(d.yes?'<span style="color:#3DC97A;font-weight:800">Sera présent</span>':'<span style="color:#E05252;font-weight:800">Ne peut pas venir</span>')+' · '+E(lab);
   else if(kind=='abs'){txt='<span style="color:#E8A33D;font-weight:800">Absence · '+E(d.cause)+'</span> · '+E(lab)+(d.txt?' · « '+E(d.txt)+' »':'')+(d.zone?' · '+E(zLabel(d.zone,d.side,'front'))+' ('+E((d.since||'').toLowerCase())+')':'');
     if(d.cause=='Blessure'&&d.zone)act=d.inj?'<span class="mut">✓ Ajoutée à l’Infirmerie</span>':'<button class="b6" onclick="psToInj(\''+E(k)+'\')">🩹 Ajouter à l’Infirmerie</button>';}
   out.push({p:p,txt:txt,at:d.at,act:act,k:k});});return out.sort(function(a,b){return String(b.at).localeCompare(String(a.at));});}
-window.psRepHide=function(k){psEns();DB.psRepHid=DB.psRepHid||{};DB.psRepHid[k]=1;saveDB();draw();};
+window.psRepHide=function(k){psEns();DB.psRepHid=DB.psRepHid||{};var rr=DB.psReplies[k];DB.psRepHid[k]=String(rr&&rr.at||'0');saveDB();draw();};
 window.psRepClear=function(){if(!confirm('Effacer tout l’historique des réponses de cette équipe ? (Les RPE déjà enregistrés et l’Infirmerie ne changent pas.)'))return;DB.psRepClr=DB.psRepClr||{};var m='';Object.keys(DB.psReplies).forEach(function(k){var d=DB.psReplies[k];if(String(d.tid)==String(C.tid)&&String(d.at)>m)m=String(d.at);});DB.psRepClr[String(C.tid)]=m||new Date().toISOString();saveDB();draw();};
 window.psToInj=function(k){psEns();var d=DB.psReplies[k];if(!d||d.inj)return;var pid=k.split('|')[2],p=psPl(d.tid,pid);if(!p)return;ens2();
   DB.cdcInj.push({id:nid(),tid:d.tid,pid:p.id,zone:d.zone,side:d.side||'',type:'Blessure',status:'i',start:tdy(),ret:'',note:'Déclarée par '+(F()?'la joueuse':'le joueur')+' depuis son espace',active:true});d.inj=true;saveDB();toast('✓ Ajoutée à l’Infirmerie','acc');draw();};
