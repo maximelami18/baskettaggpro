@@ -844,7 +844,13 @@ window.BTP={
       rd.onload=function(){var fid='vq_'+S.code+'_'+ts;rpc('ps_player_voice_put',{p_code:S.code,p_id:fid,p_data:String(rd.result)}).then(function(){return replyQ('vq',vid+'_'+ts,VQ.g?{v:String(vid),g:1,t:0,s:ts,fid:fid,d:dur}:{v:String(vid),t:Math.round(VQ.b),a:Math.round(VQ.a),b:Math.round(VQ.b),s:ts,fid:fid,d:dur});}).then(function(){toast('✓ Question envoyée');S.view='planning';paint();}).catch(function(){VQ.err='Envoi impossible. Appuie sur Recommencer.';paint();});};rd.readAsDataURL(b);};
     try{mr.stop();}catch(e){}},
   vqdel:function(ref,el){if(!confirm('Supprimer cette question ?'))return;try{var cd=el&&el.closest('.card');if(cd)cd.remove();}catch(e){}delete S.replies['vq|'+ref];var q=outbox().filter(function(x){return!(x.kind=='vq'&&x.ref==ref);});lsSet('outbox',q);var c=lsGet('cache',null);if(c&&c.replies){delete c.replies['vq|'+ref];lsSet('cache',c);}paint();rpc('ps_player_del_vq',{p_code:S.code,p_ref:ref}).catch(function(er){toast('Suppression impossible : '+String(er&&er.message||er).slice(0,110));});},
-  vans:function(fid){toast('Chargement…');rpc('ps_player_file',{p_code:S.code,p_id:fid}).then(function(r){if(!r||!r.data){toast('Réponse introuvable');return;}try{if(window._va)window._va.pause();}catch(e){}window._va=new Audio(r.data);window._va.play().catch(function(){toast('Lecture impossible');});}).catch(function(){toast('Réponse introuvable');});},
+  vans:function(fid){window._vac=window._vac||{};try{if(window._va)window._va.pause();}catch(e){}
+    var go=function(a){window._va=a;try{a.currentTime=0;}catch(e){}var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast('Touche encore « Réponse » pour lancer');});};
+    if(window._vac[fid]){go(window._vac[fid]);return;}
+    toast('Chargement…');
+    rpc('ps_player_file',{p_code:S.code,p_id:fid}).then(function(r){if(!r||!r.data){toast('Réponse introuvable');return;}
+      return fetch(r.data).then(function(x){return x.blob();}).then(function(bl){var a=new Audio(),done=false,fire=function(){if(done)return;done=true;window._vac[fid]=a;go(a);};a.preload='auto';a.src=URL.createObjectURL(bl);a.addEventListener('canplaythrough',fire);a.addEventListener('error',function(){if(!done){done=true;toast('Lecture impossible');}});a.load();setTimeout(fire,5000);});
+    }).catch(function(){toast('Réponse introuvable');});},
   sct:function(i){S.sct=i;paint();},
   rk:function(i){S.rk=i;paint();},
   pr:function(id){var m=lsGet('prSeen',{});m[id]=1;lsSet('prSeen',m);S.pr=id;S.inRun=false;paint();},
