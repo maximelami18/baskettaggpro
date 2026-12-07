@@ -734,16 +734,23 @@ function vLecteur(){
    +'<button onclick="BTP.vfull()" aria-label="Plein écran" style="background:none;border:0;padding:4px;display:flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>'
    +'<div style="font-size:17px;font-weight:700">'+E(v.name)+'</div><div class="mu" style="font-size:12.5px;line-height:1.4">De ton coach · '+new Date(v.at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'. Tourne ton téléphone pour la voir en plein écran.</div>'
    +'<button class="btn" style="min-height:48px" onclick="BTP.vq()">Poser une question au coach</button>';
-  mine.forEach(function(q){var a=ans.filter(function(x){return x.q==q.k;})[0];h+='<div class="card" style="display:flex;gap:12px;align-items:center"><div style="flex:1;min-width:0"><div class="lbl">Ta question · à '+vclk(q.d.t)+'</div><div class="mu" style="font-size:12.5px;margin-top:3px">'+(a?'Ton coach t’a répondu.':'Envoyée à ton coach.')+'</div></div>'+(a?'<button class="btn p" style="width:auto;min-height:40px;padding:0 14px" onclick="BTP.vans(\''+E(a.f)+'\')">▶ Réponse</button>':'')+'<button class="btn" aria-label="Supprimer ma question" style="width:44px;min-height:40px;padding:0;flex:none;border-color:var(--bd);color:var(--rd)" onclick="BTP.vqdel(\''+E(q.k)+'\',this)">✕</button></div>';});
+  mine.forEach(function(q){var a=ans.filter(function(x){return x.q==q.k;})[0];h+='<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center"><div style="flex:1;min-width:0"><div class="lbl">Ta question · à '+vclk(q.d.t)+'</div><div class="mu" style="font-size:12.5px;margin-top:3px">'+(a?'Ton coach t’a répondu.':'Envoyée à ton coach.')+'</div></div>'+'<button class="btn" aria-label="Supprimer ma question" style="width:44px;min-height:40px;padding:0;flex:none;border-color:var(--bd);color:var(--rd)" onclick="BTP.vqdel(\''+E(q.k)+'\',this)">✕</button></div>'+(a?'<div class="vwc" data-f="'+E(a.f)+'" style="display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:4px 14px 4px 4px">'+vwCap(a.f)+'</div>':'')+'</div>';});
   return page(top('Analyse vidéo',v.tab=='ind'?'Individuel':'Collectif',true),h);
 }
 // question vocale
-var VQ={mr:null,st:null,ch:[],t0:0,tm:null,pos:0,a:0,b:0,dur:0,g:0};
-function vqStop(keep){try{clearInterval(VQ.tm);}catch(e){}try{if(VQ.mr&&VQ.mr.state!='inactive'){VQ.mr.onstop=null;VQ.mr.stop();}}catch(e){}try{VQ.st&&VQ.st.getTracks().forEach(function(t){t.stop();});}catch(e){}VQ.mr=null;VQ.st=null;}
+var VQ={mr:null,st:null,ch:[],t0:0,tm:null,pos:0,a:0,b:0,dur:0,g:0,lv:[],ac:null,an:null};
+function vwBars(a,on,off,H,prog){var h='';for(var i=0;i<a.length;i++){h+='<i style="display:block;flex:none;width:4px;border-radius:2px;height:'+Math.max(4,Math.round(a[i]*H))+'px;background:'+((prog==null||i/a.length<prog)?on:off)+'"></i>';}return h;}
+function vwSeed(ref,n){var h=5381,s=String(ref),a=[],i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;for(i=0;i<n;i++){h=(h*1664525+1013904223)>>>0;var r=(h>>>8)/16777216;a.push(.22+.78*Math.abs(Math.sin(i*.55+r*2.2))*(.55+.45*r));}return a;}
+function vwCap(fid){var V=window._vs,c=V&&V.f==fid,au=c&&V.au,pl=c&&au&&!au.paused&&!V.ld,D=(au&&isFinite(au.duration)&&au.duration>0)?au.duration:0,t=au?au.currentTime:0,pr=D?Math.min(1,t/D):0,tm=c&&(pl||t>0.2)?vclk(t)+(D?' / '+vclk(D):''):(D?vclk(D):'Réponse');
+  return '<button onclick="BTP.vans(\''+fid+'\')" aria-label="Écouter la réponse" style="width:40px;height:40px;border-radius:50%;border:0;background:var(--go);color:var(--dk);font-size:15px;font-weight:800;flex:none;padding:0">'+(c&&V.ld?'…':pl?'⏸':'▶')+'</button><span onclick="BTP.vansSk(event,\''+fid+'\')" style="flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:2px;overflow:hidden">'+vwBars(vwSeed(fid,30),'var(--go)','rgba(255,255,255,.28)',28,pr)+'</span><span style="font-size:12px;font-weight:700;color:var(--gl);flex:none;min-width:44px;text-align:right">'+tm+'</span>';}
+function vwRef(){[].forEach.call(document.querySelectorAll('.vwc'),function(e){e.innerHTML=vwCap(e.dataset.f);});}
+function vwLoop(){clearInterval(window._vwi);window._vwi=setInterval(function(){var V=window._vs;if(!V||!V.au||(V.au.paused&&!V.ld)){if(!document.querySelector('.vwc')||!V)clearInterval(window._vwi);}vwRef();},150);}
+function vqLevel(){if(!VQ.an)return;var b=VQ.buf||(VQ.buf=new Uint8Array(VQ.an.fftSize));VQ.an.getByteTimeDomainData(b);var m=0;for(var i=0;i<b.length;i++){var x=Math.abs(b[i]-128);if(x>m)m=x;}VQ.lv.push(Math.min(1,m/60));if(VQ.lv.length>40)VQ.lv.shift();var w=document.getElementById('vqw');if(w){var a=VQ.lv.slice();while(a.length<40)a.unshift(.1);w.innerHTML=vwBars(a.map(function(v){return Math.max(.1,v);}),'#E05252','#E05252',54);}}
+function vqStop(keep){try{clearInterval(VQ.tm);}catch(e){}try{VQ.ac&&VQ.ac.close();}catch(e){}VQ.ac=null;VQ.an=null;try{if(VQ.mr&&VQ.mr.state!='inactive'){VQ.mr.onstop=null;VQ.mr.stop();}}catch(e){}try{VQ.st&&VQ.st.getTracks().forEach(function(t){t.stop();});}catch(e){}VQ.mr=null;VQ.st=null;}
 function vqStart(){vqStop();VQ.ch=[];VQ.err='';
   if(!navigator.mediaDevices||!window.MediaRecorder){VQ.err='Le micro n’est pas disponible sur cet appareil.';paint();return;}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){VQ.st=st;var mr=new MediaRecorder(st);VQ.mr=mr;mr.ondataavailable=function(e){if(e.data&&e.data.size)VQ.ch.push(e.data);};mr.start();VQ.t0=Date.now();
-    VQ.tm=setInterval(function(){var s=Math.floor((Date.now()-VQ.t0)/1000),el=document.getElementById('vqt');if(el)el.textContent=vclk(s);if(s>=90)BTP.vqSend();},500);paint();}).catch(function(){VQ.err='Le micro est refusé. Autorise-le dans les réglages du navigateur.';paint();});}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){VQ.st=st;var mr=new MediaRecorder(st);VQ.mr=mr;mr.ondataavailable=function(e){if(e.data&&e.data.size)VQ.ch.push(e.data);};mr.start();VQ.t0=Date.now();VQ.lv=[];try{var AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),so=ac.createMediaStreamSource(st),an=ac.createAnalyser();an.fftSize=512;so.connect(an);VQ.ac=ac;VQ.an=an;VQ.buf=null;}catch(e){}
+    VQ.tm=setInterval(function(){var s=Math.floor((Date.now()-VQ.t0)/1000),el=document.getElementById('vqt');if(el)el.textContent=vclk(s);vqLevel();if(s>=90)BTP.vqSend();},100);paint();}).catch(function(){VQ.err='Le micro est refusé. Autorise-le dans les réglages du navigateur.';paint();});}
 function vQuestionT(){var v=vidOf(S.vp)||{name:''};
   var bt=function(fn,t,s){return '<button onclick="'+fn+'" style="text-align:left;padding:16px;border-radius:14px;border:1px solid var(--go);background:var(--pn);color:var(--tx);font-family:inherit;width:100%;cursor:pointer"><div style="font-size:16px;font-weight:700;color:var(--gl)">'+t+'</div><div class="mu" style="font-size:13px;margin-top:4px;line-height:1.4">'+s+'</div></button>';};
   return page(top('Poser une question',E(v.name),true),'<div class="mu" style="font-size:13.5px">Ta question concerne :</div>'
@@ -774,7 +781,7 @@ function vqSetup(){var tr=document.getElementById('vqtr');if(!tr)return;vqLay();
 function vQuestion(){var v=vidOf(S.vp)||{name:''},rec=!!VQ.mr;
   return page(top('Poser une question','Message vocal',true),'<div class="card"><div class="lbl">Ta question porte sur</div><div style="font-size:14px;margin-top:4px">'+E(v.name)+(VQ.g?' · toute la vidéo':' · de '+vclk(VQ.a)+' à '+vclk(VQ.b))+'</div>'+(VQ.g?'':'<div class="mu" style="font-size:12.5px;margin-top:6px">Ton coach verra cet extrait avec ton vocal.</div>')+'</div>'
    +'<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px"><div style="width:96px;height:96px;margin:0 auto;background:var(--go);display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0E0D0C" stroke-width="2"><rect x="9" y="3" width="6" height="12"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>'
-   +'<div id="vqt" style="text-align:center;font-size:28px;font-weight:700;color:var(--gl)">'+(rec?vclk((Date.now()-VQ.t0)/1000):'0:00')+'</div><div style="text-align:center;font-size:13px;color:'+(VQ.err?'var(--rd)':'var(--mu)')+'">'+E(VQ.err||(rec?'Enregistrement en cours…':'Démarrage du micro…'))+'</div></div>'
+   +'<div id="vqw" style="display:flex;align-items:center;justify-content:center;gap:3px;height:60px">'+vwBars(vwSeed('rec',40).map(function(){return .1;}),'#E05252','#E05252',54)+'</div><div id="vqt" style="text-align:center;font-size:28px;font-weight:700;color:var(--gl)">'+(rec?vclk((Date.now()-VQ.t0)/1000):'0:00')+'</div><div style="text-align:center;font-size:13px;color:'+(VQ.err?'var(--rd)':'var(--mu)')+'">'+E(VQ.err||(rec?'Enregistrement en cours…':'Démarrage du micro…'))+'</div></div>'
    +'<div style="display:flex;gap:8px"><div style="flex:1"><button class="btn" onclick="BTP.vqRedo()">Recommencer</button></div><div style="flex:1"><button class="btn p" onclick="BTP.vqSend()" '+(rec?'':'disabled')+'>Envoyer au coach</button></div></div>'
    +'<div class="mu" style="font-size:12.5px;line-height:1.4">Ton coach reçoit le vocal sur son ordinateur et peut te répondre par un autre vocal.</div>');}
 function vSoon(){
@@ -844,19 +851,17 @@ window.BTP={
       rd.onload=function(){var fid='vq_'+S.code+'_'+ts;rpc('ps_player_voice_put',{p_code:S.code,p_id:fid,p_data:String(rd.result)}).then(function(){return replyQ('vq',vid+'_'+ts,VQ.g?{v:String(vid),g:1,t:0,s:ts,fid:fid,d:dur}:{v:String(vid),t:Math.round(VQ.b),a:Math.round(VQ.a),b:Math.round(VQ.b),s:ts,fid:fid,d:dur});}).then(function(){toast('✓ Question envoyée');S.view='planning';paint();}).catch(function(){VQ.err='Envoi impossible. Appuie sur Recommencer.';paint();});};rd.readAsDataURL(b);};
     try{mr.stop();}catch(e){}},
   vqdel:function(ref,el){if(!confirm('Supprimer cette question ?'))return;try{var cd=el&&el.closest('.card');if(cd)cd.remove();}catch(e){}delete S.replies['vq|'+ref];var q=outbox().filter(function(x){return!(x.kind=='vq'&&x.ref==ref);});lsSet('outbox',q);var c=lsGet('cache',null);if(c&&c.replies){delete c.replies['vq|'+ref];lsSet('cache',c);}paint();rpc('ps_player_del_vq',{p_code:S.code,p_ref:ref}).catch(function(er){toast('Suppression impossible : '+String(er&&er.message||er).slice(0,110));});},
-  vans:function(fid){window._vac=window._vac||{};try{if(window._va)window._va.pause();}catch(e){}
-    var go=function(a){window._va=a;try{a.currentTime=0;}catch(e){}var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast('Touche encore « Réponse » pour lancer');});};
-    if(window._vac[fid]){go(window._vac[fid]);return;}
-    var a=new Audio(),done=false;a.preload='auto';
-    try{a.muted=true;a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var u=a.play();if(u&&u.catch)u.catch(function(){});}catch(e){}
-    toast('Chargement…');
-    rpc('ps_player_file',{p_code:S.code,p_id:fid}).then(function(r){if(!r||!r.data){toast('Réponse introuvable');return;}
-      return fetch(r.data).then(function(x){return x.blob();}).then(function(bl){
-        var fire=function(){if(done)return;done=true;a.removeEventListener('canplaythrough',fire);window._vac[fid]=a;a.muted=false;a.volume=1;go(a);};
-        try{a.pause();}catch(e){}
-        a.addEventListener('canplaythrough',fire);a.addEventListener('error',function(){if(!done){done=true;toast('Lecture impossible');}});
-        a.muted=true;a.src=URL.createObjectURL(bl);a.load();setTimeout(fire,6000);});
-    }).catch(function(){toast('Réponse introuvable');});},
+  vans:function(fid){var V=window._vs;if(V&&V.f==fid&&V.au&&!V.ld){if(V.au.paused){var q=V.au.play();if(q&&q.catch)q.catch(function(){});}else V.au.pause();vwRef();return;}
+    window._vac=window._vac||{};try{if(V&&V.au)V.au.pause();}catch(e){}
+    var a=window._vac[fid]||new Audio(),done=false;V=window._vs={f:fid,au:a,ld:1};vwLoop();vwRef();
+    var go=function(){if(done)return;done=true;V.ld=0;window._vac[fid]=a;a.muted=false;a.volume=1;try{a.currentTime=0;}catch(e){}var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast('Touche encore ▶ pour lancer');});vwRef();};
+    a.onended=function(){try{a.currentTime=0;}catch(e){}vwRef();};a.onpause=a.onplay=vwRef;
+    if(window._vac[fid]){go();return;}
+    try{a.preload='auto';a.muted=true;a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var u=a.play();if(u&&u.catch)u.catch(function(){});}catch(e){}
+    rpc('ps_player_file',{p_code:S.code,p_id:fid}).then(function(r){if(!r||!r.data){V.ld=0;vwRef();toast('Réponse introuvable');return;}
+      return fetch(r.data).then(function(x){return x.blob();}).then(function(bl){try{a.pause();}catch(e){}a.addEventListener('canplaythrough',go);a.addEventListener('error',function(){if(!done){done=true;V.ld=0;vwRef();toast('Lecture impossible');}});a.muted=true;a.src=URL.createObjectURL(bl);a.load();setTimeout(go,6000);});
+    }).catch(function(){V.ld=0;vwRef();toast('Réponse introuvable');});},
+  vansSk:function(ev,fid){var V=window._vs;if(!V||V.f!=fid||V.ld||!V.au){BTP.vans(fid);return;}var r=ev.currentTarget.getBoundingClientRect(),D=V.au.duration;if(isFinite(D)&&D>0)V.au.currentTime=Math.max(0,Math.min(D,(ev.clientX-r.left)/r.width*D));vwRef();},
   sct:function(i){S.sct=i;paint();},
   rk:function(i){S.rk=i;paint();},
   pr:function(id){var m=lsGet('prSeen',{});m[id]=1;lsSet('prSeen',m);S.pr=id;S.inRun=false;paint();},
