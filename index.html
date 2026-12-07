@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-08-746";
+var APP_VERSION = "2026-12-08-748";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -30860,6 +30860,7 @@ function vRpe(){var h='<h2 style="margin-bottom:6px;">Charge RPE</h2><div style=
     h+='<div class="card" style="padding:8px 12px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;opacity:'+(off?.4:1)+';"><div style="width:190px;font-weight:700;">'+numTag(p)+''+E(p.first)+' '+E(p.last)+(!off&&sel==null?' <span style="color:#E8A33D;">●</span>':'')+'</div>';
     if(off)h+='<div style="color:var(--txt3);font-size:12px;">'+(st=='a'?'Absent·e':'Excusé·e')+'</div>';
     else for(var i=0;i<=10;i++)h+='<button onclick="cdcRpe('+p.id+','+i+')" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--bdr2);font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;background:'+(sel===i?'var(--acc)':'var(--surf2)')+';color:'+(sel===i?'#150E00':'var(--txt)')+';">'+i+'</button>';
+    if(r&&r.note)h+='<div style="flex-basis:100%;margin-top:4px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--surf2);font-size:13px;">💬 <b>Message de '+E(p.first)+' :</b> « '+E(r.note)+' »</div>';
     h+='</div>';});
   if(true)return h;h+='<h3 style="margin:22px 0 4px;">Vigilance charge</h3><div style="font-size:12px;color:var(--txt3);margin-bottom:10px;max-width:680px;">Semaine de 7 jours se terminant à cette séance. Ce sont des indicateurs d\'aide à la décision, pas une prédiction de blessure. Seuils de départ : charge +30 % vs sa moyenne, monotonie &gt; 2,0, strain &gt; sa moyenne + 1 écart-type, RPE ≥ +2 vs son habitude.</div>';
   var rows=ps.map(function(p){return{p:p,a:alerts(p.id,s.date)};}).filter(function(x){return x.a.cur.tot>0||x.a.lvl!='g';}),ord={r:0,o:1,v:2,g:3};rows.sort(function(a,b){return ord[a.a.lvl]-ord[b.a.lvl];});
@@ -30867,7 +30868,7 @@ function vRpe(){var h='<h2 style="margin-bottom:6px;">Charge RPE</h2><div style=
   h+='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><tr style="color:var(--txt3);text-align:left;"><th style="padding:6px;">Joueur·euse</th><th>Charge sem.</th><th>Monotonie</th><th>Strain</th><th>Statut</th></tr>';
   rows.forEach(function(x){var a=x.a,l=LV[a.lvl];h+='<tr style="border-top:1px solid var(--bdr);"><td style="padding:8px 6px;font-weight:700;">'+numTag(x.p)+''+E(x.p.first)+'</td><td>'+Math.round(a.cur.tot)+'</td><td>'+(a.cur.mono==null?'–':a.cur.mono.toFixed(2).replace('.',','))+'</td><td>'+(a.cur.strain==null?'–':Math.round(a.cur.strain))+'</td><td><span style="color:'+l[0]+';font-weight:800;">● '+l[1]+'</span>'+(a.lvl=='o'||a.lvl=='r'||a.lvl=='g'?'<div style="font-size:11px;color:var(--txt3);">'+a.why.map(E).join(' · ')+'</div>':'')+'</td></tr>';});
   return h+'</table></div>';}
-window.cdcRpe=function(pid,v){ens();var k=C.sid+'_'+pid,r=DB.cdcRpe[k];if(r&&r.rpe===v)delete DB.cdcRpe[k];else DB.cdcRpe[k]={sid:C.sid,pid:pid,rpe:v,ts:Date.now()};saveDB();draw();};
+window.cdcRpe=function(pid,v){ens();var k=C.sid+'_'+pid,r=DB.cdcRpe[k];if(r&&r.rpe===v)delete DB.cdcRpe[k];else DB.cdcRpe[k]={sid:C.sid,pid:pid,rpe:v,ts:Date.now(),note:(r&&r.note)||''};saveDB();draw();};
 window.cdcMin=function(v){var s=DB.cdcSessions.filter(function(x){return x.id==C.sid;})[0];if(s){s.min=parseInt(v)||0;saveDB();draw();}};
 // ── Banque d'exercices (éditeur stylet) + Infirmerie (corps humain) ──
 function ens2(){DB.cdcExos=DB.cdcExos||[];DB.cdcCats=DB.cdcCats||[];DB.cdcInj=DB.cdcInj||[];}
@@ -31510,6 +31511,7 @@ function vRpe(){var h='<h2 style="margin-bottom:6px;">Charge RPE</h2><div style=
     if(off)h+='<div style="color:var(--txt3);font-size:12px;">'+(st=='a'?'Absent·e':st=='e'?'Excusé·e':'Non convoqué·e')+'</div>';
     else for(var i=0;i<=10;i++)h+='<button onclick="cdcRpe('+p.id+','+i+')" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--bdr2);font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;background:'+(sel===i?'var(--acc)':'var(--surf2)')+';color:'+(sel===i?'#150E00':'var(--txt)')+';">'+i+'</button>';
     if(s.kind=='match'&&!off)h+='<label style="margin-left:auto;font-size:11px;color:var(--txt3);">Min jouées <input type="number" step="0.5" min="0" class="inp" style="width:70px;height:34px;display:inline-block;" value="'+(Math.round(rMin(s,p.id)*10)/10)+'" onchange="cdcRMin('+p.id+',this.value)"> <span>('+rMinSrc(s,p.id)+')</span></label>';
+    if(r&&r.note)h+='<div style="flex-basis:100%;margin-top:4px;padding:6px 10px;border-left:3px solid var(--acc);background:var(--surf2);font-size:13px;">💬 <b>Message de '+E(p.first)+' :</b> « '+E(r.note)+' »</div>';
     h+='</div>';});
   return h;}
 
@@ -34671,7 +34673,7 @@ function psPull(redraw){var lic=psLic();if(!lic||!navigator.onLine||PS.pulling)r
   return psRpc('ps_coach_pull',{p_licence_key:lic,p_since:null}).then(function(r){var ch=false;
     (r.status||[]).forEach(function(s){PS.status[s.code]=s;});
     (r.replies||[]).forEach(function(x){var d=x.data||{},key=x.kind+'|'+x.ref+'|'+x.player_id,old=DB.psReplies[key];
-      if(!old||old.at!==x.updated_at){if(PS.seeded&&/^(abs|vq)$/.test(x.kind))PS.fresh=(PS.fresh||[]).concat([{k:x.kind,tid:x.team_id,pid:x.player_id,d:d}]);var keep=old&&old.inj?{inj:true}:{};DB.psReplies[key]=Object.assign({},d,keep,{at:x.updated_at,tid:x.team_id});ch=true;}
+      if(!old||old.at!==x.updated_at){if(PS.seeded&&(/^(abs|vq)$/.test(x.kind)||(x.kind=='rpe'&&d.note&&(!old||old.note!==d.note))))PS.fresh=(PS.fresh||[]).concat([{k:x.kind,tid:x.team_id,pid:x.player_id,d:d}]);var keep=old&&old.inj?{inj:true}:{};DB.psReplies[key]=Object.assign({},d,keep,{at:x.updated_at,tid:x.team_id});ch=true;}
       if(x.kind=='rpe'&&d.rpe){var s=DB.cdcSessions.filter(function(q){return String(q.id)==String(x.ref);})[0],p=s&&psPl(s.tid,x.player_id);
         if(s&&p){var k2=s.id+'_'+p.id,e=DB.cdcRpe[k2];if(!e||(e.src=='joueur'&&(e.rpe!==d.rpe||e.note!==d.note))){DB.cdcRpe[k2]={sid:s.id,pid:p.id,rpe:d.rpe,note:d.note||'',ts:d.ts||Date.now(),src:'joueur'};ch=true;}}}});
     var srv={};(r.replies||[]).forEach(function(x){srv[x.kind+'|'+x.ref+'|'+x.player_id]=1;});Object.keys(DB.psReplies||{}).forEach(function(k){if(k.indexOf('vq|')==0&&!srv[k]){delete DB.psReplies[k];ch=true;}});
@@ -34725,13 +34727,14 @@ window.psCpToggle=async function(){
 function cpClearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(function(r){if(r&&r.active)r.active.postMessage('badge-reset');});}catch(e){}}
 setTimeout(function(){if(cpOn()&&psLic())cpSubscribe().catch(function(){});cpClearBadge();},4000);
 function cpClearIfSeen(){if(!document.hidden&&document.hasFocus())cpClearBadge();}document.addEventListener('visibilitychange',cpClearIfSeen);window.addEventListener('focus',cpClearBadge);
-function psAlerts(){var L=PS.fresh||[];PS.fresh=[];if(!L.length)return;var lab={abs:'a prévenu d’une absence',vq:'a posé une question vocale',rpe:'a noté son effort',conv:'a répondu à une convocation'};
+function psAlerts(){var L=PS.fresh||[];PS.fresh=[];if(!L.length)return;var lab={abs:'a prévenu d’une absence',vq:'a posé une question vocale',rpe:'a laissé un message avec son RPE',conv:'a répondu à une convocation'};
   var txt=L.length==1?(function(x){var p=psPl(x.tid,x.pid),nm=p?((p.first||'')+' '+(p.last||'')).trim():'Un '+J(0);return nm+' '+(lab[x.k]||'a envoyé un message')+(x.k=='abs'&&x.d.cause?' ('+x.d.cause+(x.d.txt?' : '+x.d.txt:'')+')':'');})(L[0]):L.length+' nouveaux messages de tes '+J(1);
   toast('🔔 '+txt,'acc');try{PS.unread=(PS.unread||0)+L.length;if(document.hidden||!document.hasFocus()){try{if(navigator.setAppBadge)navigator.setAppBadge(PS.unread);}catch(e){}document.title='('+PS.unread+') '+(PS.t0||(PS.t0=document.title.replace(/^\(\d+\)\s*/,'')));}else PS.unread=0;}catch(e){}
   try{if(window.Notification&&Notification.permission=='granted'&&document.hidden)new Notification('Basket Tagg Pro',{body:txt});}catch(e){}}
 // ── Notifications du coach : absences (toutes) + questions sur une vidéo ──
 function psNList(){psEns();var L=[],lim=Date.now()-45*864e5;Object.keys(DB.psReplies).forEach(function(k){var a=k.split('|'),d=DB.psReplies[k];if(!d)return;
   if(a[0]=='abs'){psAbsE(d).forEach(function(e,i){var ts=Number(e.ts)||Date.parse(e.at||'')||Date.parse(d.at||'')||0;if(!e.cause&&!e.txt)return;if(ts&&ts<lim)return;L.push({id:'a|'+k+'|'+(ts||i),ts:ts,tid:d.tid,pid:a[2],kind:'abs',e:e});});}
+  else if(a[0]=='rpe'){if(!d.note)return;var ts=Number(d.ts)||Date.parse(d.at||'')||0;if(ts&&ts<lim)return;L.push({id:'r|'+k+'|'+ts,ts:ts,tid:d.tid,pid:a[2],kind:'rpe',d:d,k:k});}
   else if(a[0]=='vq'){var ts=Number(d.s)||Date.parse(d.at||'')||0;if(ts&&ts<lim)return;L.push({id:'q|'+k,ts:ts,tid:d.tid,pid:a[2],kind:'vq',d:d,k:k});}});
   DB.psNotifDel=DB.psNotifDel||{};L=L.filter(function(n){return !DB.psNotifDel[n.id];});L.sort(function(x,y){return y.ts-x.ts;});return L;}
 function psNSeed(){if(DB.psNotifSeen)return;DB.psNotifSeen={};var lim=Date.now()-2*864e5;psNList().forEach(function(n){if(n.ts<lim)DB.psNotifSeen[n.id]=1;});}
@@ -34745,6 +34748,7 @@ function vPsNotif(){psNSeed();var L=psNList(),u=L.filter(function(n){return !DB.
   if(!L.length)h+='<div class="box" style="padding:22px;text-align:center" class="mut">Aucune notification.</div>';
   else h+='<div class="box" style="padding:0;overflow:hidden">'+L.map(function(n){var p=psPl(n.tid,n.pid),nm=p?((p.first||'')+' '+(p.last||'')).trim():cap(J(0)),seen=!!DB.psNotifSeen[n.id],when=n.ts?new Date(n.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'',txt,ico;
     if(n.kind=='abs'){var c=n.e.cause||'Absence';ico=c=='Blessure'?'🩹':c=='Maladie'?'🤒':'📅';txt='<b>'+E(nm)+'</b> a prévenu d’une absence · '+E(c)+(n.e.txt?' : '+E(n.e.txt):'');}
+    else if(n.kind=='rpe'){ico='💬';txt='<b>'+E(nm)+'</b> t’a laissé un message avec son RPE : « '+E(n.d.note)+' »';}
     else{ico='🎙';txt='<b>'+E(nm)+'</b> a posé une question sur une vidéo';}
     return'<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--bd,rgba(128,128,128,.2));'+(seen?'opacity:.55':'background:var(--acc-d)')+'"><span style="font-size:20px">'+ico+'</span><div style="flex:1;min-width:0">'+txt+'<div class="mut" style="font-size:12px">'+E(when)+'</div></div>'+(seen?'<span class="mut" style="font-size:12px">Vu</span>':'<button class="b6 o" onclick="psNSee(\''+E(n.id)+'\')">✓ Vu</button>')+'<button class="b6" title="Supprimer" onclick="psNDel(\''+E(n.id)+'\')">🗑</button>'+'</div>';}).join('')+'</div>';
   return h+'</div>';}
