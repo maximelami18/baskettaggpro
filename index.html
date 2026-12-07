@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-07-741";
+var APP_VERSION = "2026-12-07-742";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -34689,6 +34689,7 @@ function cpReady(reg){return new Promise(function(res){var w=reg.installing||reg
 async function cpReg(){var r=await navigator.serviceWorker.getRegistration();if(!r)r=await navigator.serviceWorker.register('sw.js');if(!r.active)await cpReady(r);if(!r.active){await new Promise(function(x){setTimeout(x,1200);});r=await navigator.serviceWorker.getRegistration()||r;}return r;}
 async function cpSubscribe(){try{var old=await navigator.serviceWorker.getRegistration('./cp/');if(old){var os=await old.pushManager.getSubscription();if(os){await psRpc('ps_coach_push_unsub',{p_licence_key:psLic(),p_endpoint:os.endpoint}).catch(function(){});await os.unsubscribe();}await old.unregister();}}catch(e){}
   var reg=await cpReg();var sub=await reg.pushManager.getSubscription();
+  if(sub){try{await psRpc('ps_coach_push_unsub',{p_licence_key:psLic(),p_endpoint:sub.endpoint}).catch(function(){});await sub.unsubscribe();}catch(e){}sub=null;}
   if(!sub){var opt={userVisibleOnly:true,applicationServerKey:cpU8(CP_VAPID)};
     for(var tr=0;tr<3&&!sub;tr++){try{sub=await reg.pushManager.subscribe(opt);}catch(e){if(tr==2)throw e;try{var g=await reg.pushManager.getSubscription();if(g)await g.unsubscribe();}catch(x){}await new Promise(function(r){setTimeout(r,800*(tr+1));});}}}
   await psRpc('ps_coach_push_sub',{p_licence_key:psLic(),p_endpoint:sub.endpoint,p_p256dh:cpB64(sub.getKey('p256dh')),p_auth:cpB64(sub.getKey('auth'))});return sub;}
