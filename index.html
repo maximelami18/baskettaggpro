@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-07-729";
+var APP_VERSION = "2026-12-07-730";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -34751,10 +34751,12 @@ function psReplyList(tid,st){psEns();st=st||{};var out=[],clr=(DB.psClr||{})[Str
 window.psRepShowAll=function(){psEns();var tid=String(C.tid);if(DB.psRepClr)delete DB.psRepClr[tid];Object.keys(DB.psRepHid||{}).forEach(function(k){var d=DB.psReplies[k];if(d&&String(d.tid)==tid)delete DB.psRepHid[k];});saveDB();draw();};
 window.psRepHide=function(k){psEns();DB.psHid=DB.psHid||{};var b=k.split('#')[0],rr=DB.psReplies[b],at='0';if(rr)at=k.indexOf('#')>0?((psAbsE(rr)[+k.split('#')[1]]||{}).at||'0'):(rr.at||'0');DB.psHid[k]=String(at);saveDB();draw();};
 window.psRepClear=function(){if(!confirm('Effacer tout l’historique des réponses de cette équipe ? (Les RPE déjà enregistrés et l’Infirmerie ne changent pas.)'))return;DB.psClr=DB.psClr||{};var m='';Object.keys(DB.psReplies).forEach(function(k){var d=DB.psReplies[k];if(String(d.tid)==String(C.tid)&&String(d.at)>m)m=String(d.at);});DB.psClr[String(C.tid)]=m||new Date().toISOString();saveDB();draw();};
-function psAutoInj(k){var d=DB.psReplies[k];if(!d||k.split('|')[0]!='abs')return false;ens2();var made=false;
+function psInjId(src){var h=5381;for(var i=0;i<src.length;i++)h=((h*33)^src.charCodeAt(i))>>>0;return 8000000000000000+h;}
+function psInjDedup(){var seen={},out=[],ch=false;(DB.cdcInj||[]).forEach(function(x){if(!x||!x.src){out.push(x);return;}var o=seen[x.src];if(!o){seen[x.src]=x;out.push(x);return;}ch=true;if(x.id==psInjId(x.src)&&o.id!=psInjId(x.src)){out[out.indexOf(o)]=x;seen[x.src]=x;}});if(ch)DB.cdcInj=out;return ch;}
+function psAutoInj(k){var d=DB.psReplies[k];if(!d||k.split('|')[0]!='abs')return false;ens2();var made=false;try{if(psInjDedup())made=true;}catch(e){}
   psAbsE(d).forEach(function(e,i){var mal=e.cause=='Maladie',ble=e.cause=='Blessure'&&e.zone;if(!mal&&!ble)return;var src=k+'#'+i;if((DB.psInjDel||{})[src]||psInjHas(k,i,e))return;
     var p=psPl(d.tid,k.split('|')[2]);if(!p)return;var s=(DB.cdcSessions||[]).filter(function(q){return String(q.id)==k.split('|')[1];})[0],dt=(s&&s.date)||tdy();
-    DB.cdcInj.push({id:nid(),tid:d.tid,pid:p.id,zone:mal?'sick':e.zone,side:mal?'':(e.side||''),type:mal?'Maladie':'Blessure',status:'i',src:src,start:dt,ret:'',note:(e.txt?e.txt+' · ':'')+(!mal&&e.since?e.since+' · ':'')+'Déclarée par '+(F()?'la joueuse':'le joueur')+' depuis son espace',active:true});made=true;});
+    DB.cdcInj.push({id:psInjId(src),tid:d.tid,pid:p.id,zone:mal?'sick':e.zone,side:mal?'':(e.side||''),type:mal?'Maladie':'Blessure',status:'i',src:src,start:dt,ret:'',note:(e.txt?e.txt+' · ':'')+(!mal&&e.since?e.since+' · ':'')+'Déclarée par '+(F()?'la joueuse':'le joueur')+' depuis son espace',active:true});made=true;});
   return made;}
 window.psToInj=function(src){psEns();var k=src.slice(0,src.lastIndexOf('#'));if(DB.psInjDel)delete DB.psInjDel[src];if(psAutoInj(k)){saveDB();toast('✓ Ajoutée à l’Infirmerie','acc');draw();}};
 window.psSel=function(pid){PS.sel=pid;draw();};
