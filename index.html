@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-07-733";
+var APP_VERSION = "2026-12-07-734";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -34693,6 +34693,27 @@ async function cpSubscribe(){try{var old=await navigator.serviceWorker.getRegist
     for(var tr=0;tr<3&&!sub;tr++){try{sub=await reg.pushManager.subscribe(opt);}catch(e){if(tr==2)throw e;try{var g=await reg.pushManager.getSubscription();if(g)await g.unsubscribe();}catch(x){}await new Promise(function(r){setTimeout(r,800*(tr+1));});}}}
   await psRpc('ps_coach_push_sub',{p_licence_key:psLic(),p_endpoint:sub.endpoint,p_p256dh:cpB64(sub.getKey('p256dh')),p_auth:cpB64(sub.getKey('auth'))});return sub;}
 function cpOn(){try{return localStorage.getItem('btpCoachPush')=='1'&&window.Notification&&Notification.permission=='granted';}catch(e){return false;}}
+window.psCpTest=async function(){
+  var L=[],ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';
+  var bx=document.createElement('div');bx.style.cssText='background:#1b1b1b;color:#fff;border:1px solid #666;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:18px;font:14px/1.5 -apple-system,system-ui,sans-serif';ov.appendChild(bx);document.body.appendChild(ov);
+  function out(){bx.innerHTML='<b style="font-size:16px">Test des alertes</b><pre style="white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:10px 0">'+L.join('\n').replace(/</g,'&lt;')+'</pre><button id="cpTx" style="padding:10px 18px">Fermer</button>';bx.querySelector('#cpTx').onclick=function(){ov.remove();};}
+  try{
+    L.push('Version : '+(typeof APP_VERSION!='undefined'?APP_VERSION:'?'));
+    L.push('Application installée : '+((navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?'oui':'NON (ouvre depuis l’icône)'));
+    L.push('Permission notifications : '+(window.Notification?Notification.permission:'indisponible'));
+    L.push('Interrupteur interne : '+(localStorage.getItem('btpCoachPush')=='1'?'activé':'désactivé'));
+    var reg=await navigator.serviceWorker.getRegistration();
+    L.push('Worker : '+(reg?(reg.active?reg.active.state+' · '+String(reg.active.scriptURL).split('/').pop():'aucun actif')+(reg.waiting?' · en attente':''):'AUCUN'));
+    var sub=reg&&await reg.pushManager.getSubscription();
+    L.push('Abonnement : '+(sub?String(sub.endpoint).split('/')[2]:'AUCUN'));
+    out();
+    if(reg&&window.Notification&&Notification.permission=='granted'){
+      try{await reg.showNotification('Test local',{body:'Si tu vois ceci, l’appareil sait afficher les notifications.',tag:'cp-test-local'});L.push('Notification locale : envoyée (regarde si elle apparaît)');}catch(e){L.push('Notification locale : ERREUR '+(e&&e.message||e));}
+    }
+    out();
+    try{var r=await fetch(_SB_URL+'/functions/v1/ps-push',{method:'POST',headers:{'apikey':_SB_KEY,'Authorization':'Bearer '+_SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({coach:true,licence_key:psLic(),title:'Basket Tagg Pro',body:'Test d’alerte envoyé par le serveur',tag:'cp-test-serveur'})});var t=await r.text();L.push('Envoi serveur : '+r.status+' '+t.slice(0,120));}catch(e){L.push('Envoi serveur : ERREUR '+(e&&e.message||e));}
+  }catch(e){L.push('Erreur : '+(e&&e.message||e));}
+  out();};
 window.psCpToggle=async function(){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){toast('Alertes indisponibles ici. Sur iPhone / iPad : ouvre le logiciel depuis l’écran d’accueil (Partager > Sur l’écran d’accueil).','red');return;}
   try{if(cpOn()){var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub){await psRpc('ps_coach_push_unsub',{p_licence_key:psLic(),p_endpoint:sub.endpoint}).catch(function(){});await sub.unsubscribe();}localStorage.removeItem('btpCoachPush');toast('Alertes désactivées sur cet appareil');draw();return;}
@@ -34719,7 +34740,7 @@ var PSTH='style="text-align:left;padding:9px 12px;font-size:11px;font-weight:800
 function vPsAcc(){psEns();var t=team(),ps=pls(),tid=t.id,recs=psRecs(tid),h='<div class="n6">',onl=location.protocol!='file:';
   h+='<div class="row"><h1>Accès '+J(1)+'</h1><span class="sp"></span><button class="b6" onclick="psPrint()">🖨 Imprimer les codes</button><button class="b6 o" onclick="psGiveAll()">+ Donner l’accès à toute l’équipe</button></div>';
   if(!onl)h+='<div class="box" style="padding:10px 14px;border-color:#E05252;color:#E05252;font-size:13px">Le logiciel est ouvert depuis un fichier : les liens donnés aux '+J(1)+' ne fonctionneront pas. Ouvre le logiciel depuis son adresse en ligne (là où joueur.html est aussi déposé).</div>';
-  if(onl)h+='<div class="box" style="padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>🔔 Alertes sur cet appareil</b><div class="mut">Reçois une notification (et une pastille sur l’icône) quand un '+J(0)+' t’écrit, même logiciel fermé. À activer sur chaque appareil : iPhone, iPad, ordinateur, Android.</div></div><button class="b6'+(cpOn()?' o':'')+'" onclick="psCpToggle()">'+(cpOn()?'✓ Alertes activées':'Activer les alertes')+'</button>'+'</div>';
+  if(onl)h+='<div class="box" style="padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>🔔 Alertes sur cet appareil</b><div class="mut">Reçois une notification (et une pastille sur l’icône) quand un '+J(0)+' t’écrit, même logiciel fermé. À activer sur chaque appareil : iPhone, iPad, ordinateur, Android.</div></div><button class="b6'+(cpOn()?' o':'')+'" onclick="psCpToggle()">'+(cpOn()?'✓ Alertes activées':'Activer les alertes')+'</button><button class="b6" onclick="psCpTest()">Tester les alertes</button>'+'</div>';
   h+='<div class="box" style="padding:0;overflow:hidden"><div style="padding:12px 14px;font-weight:800">'+E(cap(J(1)))+' de '+E(t.name)+'</div><table style="width:100%;border-collapse:collapse"><tr><th '+PSTH+'>'+cap(J(0))+'</th><th '+PSTH+'>Accès</th><th '+PSTH+'>App installée</th><th '+PSTH+'>Dernière ouverture</th><th '+PSTH+'>Code</th><th '+PSTH+'></th></tr>';
   ps.forEach(function(p){var a=psRec(tid,p.id),st=a&&PS.status[a.code]||{},on=a&&a.on,acc=on?(st.last_open_at?'Actif':'Invité'):'Pas d’accès',col=on?(st.last_open_at?'#3DC97A':'#E8A33D'):'var(--txt3)';
     h+='<tr style="cursor:'+(on?'pointer':'default')+';background:'+(PS.sel==p.id&&on?'var(--acc-d)':'transparent')+'" '+(on?'onclick="psSel('+p.id+')"':'')+'><td '+PSTD+'><b>'+psName(p)+'</b> <span class="mut">'+E(p.first||'')+'</span></td><td '+PSTD+'><span style="color:'+col+';font-weight:800">'+acc+'</span></td><td '+PSTD+'>'+(on?(st.installed_at?'Oui':'Pas encore'):'—')+'</td><td '+PSTD+'>'+(on?psFmtDt(st.last_open_at):'—')+'</td><td '+PSTD+'><span style="font-family:monospace;letter-spacing:.08em">'+(on?E(a.code):'—')+'</span></td><td '+PSTD+'>'
