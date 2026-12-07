@@ -1,3 +1,4 @@
+importScripts('coach-push.js');
 /* Basket Tagg Pro — service worker : l'app s'ouvre sans réseau (page + bibliothèques gardées sur l'appareil) */
 var SHELL = 'btp-shell-v2';
 var LIBS  = 'btp-libs-v1';
