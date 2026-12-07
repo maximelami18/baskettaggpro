@@ -847,9 +847,15 @@ window.BTP={
   vans:function(fid){window._vac=window._vac||{};try{if(window._va)window._va.pause();}catch(e){}
     var go=function(a){window._va=a;try{a.currentTime=0;}catch(e){}var pr=a.play();if(pr&&pr.catch)pr.catch(function(){toast('Touche encore « Réponse » pour lancer');});};
     if(window._vac[fid]){go(window._vac[fid]);return;}
+    var a=new Audio(),done=false;a.preload='auto';
+    try{a.muted=true;a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';var u=a.play();if(u&&u.catch)u.catch(function(){});}catch(e){}
     toast('Chargement…');
     rpc('ps_player_file',{p_code:S.code,p_id:fid}).then(function(r){if(!r||!r.data){toast('Réponse introuvable');return;}
-      return fetch(r.data).then(function(x){return x.blob();}).then(function(bl){var a=new Audio(),done=false,fire=function(){if(done)return;done=true;window._vac[fid]=a;go(a);};a.preload='auto';a.src=URL.createObjectURL(bl);a.addEventListener('canplaythrough',fire);a.addEventListener('error',function(){if(!done){done=true;toast('Lecture impossible');}});a.load();setTimeout(fire,5000);});
+      return fetch(r.data).then(function(x){return x.blob();}).then(function(bl){
+        var fire=function(){if(done)return;done=true;a.removeEventListener('canplaythrough',fire);window._vac[fid]=a;a.muted=false;a.volume=1;go(a);};
+        try{a.pause();}catch(e){}
+        a.addEventListener('canplaythrough',fire);a.addEventListener('error',function(){if(!done){done=true;toast('Lecture impossible');}});
+        a.muted=true;a.src=URL.createObjectURL(bl);a.load();setTimeout(fire,6000);});
     }).catch(function(){toast('Réponse introuvable');});},
   sct:function(i){S.sct=i;paint();},
   rk:function(i){S.rk=i;paint();},
