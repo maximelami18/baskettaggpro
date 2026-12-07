@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-07-718";
+var APP_VERSION = "2026-12-07-719";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -34686,16 +34686,17 @@ var CP_VAPID='BMbHh8M3u7cL0XfJ3hWwv0DlHtZnf7g3PscUn8zujnw3hbNUwE8szFEppEtCOa5IeB
 function cpU8(k){var p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
 function cpB64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function cpReady(reg){return new Promise(function(res){var w=reg.installing||reg.waiting||reg.active;if(!w||w.state=='activated')return res();w.addEventListener('statechange',function(){if(w.state=='activated')res();});setTimeout(res,6000);});}
-async function cpSubscribe(){var reg=await navigator.serviceWorker.register('coach-sw.js',{scope:'./cp/'});await cpReady(reg);var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cpU8(CP_VAPID)});
+async function cpSubscribe(){try{var old=await navigator.serviceWorker.getRegistration('./cp/');if(old){var os=await old.pushManager.getSubscription();if(os){await psRpc('ps_coach_push_unsub',{p_licence_key:psLic(),p_endpoint:os.endpoint}).catch(function(){});await os.unsubscribe();}await old.unregister();}}catch(e){}
+  var reg=await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cpU8(CP_VAPID)});
   await psRpc('ps_coach_push_sub',{p_licence_key:psLic(),p_endpoint:sub.endpoint,p_p256dh:cpB64(sub.getKey('p256dh')),p_auth:cpB64(sub.getKey('auth'))});return sub;}
 function cpOn(){try{return localStorage.getItem('btpCoachPush')=='1'&&window.Notification&&Notification.permission=='granted';}catch(e){return false;}}
 window.psCpToggle=async function(){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification){toast('Alertes indisponibles ici. Sur iPhone / iPad : ouvre le logiciel depuis l’écran d’accueil (Partager > Sur l’écran d’accueil).','red');return;}
-  try{if(cpOn()){var reg=await navigator.serviceWorker.getRegistration('./cp/'),sub=reg&&await reg.pushManager.getSubscription();if(sub){await psRpc('ps_coach_push_unsub',{p_licence_key:psLic(),p_endpoint:sub.endpoint}).catch(function(){});await sub.unsubscribe();}localStorage.removeItem('btpCoachPush');toast('Alertes désactivées sur cet appareil');draw();return;}
+  try{if(cpOn()){var reg=await navigator.serviceWorker.ready,sub=reg&&await reg.pushManager.getSubscription();if(sub){await psRpc('ps_coach_push_unsub',{p_licence_key:psLic(),p_endpoint:sub.endpoint}).catch(function(){});await sub.unsubscribe();}localStorage.removeItem('btpCoachPush');toast('Alertes désactivées sur cet appareil');draw();return;}
     var perm=await Notification.requestPermission();if(perm!='granted'){toast('Autorise les notifications pour ce site dans ton navigateur','red');return;}
     await cpSubscribe();localStorage.setItem('btpCoachPush','1');toast('✓ Alertes activées sur cet appareil','acc');draw();}
   catch(e){toast('Activation impossible : '+String(e&&e.message||e).slice(0,100),'red');}};
-function cpClearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration('./cp/').then(function(r){if(r&&r.active)r.active.postMessage('badge-reset');});}catch(e){}}
+function cpClearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}try{navigator.serviceWorker&&navigator.serviceWorker.ready.then(function(r){if(r&&r.active)r.active.postMessage('badge-reset');});}catch(e){}}
 setTimeout(function(){if(cpOn()&&psLic())cpSubscribe().catch(function(){});cpClearBadge();},4000);
 document.addEventListener('visibilitychange',cpClearBadge);window.addEventListener('focus',cpClearBadge);
 function psAlerts(){var L=PS.fresh||[];PS.fresh=[];if(!L.length)return;var lab={abs:'a prévenu d’une absence',vq:'a posé une question vocale',rpe:'a noté son effort',conv:'a répondu à une convocation'};
