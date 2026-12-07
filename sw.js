@@ -1,4 +1,4 @@
-importScripts('coach-push.js');
+importScripts('coach-push.js?v=4');
 /* Basket Tagg Pro — service worker : l'app s'ouvre sans réseau (page + bibliothèques gardées sur l'appareil) */
 var SHELL = 'btp-shell-v2';
 var LIBS  = 'btp-libs-v1';
@@ -32,7 +32,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(Promise.all([
     self.clients.claim(),
     caches.keys().then(function (names) {
-      return Promise.all(names.filter(function (n) { return n !== SHELL && n !== LIBS; }).map(function (n) { return caches.delete(n); }));
+      return Promise.all(names.filter(function (n) { return n !== SHELL && n !== LIBS && n !== 'btp-coach-badge'; }).map(function (n) { return caches.delete(n); }));
     })
   ]));
 });
