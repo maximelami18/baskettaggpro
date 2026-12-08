@@ -921,8 +921,8 @@ window.BTP={
   zone:function(z,s){S.abs.zone=z;S.abs.side=s;paint();},
   view:function(v){S.abs.view=v;paint();},
   since:function(v){S.abs.since=v;paint();},
-  absSend:function(){var A=S.abs;if(!A.sid||!A.cause)return;var d={cause:A.cause,ts:Date.now()};if((A.txt||'').trim()&&A.cause!='Blessure')d.txt=A.txt.trim().slice(0,500);if(A.cause=='Blessure'){if(!A.zone||!A.since)return;d.zone=A.zone;d.side=A.side;d.since=A.since;}
-    var o=(S.replies||{})['abs|'+A.sid];if(o){var h=(o.h||[]).slice();if(o.cause!=d.cause||(o.zone||'')!=(d.zone||'')||(o.since||'')!=(d.since||''))h.push({cause:o.cause,txt:o.txt,zone:o.zone,side:o.side,since:o.since,ts:o.ts||Date.now()-1000});if(h.length)d.h=h.slice(-20);}
+  absSend:function(){var A=S.abs;if(!A.sid||!A.cause)return;var d={cause:A.cause,ts:Date.now()};if((A.txt||'').trim()&&A.cause!='Blessure')d.txt=A.txt.trim().slice(0,500);if(A.cause=='Blessure'){if(!A.zone||!A.since)return;d.zone=A.zone;d.side=A.side;d.view=A.view;d.since=A.since;}
+    var o=(S.replies||{})['abs|'+A.sid];if(o){var h=(o.h||[]).slice();if(Date.now()-(o.ts||0)>4000)h.push({cause:o.cause,txt:o.txt,zone:o.zone,side:o.side,view:o.view,since:o.since,ts:o.ts||Date.now()-1000});if(h.length)d.h=h.slice(-20);}
     reply('abs',A.sid,d);toast('✓ Ton coach est prévenu');S.view='planning';S.tab='planning';paint();}
 };
 
@@ -937,7 +937,7 @@ if(/^[A-Z0-9]{6}$/.test(h)){history.replaceState(null,'',location.pathname+locat
 else if(saved){var c=lsGet('cache',null);if(c&&c.me){S.code=saved;S.me=c.me;S.payload=c.payload;S.replies=c.replies||{};paint();}load(saved,true);}
 else paint();
 function busy(){var e=document.activeElement,t=e&&e.tagName;if(t=='TEXTAREA'||t=='INPUT'||t=='SELECT')return true;if(S.view=='vq'||S.view=='vqx'||S.view=='vqt'||S.inRun||S.rest||window.AN)return true;var v=document.getElementById('vpl')||document.getElementById('pbVid');if(v&&!v.paused&&!v.ended)return true;return false;}
-setInterval(function(){if(S.code&&navigator.onLine&&!document.hidden&&!busy())flush().then(function(){load(S.code,true);});},15000);
+setInterval(function(){if(S.code&&navigator.onLine&&!document.hidden&&!busy())flush().then(function(){load(S.code,true);});},6000);
 })();
 </script>
 </body>
