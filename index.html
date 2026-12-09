@@ -465,7 +465,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-09-755";
+var APP_VERSION = "2026-12-09-756";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -50839,6 +50839,33 @@ setInterval(function(){try{
   if(!codingOn()){if(VBX.on&&!window._vbxAway){window._vbxAway=true;stopRec();}return;}
   if(window._vbxAway){window._vbxAway=false;if(VBX.on){startRec();VBX.zone=true;refreshPanel();}}
 }catch(e){}},900);
+
+/* ── plus de « saut de page » : menu des matchs sans rechargement + position de défilement conservée partout ── */
+(function(){
+  function closeMx(){document.querySelectorAll('.mxMenu').forEach(function(e){e.remove();});document.querySelectorAll('.mxRow.mxOpen').forEach(function(e){e.classList.remove('mxOpen');});}
+  window.mxMenu=function(id,ev){
+    if(ev)ev.stopPropagation();
+    var was=window._mxMenuId;closeMx();
+    if(was===id){window._mxMenuId=null;return;}
+    window._mxMenuId=id;
+    var host=ev&&ev.target&&ev.target.closest?ev.target.closest('.mxMn'):null;if(!host)return;
+    host.insertAdjacentHTML('beforeend','<div class="mxMenu"><div onclick="editMatch('+id+')">✎ Modifier le match</div><div class="r" onclick="deleteMatch('+id+')">✕ Supprimer</div></div>');
+    var row=host.closest('.mxRow');if(row)row.classList.add('mxOpen');};
+  document.addEventListener('click',function(e){
+    if(window._mxMenuId!=null&&window._mxMenuId!==undefined&&!(e.target.closest&&e.target.closest('.mxMn'))){window._mxMenuId=null;closeMx();}},true);
+  /* défilement : on mémorise tous les blocs qui défilent, pas seulement ceux qui ont un id */
+  function pathOf(e,root){var p=[];while(e&&e!==root){var i=0,c=e;while((c=c.previousElementSibling))i++;p.unshift(i);e=e.parentElement;}return e===root?p:null;}
+  function byPath(root,p){var e=root;for(var i=0;i<p.length;i++){e=e&&e.children[p[i]];}return e;}
+  var rp=window.renderPage;
+  window.renderPage=function(){
+    var pa=document.getElementById('pageArea'),sv=[],wy=window.scrollY,wx=window.scrollX;
+    if(pa){var all=pa.querySelectorAll('*');for(var i=0;i<all.length;i++){var e=all[i];if(e.scrollTop>0||e.scrollLeft>0){var p=pathOf(e,pa);if(p)sv.push([p,e.scrollTop,e.scrollLeft]);}}}
+    var r;try{r=rp.apply(this,arguments);}finally{
+      var back=function(){var p2=document.getElementById('pageArea');if(!p2)return;sv.forEach(function(x){var e=byPath(p2,x[0]);if(e){e.scrollTop=x[1];e.scrollLeft=x[2];}});if(wy||wx)window.scrollTo(wx,wy);};
+      back();requestAnimationFrame(back);}
+    return r;};
+  var st=document.createElement('style');st.textContent='#pageArea,#pageArea *{overflow-anchor:none}';document.head.appendChild(st);
+})();
 window.VBXD={parse:parse,resolve:resolve,nz:nzArr,lexicon:lexicon,seqPlayersFor:seqPlayersFor,commit:commit,VBX:VBX};
 })();
 
