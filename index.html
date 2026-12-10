@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION = "2026-12-10-760";
+var APP_VERSION="2026-12-10-761";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -43635,6 +43635,16 @@ window.pgEdDel=function(i){
   if(roots.length>1){roots.sort(function(a,b){return b-a;}).forEach(function(r){logEventDelete(c.m.id,r);});PG.sel=null;PG.draft=null;afterChange(c);return;}
   doDelete(c,i);
 };
+// Raccourci du mode vocal : supprime le bloc des actions données (même logique que « Supprimer tout le bloc » de Modifier, sans confirmation)
+window.ps2DelRefs=function(evs){
+  var c=PG.ctx();if(!c||!evs||!evs.length)return false;
+  var log=getLog(c.m.id),roots={},n=0;
+  evs.forEach(function(e){var i=log.indexOf(e);if(i<0)return;var own=blocksOf(c).filter(function(b){return b.root===i||b.subs.indexOf(i)>=0;})[0];grpRoots(c,own?own.root:i).forEach(function(r){roots[r]=1;});});
+  var rs=Object.keys(roots).map(Number).sort(function(a,b){return b-a;});if(!rs.length)return false;
+  rs.forEach(function(r){logEventDelete(c.m.id,r);n++;});
+  saveDB();CS.scoreA=c.m.scoreA||0;CS.scoreB=c.m.scoreB||0;
+  return n>0;
+};
 function afterChange(c){
   saveDB();
   CS.scoreA=c.m.scoreA||0;CS.scoreB=c.m.scoreB||0;
@@ -50685,6 +50695,10 @@ function wait(cond,ms,ok,bad){var t0=Date.now();var iv=setInterval(function(){
   if(r){clearInterval(iv);ok&&ok();}else if(Date.now()-t0>ms){clearInterval(iv);bad&&bad();}},70);
   return iv;}
 function pidOf(r){return r&&r.k==='us'?r.id:null;}
+function setWait(v){
+  if(v&&!VST.waitPos){try{var P=PS();if(P&&P.vidOn&&P.vidOn()){var pl=(typeof isLiveMatch==='function'&&isLiveMatch())?true:(typeof vid!=='undefined'&&!vid.paused);if(pl){VST.vp=true;pauseVideo();}}}catch(e){}}
+  if(!v&&VST.vp){VST.vp=false;try{resumeVideo();}catch(e){}}
+  VST.waitPos=v;}
 function xv19(o){/* question 2 ou 3 points */
   var d=S('xv19ask');if(!d)return false;
   if(o&&(o.pts===2||o.pts===3)){var b=S(o.pts===3?'xv19b3':'xv19b2');if(b)b.click();return true;}
@@ -50696,8 +50710,8 @@ var EX={};
 EX.shot=function(o,done){
   var s=stNow(),P=PS();
   if(s.pos){go();return;}
-  VST.waitPos=true;paint();
-  o.poll=wait(function(){return stNow().pos||o.skip;},1000*60*20,function(){VST.waitPos=false;if(o.skip){done();return;}go();},function(){VST.waitPos=false;fail(o,'pas de position',done);});
+  setWait(true);paint();
+  o.poll=wait(function(){return stNow().pos||o.skip;},1000*60*20,function(){setWait(false);if(o.skip){done();return;}go();},function(){setWait(false);fail(o,'pas de position',done);});
   function go(){
     var s=stNow();
     if(o.made===undefined){o.status='ok';o.note='choisis marqué / raté';done();return;}
@@ -50837,20 +50851,20 @@ function pump(){
   if(!o)o=pend.filter(freeFor)[0]||null;
   if(!o){if(!VST.waiting){VST.waiting=true;paint();}return;}
   if(VST.waiting){VST.waiting=false;}
-  VST.cur=o;o.status='run';paint();
-  var fin=false,done=function(){if(fin)return;fin=true;if(VST.cur===o){VST.cur=null;VST.waitPos=false;}if(!o.status||o.status==='run')o.status=o.skip?'skip':'ok';
-    VST.done.push(o);if(VST.done.length>6)VST.done.shift();
+  VST.cur=o;o.status='run';try{o.n0=getLog(curMatch().id).length;}catch(e){o.n0=null;}paint();
+  var fin=false,done=function(){if(fin)return;fin=true;try{if(o.n0!=null){var L=getLog(curMatch().id);if(L.length>o.n0)o.evs=L.slice(o.n0);}}catch(e){}if(VST.cur===o){VST.cur=null;setWait(false);}if(!o.status||o.status==='run')o.status=o.skip?'skip':'ok';
+    VST.done.push(o);if(VST.done.length>12)VST.done.shift();
     VST.q=VST.q.filter(function(x){return x!==o;});
     paint();setTimeout(pump,120);};
   try{(EX[o.t]||function(a,d){fail(a,'?',d);})(o,done);}catch(e){o.status='err';o.why=String(e&&e.message||e);done();}
 }
 window.vstSkip=function(){
   var o=VST.cur;
-  if(o){o.skip=true;if(o.status==='run'){o.status='skip';}VST.cur=null;VST.waitPos=false;VST.q=VST.q.filter(function(x){return x!==o;});}
+  if(o){o.skip=true;if(o.status==='run'){o.status='skip';}VST.cur=null;setWait(false);VST.q=VST.q.filter(function(x){return x!==o;});}
   else{var f=VST.q.filter(function(x){return !x.status;})[0];if(f)VST.q=VST.q.filter(function(x){return x!==f;});}
   paint();setTimeout(pump,100);};
 window.vstSide=function(){try{localStorage.setItem('vstSide',localStorage.getItem('vstSide')==='r'?'l':'r');}catch(e){}var b=S('vstBar');if(b)b._h='';paint();};
-window.vstClear=function(){VST.q.forEach(function(o){o.skip=true;});VST.q=[];VST.cur=null;VST.waitPos=false;paint();};
+window.vstClear=function(){VST.q.forEach(function(o){o.skip=true;});VST.q=[];VST.cur=null;setWait(false);paint();};
 function feed(text){
   var C=ctx();
   var P=parse(text,C,VST.carry);
@@ -50890,27 +50904,36 @@ window.vstToggle=function(){if(VST.on)vstOff();else vstOn();};
 
 /* ── affichage ── */
 var CSS='\
-#vstMic{display:inline-flex;align-items:center;gap:6px}\
-#vstMic.on{border-color:#e05252;color:#ff9a9a;background:rgba(224,82,82,.16)}\
-#vstMic .d{width:8px;height:8px;border-radius:50%;background:#7b7466;display:inline-block}\
-#vstMic.on .d{background:#e05252;animation:vstp 1.1s ease-in-out infinite}\
-@keyframes vstp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}\
-#vstBar{position:fixed;left:16px;z-index:60;width:430px;font-family:inherit;pointer-events:none;transform-origin:left bottom}#vstBar.r{left:auto;right:16px;transform-origin:right bottom}\
-#vstBar .box{pointer-events:auto;background:rgba(24,22,20,.94);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 11px;box-shadow:0 8px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px}\
-#vstBar .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:#a89c88;min-width:0}\
-#vstBar .hd .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9cfbd;font-size:13px}\
-#vstBar .hd .tx i{color:#7b7466;font-style:normal}\
-#vstBar .ch{display:flex;align-items:center;gap:8px;font-size:13px;color:#d9cfbd;line-height:1.25}\
-#vstBar .ch .t{flex:1;min-width:0}\
-#vstBar .ch.run{color:#F0E8D8;font-weight:600}\
-#vstBar .ch.wait{opacity:.7}\
-#vstBar .ch .nt{display:block;font-size:11.5px;color:#E8C88A;font-weight:500}\
-#vstBar .pos{display:flex;align-items:center;gap:8px;border-radius:10px;border:1.5px solid #D4AA6A;background:#3a3122;color:#F0E8D8;font-size:14px;font-weight:700;padding:8px 10px;animation:vstg 1.4s ease-in-out infinite}\
-@keyframes vstg{0%,100%{box-shadow:0 0 0 0 rgba(212,170,106,.5)}50%{box-shadow:0 0 0 6px rgba(212,170,106,0)}}\
-#vstBar button{font-family:inherit;border:1px solid rgba(255,255,255,.18);background:#2c2a27;color:#d9cfbd;border-radius:8px;font-size:12px;padding:3px 9px;cursor:pointer;flex:none}\
-#vstBar .ok{color:#3DC97A}#vstBar .er{color:#ff8a8a}\
-#ps2Court.vstGlow{outline:3px solid #D4AA6A;outline-offset:-3px;animation:vstc 1.4s ease-in-out infinite}\
-@keyframes vstc{0%,100%{outline-color:#D4AA6A}50%{outline-color:rgba(212,170,106,.25)}}';
+#vstPanel{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;background:#1b1a18;border:1px solid rgba(212,170,106,.28);border-radius:14px;padding:10px 12px;box-sizing:border-box;color:#F0E8D8;font-family:inherit;overflow:hidden}\
+#vstPanel .ban{flex:none;display:flex;align-items:center;gap:10px;background:#D4AA6A;color:#1b1a18;border-radius:12px;padding:7px 10px;font-weight:800;font-size:15px;animation:vstg 1.3s ease-in-out infinite}\
+#vstPanel .ban .ar{font-size:22px;line-height:1}\
+#vstPanel .ban .tt{flex:1;min-width:0;line-height:1.15}\
+#vstPanel .ban .tt small{display:block;font-weight:600;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
+#vstPanel .ban button{background:rgba(0,0,0,.18);border:0;color:#1b1a18}\
+@keyframes vstg{0%,100%{box-shadow:0 0 0 0 rgba(212,170,106,.65)}50%{box-shadow:0 0 0 7px rgba(212,170,106,0)}}\
+#vstPanel .hd{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:#a89c88;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:6px}\
+#vstPanel .hd b{color:#F0E8D8;font-weight:600}\
+#vstPanel .dot{width:10px;height:10px;border-radius:50%;background:#6f675a;flex:none}\
+#vstPanel .dot.on{background:#E05252;animation:vstd 1.2s infinite}\
+@keyframes vstd{50%{opacity:.35}}\
+#vstPanel .hd .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9cfbd;font-size:13.5px}\
+#vstPanel .hd .tx i{color:#7b7466;font-style:normal;font-size:12.5px}\
+#vstPanel .list{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}\
+#vstPanel .ch{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:#d9cfbd;line-height:1.25;border-radius:9px;padding:3px 2px}\
+#vstPanel .ch .t{flex:1;min-width:0}\
+#vstPanel .ch.run{color:#F0E8D8;font-weight:600;background:rgba(212,170,106,.14);border:1px solid rgba(212,170,106,.5);padding:6px 8px}\
+#vstPanel .ch.wait{opacity:.7}\
+#vstPanel .ch .nt{display:block;font-size:12px;color:#E8C88A;font-weight:500}\
+#vstPanel .ch .x{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid rgba(240,133,133,.5);background:#2c2422;color:#f08585;font-size:15px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}\
+#vstPanel button{font-family:inherit;border:1px solid rgba(255,255,255,.18);background:#2c2a27;color:#d9cfbd;border-radius:8px;font-size:12px;padding:3px 9px;cursor:pointer;flex:none}\
+#vstPanel .ok{color:#3DC97A}#vstPanel .er{color:#ff8a8a}\
+#vstPanel .ft{flex:none;display:flex}\
+#vstPanel .ft button{flex:1;height:34px;font-size:13px;border-radius:10px;color:#F0E8D8}\
+#vstBack{flex:none;margin-top:8px;display:flex}\
+#vstBack button{flex:1;height:34px;font-family:inherit;font-size:13px;border-radius:10px;border:1px solid rgba(212,170,106,.5);background:#2c2a27;color:#F0E8D8;cursor:pointer}\
+#ps2Court.vstGlow{outline:5px solid #D4AA6A;outline-offset:-5px;box-shadow:0 0 0 6px rgba(212,170,106,.28);animation:vstc 1.3s ease-in-out infinite}\
+@keyframes vstc{0%,100%{outline-color:#D4AA6A}50%{outline-color:rgba(212,170,106,.3)}}\
+#vstPill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;background:#D4AA6A;color:#1b1a18;border-radius:999px;padding:10px 22px;font-weight:800;font-size:20px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.6);animation:vstg 1.3s ease-in-out infinite;pointer-events:none}';
 var cs=document.createElement('style');cs.textContent=CSS;document.head.appendChild(cs);
 
 function mic(){
@@ -50918,38 +50941,81 @@ function mic(){
   var hd=S('codingHeader');if(!hd)return;
   var b=S('vstMic');
   if(!b){var h2=S('ps2Hdr');if(!h2)return;b=document.createElement('button');b.id='vstMic';b.className='ps2h ps2k';b.onclick=function(){window.vstToggle();};b.title='Commenter le match à voix haute';hd.insertBefore(b,h2);b.style.marginLeft='12px';}
-  var html='<i class="d"></i>'+(VST.on?'Voix':'Voix');
+  var html='<i class="d"></i>Voix';
   if(b._h!==html+VST.on){b.innerHTML=html;b._h=html+VST.on;}
   b.classList.toggle('on',!!VST.on);
 }
+function alive(o){
+  if(!o.evs||!o.evs.length)return false;
+  try{var L=getLog(curMatch().id);return o.evs.some(function(e){return L.indexOf(e)>=0;});}catch(e){return false;}}
 function chip(o){
-  var cls=o.status==='run'?'run':(o.status?'':'wait'),ic=o.status==='run'?'▶':o.status==='ok'?'<span class="ok">✓</span>':o.status==='err'?'<span class="er">⚠</span>':o.status==='skip'?'–':'⏳';
-  return '<div class="ch '+cls+'"><span>'+ic+'</span><span class="t">'+E(describe(o))+(o.note?'<span class="nt">'+E(o.note)+'</span>':'')+(o.status==='err'&&o.why?'<span class="nt">'+E(o.why)+'</span>':'')+'</span></div>';}
-function paint(){
-  if(!active()){var old=S('vstBar');if(old)old.remove();return;}
-  mic();
-  var strip=S('ps2Strip'),bt=strip?strip.offsetHeight+22:200;
-  var bar=S('vstBar');
-  var show=VST.on||VST.q.length||VST.done.length;
-  if(!show){if(bar)bar.remove();return;}
-  if(!bar){bar=document.createElement('div');bar.id='vstBar';document.body.appendChild(bar);}
-  var k=Math.max(.55,Math.min(1,window.innerWidth/1700));
-  var side=(function(){try{return localStorage.getItem('vstSide')==='r'?'r':'l';}catch(e){return 'l';}})();
-  bar.className=side==='r'?'r':'';
-  bar.style.bottom=bt+'px';bar.style.transform='scale('+k+')';
-  var items=VST.done.slice(-2).concat(VST.q.slice(0,4));
-  var posAsk=VST.waitPos&&VST.cur;
-  var h='<div class="box"><div class="hd"><span>'+(VST.on?'🎙':'🎙︎')+'</span><span class="tx">'+(VST.text||VST.heard?E(VST.text||VST.heard):'<i>Parle : « Emma a tiré à 3 points et a loupé… »</i>')+'</span>'+(VST.q.length?'<button onclick="vstClear()">Tout effacer</button>':'')+'<button title="Placer la barre de l’autre côté" onclick="vstSide()">⇄</button></div>';
-  if(posAsk)h+='<div class="pos"><span>📍</span><span style="flex:1">Touche l’endroit du tir</span><button onclick="vstSkip()">Passer</button></div>';
-  h+=items.map(chip).join('');
-  if(VST.waiting)h+='<div class="ch wait"><span>⏳</span><span class="t">En attente de la fin de l’action en cours…</span></div>';
-  if(VST.ignored)h+='<div class="ch wait"><span>·</span><span class="t">Rien à enregistrer dans cette phrase</span></div>';
-  h+='</div>';
-  if(bar._h!==h){bar.innerHTML=h;bar._h=h;}
-  var cv=S('ps2Court');if(cv)cv.classList.toggle('vstGlow',!!posAsk);
+  var run=o.status==='run',cls=run?'run':(o.status?'':'wait'),ic=run?'▶':o.status==='ok'?'<span class="ok">✓</span>':o.status==='err'?'<span class="er">⚠</span>':o.status==='skip'?'–':'⏳';
+  var x=(o.status==='ok'&&alive(o))?'<button class="x" title="Supprimer cette action (comme dans Modifier)" onclick="vstDel('+o.id+')">✕</button>':'';
+  return '<div class="ch '+cls+'"><span>'+ic+'</span><span class="t">'+E(describe(o))+(o.note?'<span class="nt">'+E(o.note)+'</span>':'')+(o.status==='err'&&o.why?'<span class="nt">'+E(o.why)+'</span>':'')+'</span>'+x+'</div>';}
+function wantPanel(){
+  if(!active())return false;
+  if(!(VST.on||VST.q.length||VST.done.length))return false;
+  if(VST.showBtns)return false;
+  var st=stNow()&&stNow().step;
+  if(st&&st!=='idle'&&st!=='rebound'&&!VST.cur)return false; /* un choix à faire à la main : on laisse l'écran normal */
+  return true;}
+var panel=null,back=null;
+function unhide(right){[].forEach.call(right.children,function(c){if(c.id!=='vstPanel'&&c.id!=='vstBack')c.style.display='';});}
+function panelHtml(){
+  var posAsk=!!(VST.waitPos&&VST.cur);
+  var items=VST.done.concat(VST.q.filter(function(x){return VST.done.indexOf(x)<0;})).slice().reverse();
+  var h='';
+  if(posAsk){var o=VST.cur,w=describe(o);
+    h+='<div class="ban"><span class="ar">'+(PS().vidOn()?'▲':'◀')+'</span><span class="tt">Touche l’endroit du tir<small>'+E(w)+'</small></span><button onclick="vstSkip()">Passer</button></div>';}
+  h+='<div class="hd"><span class="dot'+(VST.on?' on':'')+'"></span><span class="tx">'+(VST.text||VST.heard?'« '+E(VST.text||VST.heard)+' »':'<i>Parle : « Emma a tiré à 3 points et a loupé… »</i>')+'</span>'+(VST.q.length?'<button onclick="vstClear()">Tout effacer</button>':'')+'</div>';
+  h+='<div class="list">'+items.map(chip).join('')
+    +(VST.waiting?'<div class="ch wait"><span>⏳</span><span class="t">En attente de la fin de l’action en cours…</span></div>':'')
+    +(VST.ignored?'<div class="ch wait"><span>·</span><span class="t">Rien à enregistrer dans cette phrase</span></div>':'')+'</div>';
+  h+='<div class="ft"><button onclick="vstBtns(true)">⌨ Afficher les boutons d’actions</button></div>';
+  return h;}
+/* on pose le panneau à la place des boutons d'actions, dans la colonne de droite (ça suit l'échelle de l'écran) */
+function place(){
+  var mid=S('ps2Mid'),right=mid&&mid.children[1];
+  var cv=S('ps2Court');
+  var posAsk=!!(VST.waitPos&&VST.cur&&active());
+  if(cv)cv.classList.toggle('vstGlow',posAsk);
+  var pl=S('vstPill'),want=posAsk&&cv&&!PS().vidOn();
+  if(pl&&!want)pl.remove();
+  if(want&&!pl){pl=document.createElement('div');pl.id='vstPill';pl.textContent='📍 Touche l’endroit du tir';cv.parentNode.appendChild(pl);}
+  if(!right){if(panel&&panel.parentNode)panel.remove();return;}
+  var bk=S('vstBack');
+  if(VST.showBtns&&active()&&(VST.on||VST.q.length||VST.done.length)){
+    if(panel&&panel.parentNode)panel.remove();
+    unhide(right);
+    if(!bk){bk=document.createElement('div');bk.id='vstBack';bk.innerHTML='<button onclick="vstBtns(false)">🎙 Afficher le panneau vocal</button>';right.appendChild(bk);}
+    return;}
+  if(bk)bk.remove();
+  if(!wantPanel()){if(panel&&panel.parentNode)panel.remove();unhide(right);return;}
+  if(!panel){panel=document.createElement('div');panel.id='vstPanel';}
+  var h=panelHtml();
+  if(panel._h!==h){panel.innerHTML=h;panel._h=h;}
+  if(panel.parentNode!==right||right.lastElementChild!==panel){
+    var last=[].slice.call(right.children).filter(function(c){return c!==panel;}).pop();
+    if(last)last.style.display='none';
+    right.appendChild(panel);}
 }
-/* le terrain est reconstruit à chaque affichage : on rafraîchit régulièrement */
-setInterval(function(){try{if(active()){mic();if(VST.on||VST.q.length||VST.done.length)paint();else{var b=S('vstBar');if(b)b.remove();}pump();}else{var b2=S('vstBar');if(b2)b2.remove();if(VST.on){VST.away=true;stopRec();}}
+function paint(){
+  var old=S('vstBar');if(old)old.remove();
+  if(!active()){if(panel&&panel.parentNode)panel.remove();var b0=S('vstBack');if(b0)b0.remove();var p0=S('vstPill');if(p0)p0.remove();return;}
+  mic();place();
+}
+window.vstBtns=function(v){VST.showBtns=!!v;paint();};
+window.vstDel=function(id){
+  var o=VST.done.filter(function(x){return x.id===id;})[0];if(!o||!o.evs)return;
+  var ok=false;try{ok=window.ps2DelRefs(o.evs);}catch(e){ok=false;}
+  if(ok){VST.done=VST.done.filter(function(x){return x!==o;});
+    try{var s=stNow();if(s&&s.step!=='idle'&&PS().reset)PS().reset();}catch(e){}
+    try{PS().render();}catch(e){}
+    try{toast('Action supprimée','acc');}catch(e){}}
+  paint();};
+/* le panneau doit être reposé après chaque réaffichage de la prise de stats */
+(function(){var t=setInterval(function(){var P=PS();if(!P||!P.render||P.render._vst)return;if(!P.render._vst){var r0=P.render;P.render=function(){var x=r0.apply(this,arguments);try{if(VST.on||VST.q.length||VST.done.length||VST.showBtns)place();}catch(e){}return x;};P.render._vst=1;}clearInterval(t);},200);})();
+setInterval(function(){try{if(active()){mic();if(VST.on||VST.q.length||VST.done.length)paint();else{if(panel&&panel.parentNode)panel.remove();var b=S('vstBack');if(b)b.remove();}pump();}else{paint();if(VST.on){VST.away=true;stopRec();}}
   if(active()&&VST.away){VST.away=false;if(VST.on)startRec();}}catch(e){}},400);
 window.addEventListener('resize',function(){try{paint();}catch(e){}});
 window.VSTD={parse:parse,ctx:ctx,nz:prep,feed:feed,describe:describe,VST:VST};
