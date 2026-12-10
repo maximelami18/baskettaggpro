@@ -369,7 +369,7 @@ function load(code,silent){
   S.loading=!silent;if(!silent)paint();
   return rpc('ps_player_get',{p_code:code,p_installed:standalone()}).then(function(r){
     S.loading=false;
-    if(!r){S.err='Code inconnu ou accès désactivé. Vérifie le code auprès de ton coach.';lsDel('code');lsDel('cache');S.code=null;S.me=null;S.payload=null;paint();return false;}
+    if(!r){return rpc('ps_staff_get',{p_code:code,p_installed:false}).then(function(st){if(st){location.replace('staff.html#'+code);return false;}S.err='Code inconnu ou accès désactivé. Vérifie le code auprès de ton coach.';lsDel('code');lsDel('cache');S.code=null;S.me=null;S.payload=null;paint();return false;}).catch(function(){S.err='Code inconnu ou accès désactivé. Vérifie le code auprès de ton coach.';lsDel('code');lsDel('cache');S.code=null;S.me=null;S.payload=null;paint();return false;});}
     S.code=code;lsSet('code',code);S.me={id:r.player_id,name:r.name,num:r.num};S.payload=r.payload||{};
     S.replies={};(r.replies||[]).forEach(function(x){S.replies[x.kind+'|'+x.ref]=x.data;});
     var sg=JSON.stringify([S.me,S.payload,S.replies]);lsSet('cache',{me:S.me,payload:S.payload,replies:S.replies,at:Date.now()});S.err='';notifyNew();if(typeof Notification!=='undefined'&&Notification.permission=='granted')pushSub();if(silent&&sg===S._sg)return true;S._sg=sg;paint();return true;
