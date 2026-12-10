@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-10-772";
+var APP_VERSION="2026-12-10-773";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -6599,20 +6599,21 @@ function toggleQtClock(fromVideoSync){
     _ptLastClockSec=CS.qtClockSec;
     if(!fromVideoSync)_qtSyncVideo(true); // relance la vidéo aussi (sauf si c'est elle qui a déclenché ce départ)
     var _qtTickCount=0;
-    var _qtAcc=0;
-    _qtClockInterval=setInterval(function(){
-      /* le chrono suit la vitesse de la vidéo (×2 → il défile 2 fois plus vite) */
-      var _rt=1;try{if(!isLiveMatch()&&!_liveChronoRunning&&typeof vid!=='undefined'&&vid&&vid.playbackRate>0)_rt=vid.playbackRate;}catch(e){}
-      _qtAcc+=_rt;var _dec=Math.floor(_qtAcc);_qtAcc-=_dec;
-      CS.qtClockSec=Math.max(0,(CS.qtClockSec||0)-_dec);
+    /* le chrono défile seconde par seconde, mais à la vitesse de la vidéo (×2 → une seconde toutes les 500 ms) */
+    var _qtRateNow=function(){var r=1;try{if(!isLiveMatch()&&!_liveChronoRunning&&typeof vid!=='undefined'&&vid&&vid.playbackRate>0)r=vid.playbackRate;}catch(e){}return r;};
+    var _qtCurRate=_qtRateNow();
+    var _qtTick=function(){
+      var rn=_qtRateNow();
+      if(rn!==_qtCurRate){_qtCurRate=rn;if(_qtClockInterval){clearInterval(_qtClockInterval);_qtClockInterval=setInterval(_qtTick,Math.round(1000/_qtCurRate));}}
+      CS.qtClockSec=Math.max(0,(CS.qtClockSec||0)-1);
       _ptCheckpoint();
       _qtTickCount++;
       if(CS.qtClockSec<=0){CS.qtClockRunning=false;clearInterval(_qtClockInterval);_qtClockInterval=null;saveDB();_qtSyncVideo(false);}
-      else if(_qtTickCount%15===0){saveDB();} // sauvegarde périodique (pas à chaque seconde, pour ne pas spammer le réseau)
+      else if(_qtTickCount%15===0){saveDB();}
       _renderQtClock();
-      // Mise à jour "en direct" des barres de temps de jeu sur le terrain
       if(CS.mode==='stats'){renderCourtCol();renderCourtColAdv();}
-    },1000);
+    };
+    _qtClockInterval=setInterval(_qtTick,Math.round(1000/_qtCurRate));
   }
   _renderQtClock();
 }
