@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-12-796";
+var APP_VERSION="2026-12-12-797";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -2884,8 +2884,8 @@ function _statVideoNow(ent){
 function calE(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 window.statVtOf=function(m,e){
   if(!e)return null;if(e.vt>0)return{vt:e.vt,vi:e.vi!=null?e.vi:null,own:true};
-  var c=m&&m.statCal&&m.statCal[String(e.qt)];if(!c||!c.a||!c.b||!e.ts)return null;
-  var dt=c.b.ts-c.a.ts,vt=dt>0?c.a.vt+(e.ts-c.a.ts)*(c.b.vt-c.a.vt)/dt:c.a.vt+(e.ts-c.a.ts)/1000;
+  var c=m&&m.statCal&&m.statCal[String(e.qt)];if(!c||!c.a||(!c.b&&!c.one)||!e.ts)return null;
+  var dt=c.b?c.b.ts-c.a.ts:0,vt=dt>0?c.a.vt+(e.ts-c.a.ts)*(c.b.vt-c.a.vt)/dt:c.a.vt+(e.ts-c.a.ts)/1000;
   vt=Math.round(vt*10)/10;if(!(vt>0))return null;return{vt:vt,vi:c.vi!=null?c.vi:null,own:false};};
 var CAL=null;
 function calQtLabel(q){q=String(q);return /^P\d/.test(q)?'Prolongation '+q.slice(1):'Quart-temps '+q;}
@@ -2894,7 +2894,7 @@ function calPlName(e){var r='';(DB.teams||[]).forEach(function(t){(t.players||[]
   return r||(e.advTeam?'Adversaire':'Équipe');}
 function calHms(ms){var d=new Date(ms),p=function(x){return('0'+x).slice(-2);};return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());}
 function calFmt(s){s=Math.max(0,s||0);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60);return('0'+h).slice(-2)+':'+('0'+m).slice(-2)+':'+('0'+x).slice(-2);}
-function calQts(m){var log=getLog(m.id)||[],g={};log.forEach(function(e,i){if(!e||e.type!=='stat'||e.vt>0||!e.ts)return;var q=String(e.qt);(g[q]=g[q]||[]).push({e:e,i:i});});
+function calQts(m){var log=getLog(m.id)||[],g={};log.forEach(function(e,i){if(!e||(e.type!=='stat'&&e.type!=='shot')||e.vt>0||!e.ts)return;var q=String(e.qt);(g[q]=g[q]||[]).push({e:e,i:i});});
   return Object.keys(g).sort(function(a,b){var x=parseInt(a),y=parseInt(b);if(!isNaN(x)&&!isNaN(y))return x-y;if(!isNaN(x))return -1;if(!isNaN(y))return 1;return a<b?-1:1;}).map(function(q){var l=g[q].sort(function(a,b){return a.e.ts-b.e.ts;});return{q:q,first:l[0],last:l[l.length-1],all:l};});}
 function calVideoList(m){var v=(m.videos||[]).map(function(x,i){return{i:i,label:x.label||x.name||('Vidéo '+(i+1)),url:x.url||''};});if(!v.length&&m.videoURL)v=[{i:0,label:m.videoFile||'Vidéo du match',url:m.videoURL}];return v;}
 window.openCalStats=function(){var m=curMatch();if(!m){toast('Aucun match','red');return;}
@@ -2905,7 +2905,7 @@ window.openCalStats=function(){var m=curMatch();if(!m){toast('Aucun match','red'
   CAL.tgt=first||{q:Q[0].q,p:'a'};calDraw(true);};
 function calCur(){var m=gM(CAL.mid);return m;}
 function calMk(q,p){var m=calCur(),c=m.statCal&&m.statCal[q];return c&&c[p]?c:null;}
-function calSet(q,p,vt,ts){var m=calCur();m.statCal=m.statCal||{};var c=m.statCal[q]||(m.statCal[q]={});if(c.vi!=null&&c.vi!==CAL.vi){delete c.a;delete c.b;}c.vi=CAL.vi;c[p]={ts:ts,vt:Math.round(vt*10)/10};saveDB();}
+function calSet(q,p,vt,ts){var m=calCur();m.statCal=m.statCal||{};var c=m.statCal[q]||(m.statCal[q]={});if(c.vi!=null&&c.vi!==CAL.vi){delete c.a;delete c.b;}c.vi=CAL.vi;c[p]={ts:ts,vt:Math.round(vt*10)/10};var _q=calQts(m).filter(function(x){return x.q===q;})[0];c.one=!!(_q&&_q.first===_q.last);saveDB();}
 function calNext(){var m=calCur(),Q=calQts(m);for(var i=0;i<Q.length;i++){var q=Q[i],c=m.statCal&&m.statCal[q.q];if(!(c&&c.a))return{q:q.q,p:'a'};if(q.last!==q.first&&!c.b)return{q:q.q,p:'b'};}return null;}
 function calDraw(init){var m=calCur();if(!m)return;var Q=calQts(m),V=calVideoList(m),cur=V.filter(function(x){return x.i===CAL.vi;})[0]||V[0];
   var ov=document.getElementById('calOv'),keep=0,vEl=document.getElementById('calV'),t0=vEl?vEl.currentTime:0,playing=vEl&&!vEl.paused;
@@ -2914,7 +2914,7 @@ function calDraw(init){var m=calCur();if(!m)return;var Q=calQts(m),V=calVideoLis
   var rows=Q.map(function(q){var c=m.statCal&&m.statCal[q.q],ok=c&&c.a&&(c.b||q.last===q.first),single=q.last===q.first;total+=single?1:2;done+=(c&&c.a?1:0)+(c&&c.b&&!single?1:0);
     var line=function(p,lab,it){var mk=c&&c[p],act=tg.q===q.q&&tg.p===p;
       return '<div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:'+(act?'rgba(212,170,106,.14)':'var(--bg2,#262422)')+';border:1px solid '+(act?G:'var(--bdr2,#3a3328)')+'"><div style="min-width:0"><div style="font-size:11px;letter-spacing:.06em;color:#8a7d6a;font-weight:700">'+lab+'</div><div style="font-size:13.5px;color:var(--txt,#eee);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+calE(calPlName(it.e))+' · '+calE(KEY_LABELS[it.e.key]||it.e.key)+'</div><div style="font-size:11.5px;color:#8a7d6a">clic à '+calHms(it.e.ts)+'</div></div><div style="text-align:right;min-width:130px">'+(mk?'<span style="color:#3DC97A;font-weight:800">✓ '+calFmt(mk.vt)+'</span>':'<span style="color:#E8A33D;font-weight:700">à caler</span>')+'<div style="margin-top:4px"><button onclick="calTarget(\''+q.q+'\',\''+p+'\')" style="height:30px;padding:0 12px;border-radius:8px;border:1px solid '+G+';background:'+(act&&!mk?G:'rgba(212,170,106,.15)')+';color:'+(act&&!mk?'#150E00':G)+';font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap">'+(mk?'Recaler':'🎯 Caler ici')+'</button></div></div></div>';};
-    return '<div style="padding:10px 0;border-bottom:1px solid var(--bdr2,#3a3328)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:15px;color:var(--txt,#eee)">'+calQtLabel(q.q)+'</b><span style="font-size:12px">'+(ok?'<span style="color:#3DC97A;font-weight:800">✓ calé</span>':tg.q===q.q?'<span style="color:#E8C88A;font-weight:800">● en cours</span>':'<span style="color:#E8A33D;font-weight:700">à caler</span>')+'</span>'+(ok?'<button onclick="calVerify(\''+q.q+'\')" style="margin-left:auto;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--bdr2,#3a3328);background:var(--bg2,#262422);color:var(--txt,#eee);font-size:12px;font-family:inherit;cursor:pointer">Vérifier</button>':'')+'</div><div style="display:grid;gap:6px">'+line('a',single?'UNE SEULE STAT':'PREMIÈRE STAT',q.first)+(single?'':line('b','DERNIÈRE STAT',q.last))+'</div></div>';}).join('');
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--bdr2,#3a3328)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:15px;color:var(--txt,#eee)">'+calQtLabel(q.q)+'</b><span style="font-size:12px">'+(ok?'<span style="color:#3DC97A;font-weight:800">✓ calé</span>':tg.q===q.q?'<span style="color:#E8C88A;font-weight:800">● en cours</span>':'<span style="color:#E8A33D;font-weight:700">à caler</span>')+'</span>'+'<span style="margin-left:auto;display:flex;gap:6px">'+(ok?'<button onclick="calVerify(\''+q.q+'\')" style="height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--bdr2,#3a3328);background:var(--bg2,#262422);color:var(--txt,#eee);font-size:12px;font-family:inherit;cursor:pointer">Vérifier</button>':'')+(c&&(c.a||c.b)?'<button onclick="calClear(\''+q.q+'\')" title="Supprimer le calage de ce quart-temps : ses clips disparaissent" style="height:26px;padding:0 10px;border-radius:7px;border:1px solid rgba(229,93,93,.6);background:rgba(229,93,93,.12);color:#E58A8A;font-size:12px;font-family:inherit;cursor:pointer">🗑 Effacer le calage</button>':'')+'</span>'+'</div><div style="display:grid;gap:6px">'+line('a',single?'UNE SEULE STAT':'PREMIÈRE STAT',q.first)+(single?'':line('b','DERNIÈRE STAT',q.last))+'</div></div>';}).join('');
   var vsel=V.length>1?'<select onchange="calVid(+this.value)" style="height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--bdr2,#3a3328);background:var(--bg2,#262422);color:var(--txt,#eee);font-family:inherit;font-size:13px">'+V.map(function(x){return'<option value="'+x.i+'"'+(x.i===CAL.vi?' selected':'')+'>'+calE(x.label)+'</option>';}).join('')+'</select>':'<span style="font-size:13px;color:var(--txt,#eee)">'+calE(cur?cur.label:'—')+'</span>';
   var steps=[['−10 s',-10],['−5 s',-5],['−1 s',-1],['−0,2 s',-.2],['+0,2 s',.2],['+1 s',1],['+5 s',5],['+10 s',10]].map(function(x){return'<button onclick="calStep('+x[1]+')" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--bdr2,#3a3328);background:var(--bg2,#262422);color:var(--txt,#eee);font-family:inherit;font-size:12.5px;cursor:pointer">'+x[0]+'</button>';}).join('');
   var lab=(tg.p==='a'?(tq.first===tq.last?'la stat':'1re stat'):'dernière stat')+' du '+(/^P/.test(tq.q)?'prolongation '+tq.q.slice(1):'QT'+tq.q);
@@ -2927,7 +2927,7 @@ function calDraw(init){var m=calCur();if(!m)return;var Q=calQts(m),V=calVideoLis
    +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b id="calT" style="font-family:\'JetBrains Mono\',monospace;font-size:20px;color:var(--txt,#eee);min-width:110px">'+calFmt(t0)+'</b>'+steps+'<button onclick="calPlay()" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid '+G+';background:rgba(212,170,106,.16);color:'+G+';font-weight:800;font-family:inherit;font-size:13px;cursor:pointer">▶ Lecture</button></div>'
    +'<button onclick="calPlace()" style="height:46px;border-radius:12px;border:none;background:'+G+';color:#150E00;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer">🎯 Caler ici : fin de l’action · '+lab+'</button><div style="font-size:12px;color:#8a7d6a;line-height:1.45">Les traits verts sur la barre = repères déjà posés. Après le calage d’un quart-temps, « Vérifier » saute sur une stat du milieu pour contrôler.</div></div>'
    +'<div style="padding:6px 20px 14px;overflow:auto">'+rows+'</div></div>'
-   +'<div style="display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--bdr2,#3a3328)"><span style="font-size:12.5px;color:#8a7d6a">'+done+' / '+total+' repères posés · un clip n’existe qu’une fois son quart-temps calé</span><span style="flex:1"></span><button onclick="calClose()" style="height:36px;padding:0 18px;border-radius:9px;border:none;background:'+G+';color:#150E00;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer">Terminé</button></div></div>';
+   +'<div style="display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--bdr2,#3a3328)"><span style="font-size:12.5px;color:#8a7d6a">'+done+' / '+total+' repères posés · un clip n’existe qu’une fois son quart-temps calé</span><span style="flex:1"></span>'+(Object.keys(m.statCal||{}).length?'<button onclick="calClearAll()" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid rgba(229,93,93,.6);background:'+(CAL.confirm?'#C94444':'rgba(229,93,93,.12)')+';color:'+(CAL.confirm?'#fff':'#E58A8A')+';font-weight:800;font-family:inherit;font-size:13px;cursor:pointer">'+(CAL.confirm?'Confirmer : tout effacer ?':'🗑 Effacer tout le calage de ce match')+'</button>':'')+'<button onclick="calClose()" style="height:36px;padding:0 18px;border-radius:9px;border:none;background:'+G+';color:#150E00;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer">Terminé</button></div></div>';
   var v2=document.getElementById('calV');if(v2){v2.addEventListener('timeupdate',calTick);v2.addEventListener('loadedmetadata',function(){calBar();});v2.addEventListener('pause',function(){calTick();});
     var mk=calMk(tg.q,tg.p);var want=init&&mk&&mk[tg.p]?mk[tg.p].vt:(init?0:t0);if(CAL.seekTo!=null){want=CAL.seekTo;CAL.seekTo=null;}v2.addEventListener('loadedmetadata',function(){try{v2.currentTime=want;}catch(e){}},{once:true});if(v2.readyState>=1){try{v2.currentTime=want;}catch(e){}}}
   calBar();}
@@ -2939,8 +2939,10 @@ function calBar(){var b=document.getElementById('calBar'),v=document.getElementB
 window.calSeekBar=function(ev){var v=document.getElementById('calV');if(!v||!(v.duration>0))return;var r=ev.currentTarget.getBoundingClientRect();v.currentTime=Math.max(0,Math.min(v.duration,v.duration*(ev.clientX-r.left)/r.width));calTick();};
 window.calStep=function(d){var v=document.getElementById('calV');if(!v)return;v.pause();v.currentTime=Math.max(0,v.currentTime+d);calTick();};
 window.calPlay=function(){var v=document.getElementById('calV');if(!v)return;CAL.stopAt=null;if(v.paused)v.play();else v.pause();};
+window.calClear=function(q){var m=calCur();if(m.statCal)delete m.statCal[q];saveDB();CAL.confirm=false;CAL.tgt=calNext()||CAL.tgt;CAL.seekTo=null;calDraw(false);toast('Calage effacé','acc');};
+window.calClearAll=function(){if(!CAL.confirm){CAL.confirm=true;calDraw(false);return;}var m=calCur();m.statCal={};saveDB();CAL.confirm=false;CAL.tgt=calNext()||CAL.tgt;CAL.seekTo=null;calDraw(false);toast('Tout le calage est effacé','acc');};
 window.calVid=function(i){CAL.vi=i;calDraw(false);};
-window.calTarget=function(q,p){CAL.tgt={q:q,p:p};var mk=calMk(q,p);CAL.seekTo=mk&&mk[p]?mk[p].vt:null;calDraw(false);};
+window.calTarget=function(q,p){CAL.confirm=false;CAL.tgt={q:q,p:p};var mk=calMk(q,p);CAL.seekTo=mk&&mk[p]?mk[p].vt:null;calDraw(false);};
 window.calPlace=function(){var v=document.getElementById('calV');if(!v){toast('Vidéo non chargée','red');return;}var m=calCur(),Q=calQts(m),tg=CAL.tgt,tq=Q.filter(function(x){return x.q===tg.q;})[0];if(!tq)return;var it=tg.p==='a'?tq.first:tq.last;
   if(!(v.currentTime>0)){toast('Place d’abord la vidéo sur la fin de l’action','red');return;}
   calSet(tg.q,tg.p,v.currentTime,it.e.ts);var nx=calNext();if(nx)CAL.tgt=nx;CAL.seekTo=null;var keepT=v.currentTime;calDraw(false);toast('✓ Repère posé','acc');};
@@ -50989,12 +50991,13 @@ var _r=window.xvRunJob;window.xvRunJob=async function(j){if(!(j&&j.send&&!j.zip)
 if(window.__stkLot2)return;window.__stkLot2=1;
 var K=window.__stk={on:false,seqs:[],store:{expTitles:[]},settings:{},saved:null,ret:null,internal:false,title:''};
 var MAP={pts:['pts2m','pts3m','lfm'],reb:['rebo','rebd'],tm:['pts2m','pts3m'],tt:['pts2m','pts2r','pts3m','pts3r'],pct:['pts2m','pts2r','pts3m','pts3r'],
- pct2:['pts2m','pts2r'],pct3:['pts3m','pts3r'],pctlf:['lfm','lfr'],pts2m:['pts2m'],pts2r:['pts2r'],pts3m:['pts3m'],pts3r:['pts3r'],lfm:['lfm'],lfr:['lfr'],
+ pct2:['pts2m','pts2r'],pct3:['pts3m','pts3r'],pctlf:['lfm','lfr'],pts2m:['pts2m'],pts2r:['pts2m','pts2r'],pts3m:['pts3m'],pts3r:['pts3m','pts3r'],lfm:['lfm'],lfr:['lfm','lfr'],
  rebo:['rebo'],rebd:['rebd'],pd:['pd'],inter:['inter'],contre:['contre'],bp:['bp'],fc:['fc'],fi:['fi']};
 var LBL={pts2m:'Tir 2 pts marqué',pts2r:'Tir 2 pts raté',pts3m:'Tir 3 pts marqué',pts3r:'Tir 3 pts raté',lfm:'Lancer franc marqué',lfr:'Lancer franc raté',rebo:'Rebond offensif',rebd:'Rebond défensif',pd:'Passe décisive',inter:'Interception',contre:'Contre',bp:'Balle perdue',fc:'Faute commise',fi:'Faute provoquée'};
 var FAM={pts2m:'Tirs à 2 pts',pts2r:'Tirs à 2 pts',pts3m:'Tirs à 3 pts',pts3r:'Tirs à 3 pts',lfm:'Lancers francs',lfr:'Lancers francs',rebo:'Rebonds',rebd:'Rebonds',pd:'Passes décisives',inter:'Interceptions',contre:'Contres',bp:'Balles perdues',fc:'Fautes',fi:'Fautes'};
 var RES={pts2m:'Marqué',pts3m:'Marqué',lfm:'Marqué',pts2r:'Raté',pts3r:'Raté',lfr:'Raté'};
 var PTS={pts2m:2,pts3m:3,lfm:1};
+var TIT={pts2m:'Tirs à 2 pts marqués',pts2r:'Tirs à 2 pts tentés',pts3m:'Tirs à 3 pts marqués',pts3r:'Tirs à 3 pts tentés',lfm:'Lancers francs marqués',lfr:'Lancers francs tentés',pd:'Passes décisives'};
 window.stkKeys=function(k){return MAP[k]||null;};
 function css(){if(document.getElementById('stkCss'))return;var s=document.createElement('style');s.id='stkCss';s.textContent=
 'td[data-stk]{cursor:pointer}td[data-stk]:hover{outline:1px solid rgba(212,170,106,.7);outline-offset:-2px;background:rgba(212,170,106,.10)!important}'
@@ -51008,14 +51011,17 @@ function ctxKey(ctx){return [ctx.tid,ctx.pid||'',(ctx.keys||[]).join(','),(ctx.m
 function build(ctx){var out=[],keys={},n=0;(ctx.keys||[]).forEach(function(k){keys[k]=1;});
   (ctx.mids||[]).forEach(function(mid){var m=gM(mid);if(!m)return;var log=(DB.statLogs&&DB.statLogs[mid])||[];
     var flip=!!(m.oppTeamId!=null&&String(m.oppTeamId)===String(ctx.tid)&&String(m.teamId)!==String(ctx.tid));
-    log.forEach(function(e,idx){if(!e||e.type!=='stat'||!keys[e.key]||!!e.advTeam!==flip)return;var _cv=window.statVtOf(m,e);if(!_cv||!(_cv.vt>0))return;if(ctx.pid&&String(e.pid)!==String(ctx.pid))return;
+    log.forEach(function(e0,idx){if(!e0||(e0.type!=='stat'&&e0.type!=='shot')||!!e0.advTeam!==flip)return;
+      var its=[];if(keys[e0.key])its.push([e0,'']);
+      if(e0.type==='shot'&&e0.made&&keys.pd&&e0.pid!=null&&!isNaN(+e0.pid)){var _sp=(DB.pStats||{})[mid+'_'+e0.pid],_sh=_sp&&_sp.shots&&_sp.shots[e0.shotIdx];if(_sh&&_sh.assistPid!=null){var ea={};Object.keys(e0).forEach(function(k){ea[k]=e0[k];});ea.key='pd';ea.pid=_sh.assistPid;delete ea.cb;delete ea.ca;its.push([ea,'a']);}}
+      its.forEach(function(it){var e=it[0];var _cv=window.statVtOf(m,e);if(!_cv||!(_cv.vt>0))return;if(ctx.pid&&String(e.pid)!==String(ctx.pid))return;
       var w=clipWinFor(e.key),b=e.cb!=null?+e.cb:w.b,a=e.ca!=null?+e.ca:w.a,deb=Math.max(0,_cv.vt-b),fin=_cv.vt+a;
       var role=PTS[e.key]!=null||/r$/.test(e.key)&&/^(pts|lf)/.test(e.key)?'shooteur':e.key==='pd'?'createur':'implique';
       var pl=e.pid!=null?(function(){var r='';(DB.teams||[]).forEach(function(t){(t.players||[]).forEach(function(p){if(String(p.id)===String(e.pid))r=((p.first||'')+' '+(p.last||'')).trim();});});return r;})():'';
-      out.push({id:stkId(mid,idx),matchId:m.id,mode:'stats',family:LBL[e.key]||FAM[e.key]||'Stats',sub:'',action:LBL[e.key]||e.key,result:RES[e.key]||'',resultPts:PTS[e.key]!=null?PTS[e.key]:null,
-        subActions:[],subActionIds:[],debut:fmtTime(deb),fin:fmtTime(fin),player:pl||'Équipe',playerId:e.pid!=null?e.pid:null,
-        seqPlayers:e.pid!=null?[{pid:e.pid,role:role}]:[],qt:e.qt,videoIdx:_cv.vi!=null?_cv.vi:(m.videos&&m.videos.length?0:null),seqTeam:'notre',
-        boardId:null,_stk:{mid:mid,idx:idx,key:e.key}});});});
+      out.push({id:stkId(mid,idx+it[1]),matchId:m.id,mode:'stats',family:LBL[e.key]||FAM[e.key]||'Stats',sub:'',action:LBL[e.key]||e.key,result:RES[e.key]||'',resultPts:PTS[e.key]!=null?PTS[e.key]:null,
+        subActions:[],subActionIds:[],debut:fmtTime(deb),fin:fmtTime(fin),player:pl||'Équipe',playerId:e.pid!=null&&!isNaN(+e.pid)?e.pid:null,
+        seqPlayers:e.pid!=null&&!isNaN(+e.pid)?[{pid:e.pid,role:role}]:[],qt:e.qt,videoIdx:_cv.vi!=null?_cv.vi:(m.videos&&m.videos.length?0:null),seqTeam:'notre',
+        boardId:null,_stk:{mid:mid,idx:idx,key:e.key}});});});});
   return out;}
 function cp(o){return JSON.parse(JSON.stringify(o));}
 function xE(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -51085,7 +51091,7 @@ document.addEventListener('click',function(e){var td=e.target.closest&&e.target.
   var a=td.getAttribute('data-stk').split('|'),k=a[0],pid=a[1],mid=a[2],cx=window.__stkCtx||{};var keys=MAP[k];if(!keys)return;
   var mids=mid&&mid!=='all'?[mid]:(cx.mids||[]);var p='';
   if(pid){(DB.teams||[]).forEach(function(t){(t.players||[]).forEach(function(q){if(String(q.id)===String(pid))p=((q.first||'')+' '+(q.last||'')).trim();});});}
-  var t=(LBL[k]||({pts:'Points',reb:'Rebonds',tm:'Tirs réussis',tt:'Tirs tentés',pct:'Tirs',pct2:'Tirs à 2 pts',pct3:'Tirs à 3 pts',pctlf:'Lancers francs'}[k])||k);
+  var t=(TIT[k]||LBL[k]||({pts:'Points',reb:'Rebonds',tm:'Tirs réussis',tt:'Tirs tentés',pct:'Tirs',pct2:'Tirs à 2 pts',pct3:'Tirs à 3 pts',pctlf:'Lancers francs'}[k])||k);
   enter({tid:cx.tid,mids:mids,keys:keys,pid:pid||'',title:(p?p+' — ':'Équipe — ')+t,ret:cx.ret});},false);
 css();
 })();
