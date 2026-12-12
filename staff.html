@@ -919,7 +919,7 @@ function vStatsMulti(){var R=RAW();if(R===null)return emp('Chargement des donné
   var fm=M.map(function(m){var v=m.o==='V';return '<s style="width:22px;height:22px;background:'+(v?'#1d3a26':'#3a1f1f')+';color:'+(v?'var(--ok)':'var(--rd)')+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-decoration:none">'+E(m.o)+'</s>';}).join('');
   var gap=(pf-pa)/n,h='<div class="k2"><div class="k"><div class="l">Matchs joués</div><div class="v">'+n+'</div><div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap">'+fm+'</div></div>'+kp('Points marqués',f1(pf/n),'moyenne/match','g')+kp('Points encaissés',f1(pa/n),'moyenne/match','r')+kp('Écart',f1s(gap),'moyenne/match',gap>0?'g':gap<0?'r':'')+'</div>';
   var rows=[];R.pl.forEach(function(p){var a=aggP(R,p.id,M);if(a.mj)rows.push({p:p,r:rowOf(a,p.id,M)});});rows.sort(function(a,b){return b.r.eval-a.r.eval;});
-  if(rows.length)h+=h2('Effectif','Moyennes par match · '+n+' matchs cochés')+'<div class="tw"><table class="tbl"><tr><th>'+E(fem()?'JOUEUSE':'JOUEUR')+'</th><th>PTS</th><th>REB</th><th>PD</th></tr>'+rows.map(function(o){return '<tr><td>'+(o.p.num?'<b style="color:var(--gl)">#'+E(o.p.num)+'</b> ':'')+E(o.p.f+' '+o.p.l)+'</td><td>'+f1(o.r.pts)+'</td><td>'+f1(o.r.reb)+'</td><td>'+f1(o.r.pd)+'</td></tr>';}).join('')+'</table></div>';
+  if(rows.length)h+=h2('Effectif','Moyennes par match · '+n+' matchs cochés · touche '+(fem()?'une joueuse':'un joueur')+' pour sa fiche')+'<div class="tw"><table class="tbl"><tr><th>'+E(fem()?'JOUEUSE':'JOUEUR')+'</th><th>PTS</th><th>REB</th><th>PD</th></tr>'+rows.map(function(o){return '<tr onclick="BTP.pjT('+o.p.id+')" style="cursor:pointer"><td>'+(o.p.num?'<b style="color:var(--gl)">#'+E(o.p.num)+'</b> ':'')+E(o.p.f+' '+o.p.l)+' <span style="color:var(--gl)">›</span></td><td>'+f1(o.r.pts)+'</td><td>'+f1(o.r.reb)+'</td><td>'+f1(o.r.pd)+'</td></tr>';}).join('')+'</table></div>';
   return h+'<div class="note">Détail adversaire et tableaux par catégorie : disponibles pour un match précis ou toute la saison.</div>';}
 function vStatsEq(){
   if(isMulti()){var DM=gj('dash',sk());if(!DM||!DM.n)return vStatsMulti();}
@@ -931,7 +931,7 @@ function vStatsEq(){
     +kp('Points marqués',E(D.pf),'moyenne/match','g')+kp('Points encaissés',E(D.pa),'moyenne/match','r')+kp('Écart',E(D.gap),'moyenne/match',D.gapTone=='p'?'g':D.gapTone=='m'?'r':'')+'</div>';
   if((D.groups||[]).length)h+=h2('Statistiques de l’équipe','Moyennes par match ('+D.nm+')')+'<div class="g1">'+D.groups.map(scard).join('')+'</div>';
   var R=(D.roster||[]).filter(function(r){return r.pts!=null;});
-  if(R.length)h+=h2('Effectif')+'<div class="tw"><table class="tbl"><tr><th>'+E(fem()?'JOUEUSE':'JOUEUR')+'</th><th>PTS</th><th>REB</th><th>PD</th></tr>'+R.map(function(r){return '<tr><td>'+(r.num?'<b style="color:var(--gl)">#'+E(r.num)+'</b> ':'')+E(r.n)+'</td><td>'+nf(r.pts)+'</td><td>'+nf(r.reb)+'</td><td>'+nf(r.pd)+'</td></tr>';}).join('')+'</table></div>';
+  if(R.length)h+=h2('Effectif',R.some(function(r){return r.id!=null;})?'Touche '+(fem()?'une joueuse':'un joueur')+' pour sa fiche':'')+'<div class="tw"><table class="tbl"><tr><th>'+E(fem()?'JOUEUSE':'JOUEUR')+'</th><th>PTS</th><th>REB</th><th>PD</th></tr>'+R.map(function(r){return '<tr'+(r.id!=null?' onclick="BTP.pjT('+r.id+')" style="cursor:pointer"':'')+'><td>'+(r.num?'<b style="color:var(--gl)">#'+E(r.num)+'</b> ':'')+E(r.n)+(r.id!=null?' <span style="color:var(--gl)">›</span>':'')+'</td><td>'+nf(r.pts)+'</td><td>'+nf(r.reb)+'</td><td>'+nf(r.pd)+'</td></tr>';}).join('')+'</table></div>';
   return h;
 }
 // ── Équipe › Avancées
@@ -1127,7 +1127,7 @@ function vPbSys(){
 // ── v794 · Lot 3 · Programmes / Séances / Routines ──
 var PG_RUN=false;
 function plansL(){return(S.payload&&S.payload.plans)||[];}
-function plOf(id){return plansL().filter(function(x){return String(x.id)==String(id);})[0];}
+function plById(id){return plansL().filter(function(x){return String(x.id)==String(id);})[0];}
 function dFull(d){var a=pdate(d);return cap(dS(d))+' '+MOIS[a.getMonth()];}
 function sessOf(id){if(!PG_RUN)return[];var m={},r=S.replies&&S.replies['rt|'+id];((r&&r.sess)||[]).concat(lsGet('sess',{})[id]||[]).forEach(function(x){var o=m[x.s];if(!o||(x.e&&!o.e))m[x.s]=x;});return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.s-b.s;});}
 function sessSave(id,l){var a=lsGet('sess',{});a[id]=l.slice(-40);lsSet('sess',a);}
@@ -1155,12 +1155,12 @@ function vSeances(){
     if(k==2)h+='<div class="mu" style="font-size:12.5px">Routine : un court bloc à répéter (mobilité, étirements, shoot…).</div>';}
   return page(top(PG_RUN?'Séances':'Programmes',PG_RUN?'Programmes, séances et routines de ton coach':'Envoyés aux '+JW(1)),h);
 }
-function vPlanP(){var pl=plOf(S.pl);if(!pl){S.pl=null;return vSeances();}var t=today(),h='',wk='';
+function vPlanP(){var pl=plById(S.pl);if(!pl){S.pl=null;return vSeances();}var t=today(),h='',wk='';
   (pl.days||[]).forEach(function(x){var mon=monday(x.d);if(mon!=wk){wk=mon;h+='<div class="lbl" style="margin-top:6px">Semaine du '+pdate(mon).getDate()+' '+MOIS[pdate(mon).getMonth()]+'</div>';}
     var its=plItems(pl,x.d),isT=x.d==t;
     h+='<div onclick="BTP.dy(\''+x.d+'\')" style="cursor:pointer;background:var(--pn);border:1px solid '+(isT?'var(--go)':'var(--bd)')+';padding:11px 14px"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:14.5px;flex:1">'+E(dFull(x.d))+'</b>'+(isT?'<span style="font-size:10.5px;font-weight:800;padding:3px 8px;background:var(--go);color:var(--dk)">AUJOURD’HUI</span>':'')+'</div>'+its.map(function(it){var ok=PG_RUN&&doneOn(it.p.id,x.d);return '<div style="font-size:13px;margin-top:5px;display:flex;gap:8px"><span>'+kindIcon(it.k)+'</span><span style="flex:1">'+E(it.p.name)+'</span>'+(ok?'<b style="color:#3DC97A">✓</b>':'')+'</div>';}).join('')+'</div>';});
   return page(top(pl.name,(pl.days||[]).length+' jour'+((pl.days||[]).length>1?'s':'')+' · touche un jour',true),h||'<div class="card mu">Programme vide.</div>');}
-function vDayP(){var pl=plOf(S.pl),d=S.dy;if(!pl){S.pl=S.dy=null;return vSeances();}var its=plItems(pl,d);
+function vDayP(){var pl=plById(S.pl),d=S.dy;if(!pl){S.pl=S.dy=null;return vSeances();}var its=plItems(pl,d);
   var h=its.map(function(it){var p=it.p,ok=PG_RUN&&doneOn(p.id,d);return '<div class="card" onclick="BTP.pr(\''+E(p.id)+'\')" style="cursor:pointer;border-left:3px solid '+(it.k=='routine'?'#3FB7A8':'var(--go)')+'"><div style="display:flex;gap:12px;align-items:center">'+progThumb(p)+'<div style="flex:1;min-width:0"><div class="mu" style="font-size:11px;font-weight:700">'+(it.k=='routine'?'ROUTINE':'SÉANCE')+'</div><div style="font-size:15px;font-weight:700">'+E(p.name)+'</div><div class="mu" style="font-size:12.5px;margin-top:2px">'+p.min+' min · '+p.ex.length+' exercice'+(p.ex.length>1?'s':'')+'</div></div>'+(ok?'<b style="color:#3DC97A">✓ Fait</b>':'')+'</div></div>';}).join('');
   return page(top(dFull(d),pl.name,true),h||'<div class="card mu">Rien ce jour-là.</div>');}
 function vSeance(){var p=progOf(S.pr);if(!p){S.pr=null;return vSeances();}
@@ -1285,7 +1285,7 @@ window.BTP={
     var b=document.getElementById('cgo');if(b)b.disabled=S._in.length<6;},
   enter:function(){if((S._in||'').length==6)load(S._in);},
   back:function(){
-    if(S.tab=='stats'&&S.x&&S.x.pj!=null){if(S.x.hm){S.x.hm=0;}else S.x.pj=null;paint();return;}
+    if(S.tab=='stats'&&S.x&&S.x.pj!=null){if(S.x.hm){S.x.hm=0;}else{S.x.pj=null;if(S.x.bk){S.x.top=0;S.x.bk=0;}}paint();return;}
     if(S.tab=='plus'&&S.sub=='notifs'){var Ln=notes();lsSet('notesSeenPrev',lsGet('notesSeen',0));lsSet('notesSeen',Ln.length?Ln[0].at:Date.now());if(S.bellFrom){S.tab=S.bellFrom;S.bellFrom=null;S.sub='menu';paint();return;}}
     if(S.view=='event'){S.view='planning';paint();return;}
     if(S.tab=='seances'){if(S.exv!=null)S.exv=null;else if(S.pr)S.pr=null;else if(S.dy)S.dy=null;else S.pl=null;paint();return;}
@@ -1330,7 +1330,7 @@ window.BTP={
 };
 
 Object.assign(window.BTP,{_eng:function(){return ENG;},_calc:function(v,k){return engCalc(v,k);},_S:function(){return S;},
-  xt:function(i){var x=XS();x.top=i;x.pj=null;paint();},xa:function(i){XS().adv=i;paint();},
+  xt:function(i){var x=XS();x.top=i;x.pj=null;x.bk=0;paint();},xa:function(i){XS().adv=i;paint();},
   vd:function(i){var x=XS();x.vd=i;x.ms=[];paint();},
   msheet:function(o){S.sheet=!!o;paint();},mt:function(id){var x=XS(),i=x.ms.indexOf(id);if(i>=0)x.ms.splice(i,1);else x.ms.push(id);paint();},mall:function(a){var x=XS();x.ms=a?sels().filter(function(o){return o.k!='all'&&o.i&&o.i.length==1;}).map(function(o){return o.i[0];}):[];x.vd=2;paint();},
   cv:function(v){XS().cv=v;paint();},tw:function(i){XS().tw=i;paint();},sf:function(f){XS().sf=f;paint();},
@@ -1339,7 +1339,7 @@ Object.assign(window.BTP,{_eng:function(){return ENG;},_calc:function(v,k){retur
   om:function(d){var x=XS();x.onm=Math.max(0,x.onm+5*d);paint();},
   cm:function(d){var x=XS(),i=CLM.indexOf(x.clm);if(i<0)i=2;x.clm=CLM[Math.max(0,Math.min(CLM.length-1,i+d))];paint();},
   cg:function(d){var x=XS(),i=CLG.indexOf(x.clg);if(i<0)i=1;x.clg=CLG[Math.max(0,Math.min(CLG.length-1,i+d))];paint();},
-  ps:function(k){XS().ps=k;paint();},pj:function(id){var x=XS();x.pj=id;x.pa=0;x.hm=0;paint();var b=document.querySelector('.body');if(b)b.scrollTop=0;},
+  ps:function(k){XS().ps=k;paint();},pjT:function(id){var x=XS();x.top=1;x.bk=1;x.pj=id;x.pa=0;x.hm=0;paint();var b=document.querySelector('.body');if(b)b.scrollTop=0;},pj:function(id){var x=XS();x.bk=0;x.pj=id;x.pa=0;x.hm=0;paint();var b=document.querySelector('.body');if(b)b.scrollTop=0;},
   pa:function(i){XS().pa=i;paint();},ev:function(k){XS().ev=k;paint();},hm:function(o){XS().hm=o;paint();},shm:function(i){XS().sh=i;paint();}
 });
 
