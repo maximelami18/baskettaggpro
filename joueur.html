@@ -395,7 +395,8 @@ function pending(kind,ref){return outbox().some(function(x){return x.kind==kind&
 // ── Données ──
 function events(){return((S.payload&&S.payload.events)||[]).slice().sort(function(a,b){return(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));});}
 function evOf(id){return events().filter(function(e){return String(e.id)==String(id);})[0];}
-function kindLab(e){return e.kind=='match'?'Match':e.kind=='reunion'?'Réunion':e.kind=='autre'?'Autre':'Entraînement';}
+function kindLab(e){return e.kind=='match'?'Match':e.kind=='reunion'?'Réunion':e.kind=='autre'?'Autre':e.kind=='indiv'?'Entraînement individuel':e.kind=='muscu'?'Musculation'+(e.pn?' · '+e.pn:''):e.kind=='video'?'Séance vidéo':'Entraînement';}
+function ecol(e){return e.kind=='match'?'#5FC77A':(e.col||(e.kind=='indiv'?'#F2A33A':e.kind=='muscu'?'#E0762B':e.kind=='video'?'#8E4FE0':'#D4AA6A'));}
 function titleOf(e){return e.kind=='match'?'Match'+(e.opp?' contre '+e.opp:''):kindLab(e)+(e.theme&&e.kind!='train'?' · '+e.theme:'');}
 
 // ── Composants ──
@@ -443,11 +444,13 @@ function vPlanning(){
      +(r?'<div style="font-size:13px;color:var(--gl);margin-bottom:8px">✓ Effort noté : '+r.rpe+' · '+RPE_LAB[r.rpe]+(pending('rpe',td.id)?' (en attente d’envoi)':'')+'</div><button class="btn" style="min-height:44px" onclick="BTP.rpe(\''+td.id+'\')">Modifier ma note</button>'
        :started(td)?'<button class="btn p" style="min-height:44px" onclick="BTP.rpe(\''+td.id+'\')">Noter ma séance (RPE)</button>':'<div class="mu" style="font-size:12.5px">Tu pourras noter ta séance une fois commencée.</div>')+'</div>';
   }
-  var list=ev.filter(function(e){return e.date>=base&&e.date<=end&&(!S.sd||e.date==S.sd)&&!(e.date==t&&e.kind=='train'&&S.wk==0&&(!S.sd||S.sd==t));});
+  if(S.wk==0&&(!S.sd||S.sd==t))ev.filter(function(e){return e.date==t&&e.kind=='muscu'&&e.prog&&progOf(e.prog);}).forEach(function(e){var go=started(e),p=progOf(e.prog);
+    h+='<div class="card" style="border-color:'+ecol(e)+'"><div class="lbl">Musculation du jour</div><div style="font-size:18px;font-weight:700;margin:4px 0 2px">'+E(e.time||'')+' · '+E(p.name)+'</div><div class="mu" style="font-size:13px;margin-bottom:10px">'+p.ex.length+' exercice'+(p.ex.length>1?'s':'')+' · '+p.min+' min'+(go?'':' · disponible dès '+E(e.time||''))+'</div><button class="btn p" style="min-height:48px" onclick="BTP.pFrom(\''+E(p.id)+'\')">'+(go?'Voir ta séance':'Voir la séance à l’avance')+'</button></div>';});
+  var list=ev.filter(function(e){return e.date>=base&&e.date<=end&&(!S.sd||e.date==S.sd)&&!(e.date==t&&e.kind=='train'&&S.wk==0&&(!S.sd||S.sd==t))&&!(e.date==t&&e.kind=='muscu'&&e.prog&&progOf(e.prog)&&S.wk==0&&(!S.sd||S.sd==t));});
   list.forEach(function(e){
     var d=pdate(e.date),isM=e.kind=='match',cv=isM&&e.conv;
     var sub2=isM?(cv&&e.route&&e.route.rdv?'Rendez-vous à '+e.route.rdv:(e.room||'')):(e.room||(e.theme||''));
-    h+='<div class="row" style="border-left-color:'+(isM?'#5FC77A':'#D4AA6A')+';opacity:'+(e.date<t?.55:1)+'" onclick="BTP.open(\''+e.id+'\')"><div style="width:44px;flex:none"><div class="mu" style="font-size:11px;font-weight:600">'+JC[d.getDay()]+'</div><div style="font-size:17px;font-weight:700">'+d.getDate()+'</div></div><div style="min-width:0;flex:1"><div style="font-size:14.5px;font-weight:600">'+E(isM?titleOf(e):kindLab(e))+' · '+E(e.time||'')+'</div><div class="mu" style="font-size:12.5px">'+E(sub2)+'</div></div>'+(cv?'<div class="tag">CONVOQUÉ</div>':'')+'</div>';
+    h+='<div class="row" style="border-left-color:'+ecol(e)+';opacity:'+(e.date<t?.55:1)+'" onclick="BTP.open(\''+e.id+'\')"><div style="width:44px;flex:none"><div class="mu" style="font-size:11px;font-weight:600">'+JC[d.getDay()]+'</div><div style="font-size:17px;font-weight:700">'+d.getDate()+'</div></div><div style="min-width:0;flex:1"><div style="font-size:14.5px;font-weight:600">'+E(isM?titleOf(e):kindLab(e))+' · '+E(e.time||'')+'</div><div class="mu" style="font-size:12.5px">'+E(sub2)+'</div></div>'+(cv||e.kind=='indiv'?'<div class="tag">CONVOQUÉ</div>':'')+'</div>';
   });
   if(!list.length&&!(td&&S.wk==0&&(!S.sd||S.sd==t)))h+='<div class="card mu" style="font-size:14px">'+(S.sd?'Rien de prévu ce jour-là. Touche à nouveau le jour pour revoir toute la semaine.':'Rien de prévu cette semaine.')+'</div>';
   h+='<div style="flex:1"></div><button class="btn" onclick="BTP.absence()">Prévenir mon coach d’une absence</button>';
@@ -462,7 +465,8 @@ function vMatch(){
   h+='<div class="card"><div style="font-size:19px;font-weight:700">'+(e.home===false?'Extérieur':'Domicile')+(team?' · '+E(team):'')+' contre '+E(e.opp||'—')+'</div><div class="mu" style="font-size:13px;margin-top:3px;line-height:1.4">'+E(cap(dW(e.date)))+' · '+E(e.time||'')+(e.room?'<br>'+E(e.room):'')+'</div></div>';
   if(cv&&(rt.rdv||rt.warm||rt.talk||rt.outfit)){
     var rd=function(a,b){return a?'<div style="display:flex;gap:12px"><div style="width:52px;flex:none;font-weight:700;color:var(--gl);font-size:14px">'+E(a)+'</div><div style="font-size:14px">'+E(b)+'</div></div>':'';};
-    h+='<div class="card"><div class="lbl">Feuille de route</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">'+rd(rt.rdv,'Rendez-vous à la salle')+rd(rt.warm,'Échauffement collectif')+rd(rt.talk,'Causerie du coach')+rd(e.time,'Coup d’envoi')+'</div>'+(rt.outfit?'<div class="mu" style="margin-top:10px;font-size:13px;line-height:1.4">Tenue : '+E(rt.outfit)+'</div>':'')+'</div>';
+    h+='<div class="card"><div class="lbl">Feuille de route</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">'+rd(rt.rdv,'Rendez-vous'+(rt.rdvPlace?' · '+rt.rdvPlace:' à la salle'))+rd(rt.warm,'Échauffement collectif')+rd(rt.talk,'Causerie du coach')+rd(e.time,'Coup d’envoi')+'</div>'+(rt.outfit?'<div class="mu" style="margin-top:10px;font-size:13px;line-height:1.4">Tenue : '+E(rt.outfit)+'</div>':'')+'</div>';
+    if(cv&&(e.opts||[]).length)h+='<div class="card" style="font-size:14px;line-height:1.6">'+e.opts.map(function(o){return'<div><span class="mu">'+E(o.n)+'</span> · '+E(o.v)+'</div>';}).join('')+'</div>';
     if(rt.file)h+='<div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="BTP.pdf(\''+E(rt.file.id)+'\')"><div><div style="font-size:14px;font-weight:600">'+E(rt.file.name||'Feuille de route.pdf')+'</div><div class="mu" style="font-size:12px">Document du coach</div></div><div style="font-size:13px;font-weight:700;color:var(--gl)">Ouvrir</div></div>';
   }
   if(cv){
@@ -940,7 +944,7 @@ window.BTP={
   tab:function(t){if(S.bellFrom&&S.sub=='notifs'){var Ln=notes();lsSet('notesSeen',Ln.length?Ln[0].at:Date.now());}S.bellFrom=null;if(S.tab=='videos'&&S.vp){vlSend();vlReset();S.vp=null;}if(S.view=='vq')vqStop();S.tab=t;S.pr=null;S.exv=null;S.inRun=false;S.pb=null;window.AN=null;S.view='planning';S.sub='menu';paint();},
   wk:function(d){S.wk+=d;S.sd=null;paint();},
   sd:function(d){S.sd=S.sd==d?null:d;paint();},
-  open:function(id){var e=evOf(id);if(!e)return;if(e.kind=='match'){S.sel=id;S.view='match';paint();}else if(started(e)&&e.kind=='train'){BTP.rpe(id);}},
+  open:function(id){var e=evOf(id);if(!e)return;if(e.kind=='muscu'&&e.prog&&progOf(e.prog)){BTP.pFrom(e.prog);return;}if(e.kind=='match'){S.sel=id;S.view='match';paint();}else if(started(e)&&e.kind=='train'){BTP.rpe(id);}},
   conv:function(id,yes){reply('conv',id,{yes:!!yes,ts:Date.now()});toast(yes?'✓ Réponse envoyée : tu seras là':'✓ Réponse envoyée : tu ne peux pas');paint();},
   pdf:function(fid){
     if(!navigator.onLine){toast('Il faut du réseau pour ouvrir le PDF');return;}

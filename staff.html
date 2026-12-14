@@ -491,7 +491,8 @@ function load(code,silent){
 }
 function events(){return((S.payload&&S.payload.events)||[]).slice().sort(function(a,b){return(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));});}
 function evOf(id){return events().filter(function(e){return String(e.id)==String(id);})[0];}
-function kindLab(e){return e.kind=='match'?'Match':e.kind=='reunion'?'Réunion':e.kind=='autre'?'Autre':'Entraînement';}
+function kindLab(e){return e.kind=='match'?'Match':e.kind=='reunion'?'Réunion':e.kind=='autre'?'Autre':e.kind=='indiv'?'Entraînement individuel'+(e.who?' · '+e.who:''):e.kind=='muscu'?'Musculation'+(e.pn?' · '+e.pn:''):e.kind=='video'?'Séance vidéo':'Entraînement';}
+function ecol(e){return e.kind=='match'?'#5FC77A':(e.col||(e.kind=='indiv'?'#F2A33A':e.kind=='muscu'?'#E0762B':e.kind=='video'?'#8E4FE0':'#D4AA6A'));}
 function titleOf(e){return e.kind=='match'?'Match'+(e.opp?' contre '+e.opp:''):kindLab(e)+(e.theme&&e.kind!='train'?' · '+e.theme:'');}
 function notes(){return(S.notes||[]).slice().sort(function(a,b){return b.at-a.at;});}
 function notesNew(){var s=lsGet('notesSeen',0);return notes().filter(function(x){return x.at>s;}).length;}
@@ -532,7 +533,7 @@ function vPlanning(){
   list.forEach(function(e){
     var d=pdate(e.date),isM=e.kind=='match',nc=(e.cv||[]).length;
     var sub2=isM?(e.rdv?'Rendez-vous à '+e.rdv:(e.room||'')):(e.room||(e.theme||''));
-    h+='<div class="row" style="border-left-color:'+(isM?'#5FC77A':'#D4AA6A')+';opacity:'+(e.date<t?.55:1)+'" onclick="BTP.open(\''+e.id+'\')"><div style="width:44px;flex:none"><div class="mu" style="font-size:11px;font-weight:600">'+JC[d.getDay()]+'</div><div style="font-size:17px;font-weight:700">'+d.getDate()+'</div></div><div style="min-width:0;flex:1"><div style="font-size:14.5px;font-weight:600">'+E(isM?titleOf(e):kindLab(e))+' · '+E(e.time||'')+'</div><div class="mu" style="font-size:12.5px">'+E(sub2)+'</div></div>'+(isM&&nc?'<div class="tag">'+nc+' '+(fem()?'CONVOQUÉES':'CONVOQUÉS')+'</div>':'')+'</div>';
+    h+='<div class="row" style="border-left-color:'+ecol(e)+';opacity:'+(e.date<t?.55:1)+'" onclick="BTP.open(\''+e.id+'\')"><div style="width:44px;flex:none"><div class="mu" style="font-size:11px;font-weight:600">'+JC[d.getDay()]+'</div><div style="font-size:17px;font-weight:700">'+d.getDate()+'</div></div><div style="min-width:0;flex:1"><div style="font-size:14.5px;font-weight:600">'+E(isM?titleOf(e):kindLab(e))+' · '+E(e.time||'')+'</div><div class="mu" style="font-size:12.5px">'+E(sub2)+'</div></div>'+(isM&&nc?'<div class="tag">'+nc+' '+(fem()?'CONVOQUÉES':'CONVOQUÉS')+'</div>':'')+'</div>';
   });
   if(!list.length&&!showTd)h+='<div class="card mu" style="font-size:14px">'+(S.sd?'Rien de prévu ce jour-là. Touche à nouveau le jour pour revoir toute la semaine.':'Rien de prévu cette semaine.')+'</div>';
   h+='<div class="mu" style="font-size:12px;text-align:center;line-height:1.4">Consultation seulement · le planning se modifie sur l’iPad ou l’ordinateur</div>';
