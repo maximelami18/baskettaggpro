@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-15-830";
+var APP_VERSION="2026-12-15-831";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -51698,14 +51698,14 @@ function footer(d,W,H,t){d.setFont('helvetica','normal');d.setFontSize(7);txt(d,
 
 /* ── couverture ── */
 function cover(d,pb,team,W,H,nSys,nSch){
- var C=tcol(team),BG=[251,248,243],club=clubName(team,pb).toUpperCase();
+ var C=tcol(team),BG=[255,255,255],club=clubName(team,pb).toUpperCase();
  fill(d,BG);d.rect(0,0,W,H,'F');
  var tint=mix(C,BG,.16);draw(d,tint);d.setLineWidth(0.8);d.circle(W/2,87,71,'S');
  d.setLineDashPattern([1,2.6],0);d.circle(W/2,87,55.5,'S');d.setLineDashPattern([],0);
  d.circle(-5,302,82,'S');d.circle(W+10,-12,50,'S');
  d.setLineWidth(1.3);d.roundedRect(-12,185,38,21,5.3,5.3,'S');d.roundedRect(184,211,38,21,5.3,5.3,'S');
- draw(d,[240,237,232]);d.setLineWidth(3.7);[[0,16,69,-10],[0,32,87,-3],[210,264,148,299],[210,249,127,299]].forEach(function(l){d.line(l[0],l[1],l[2],l[3]);});
- fill(d,C);d.rect(0,0,W,3.7,'F');d.rect(0,H-3.7,W,3.7,'F');
+ draw(d,[244,243,241]);d.setLineWidth(3.7);[[0,16,69,-10],[0,32,87,-3],[210,264,148,299],[210,249,127,299]].forEach(function(l){d.line(l[0],l[1],l[2],l[3]);});
+ fill(d,C);d.rect(0,H-3.7,W,3.7,'F');
  var top=3.7,footH=27,titleH=57.6,areaH=(H-7.4-footH-titleH)/2;
  if(team&&team.logo){var lh=Math.min(areaH-8,90);fit(d,team.logo,(W-150)/2,top+(areaH-lh)/2,150,lh,'c');}
  var yT=top+areaH;
@@ -51724,12 +51724,12 @@ function cover(d,pb,team,W,H,nSys,nSch){
  y+=(ch||seas?1.6:0);txt(d,[85,85,85]);d.setFontSize(11);d.text(nSys+' système'+(nSys>1?'s':'')+' · '+nSch+' schéma'+(nSch>1?'s':''),W/2,y+3,{align:'center'});
  /* pied */
  d.setFont('helvetica','bold');d.setFontSize(21);var tw=d.getTextWidth('BASKET TAGG PRO')+14*1.06,gw=18+4.2+tw,gx=(W-gw)/2,gy=H-3.7-9-18;
- try{d.addImage(BTP,'PNG',gx,gy,18,18);}catch(e){}
+ try{var ic=18,rr=ic*0.225;for(var si=4;si>=1;si--){d.saveGraphicsState();d.setGState(new d.GState({opacity:0.05}));fill(d,[0,0,0]);d.roundedRect(gx-si*0.25,gy+1.2+si*0.35-0.2,ic+si*0.5,ic+si*0.2,rr+0.5,rr+0.5,'F');d.restoreGraphicsState();}d.saveGraphicsState();d.roundedRect(gx,gy,ic,ic,rr,rr,null);d.clip();d.discardPath();d.addImage(BTP,'PNG',gx,gy,ic,ic);d.restoreGraphicsState();}catch(e){}
  txt(d,[26,26,26]);spaced(d,'BASKET TAGG PRO',gx+18+4.2,gy+11.2,1.06,'left');}
 function spaced0(d,t,cs){return d.getTextWidth(t)+(t.length-1)*cs;}
 
 /* ── sommaire ── */
-function somGroups(pb){var gs=[],map={},n=0;(pb.entries||[]).forEach(function(en){if(en.included===false)return;var sys=DB.playbookSystems.find(function(s){return s.id===en.systemId;});if(!sys)return;var tg=[];try{tg=pxTagList(sys);}catch(e){}var g=tg.length?String(tg[0]):'Autres';if(!map[g]){map[g]={title:g,items:[]};gs.push(map[g]);}n++;map[g].items.push({num:n,name:en.customName||sys.name,page:0,entry:en});});return gs;}
+function somGroups(pb){var gs=[],map={},n=0;(pb.entries||[]).forEach(function(en){if(en.included===false)return;var sys=DB.playbookSystems.find(function(s){return s.id===en.systemId;});if(!sys)return;var tg=[];try{tg=pxTagList(sys);}catch(e){}var g=tg.length?String(tg[0]):'';if(!map[g]){map[g]={title:g,items:[]};gs.push(map[g]);}n++;map[g].items.push({num:n,name:en.customName||sys.name,page:0,entry:en});});return gs;}
 function somLayout(d,gs,W,H,pb,team,doDraw,startPageIdx){
  var C=tcol(team),x0=23.8,pages=1,y,pg=0;
  function head(first){y=first?79:22;
@@ -51744,8 +51744,7 @@ function somLayout(d,gs,W,H,pb,team,doDraw,startPageIdx){
  head(true);
  gs.forEach(function(g){
   if(y+22>H-20){pages++;pg++;if(doDraw)d.setPage(startPageIdx+pg);head(false);}
-  y+=6.9;if(doDraw){d.setFont('helvetica','bold');d.setFontSize(9.75);txt(d,C);spaced(d,g.title.toUpperCase(),x0,y+2,0.8,'left');draw(d,C);d.setLineWidth(0.5);d.line(x0,y+3.4,W-x0,y+3.4);}
-  y+=8;
+  if(g.title){y+=6.9;if(doDraw){d.setFont('helvetica','bold');d.setFontSize(9.75);txt(d,C);spaced(d,g.title.toUpperCase(),x0,y+2,0.8,'left');draw(d,C);d.setLineWidth(0.5);d.line(x0,y+3.4,W-x0,y+3.4);}y+=8;}
   g.items.forEach(function(it){
    if(y+8.2>H-20){pages++;pg++;if(doDraw)d.setPage(startPageIdx+pg);head(false);}
    if(doDraw){d.setFont('helvetica','normal');d.setFontSize(9);txt(d,[136,136,136]);d.text(String(it.num),x0,y+3.4);
@@ -51798,25 +51797,27 @@ window._pbSystemPage=function(d,sys,displayName,teamId,playBookLabel,W,H,teamOve
   while(ri<rowsAll.length){
    var isFirstKind=first,side=isFirstKind?9.5:15.9,gap=isFirstKind?6.4:5.8,colW=(W-2*side-gap)/2,maxR=isFirstKind?2:3;
    var avail=H-14-y-(isFirstKind?6:0);
-   var info=[],sumH=0,j=ri;
-   while(j<rowsAll.length&&info.length<maxR){
-    var row=rowsAll[j];d.setFont('helvetica','normal');d.setFontSize(7.5);
-    var dims=row.map(function(q){var r=(q.bg=='full'?1.44:q.bg=='fullh'?0.554:0.72),w=colW,hh=w*r;if(hh>118){hh=118;w=hh/r;}return{w:w,h:hh};});
-    var cls=row.map(function(q){var t=q.cap||'';return t?d.splitTextToSize(t,colW-2).slice(0,14):[];});
-    var mxl=Math.max.apply(null,cls.map(function(l){return l.length;}).concat([0])),hasN=row.some(function(q){return q.name;});
-    var rh=Math.max.apply(null,dims.map(function(x){return x.h;}))+(mxl||hasN?(hasN?5:1.5)+mxl*3.3+2:2);
-    if(info.length&&sumH+rh+5*(info.length+1)>avail)break;
-    if(!info.length&&rh+4>avail&&y>BAND+10){newPage();continue;}
-    info.push({row:row,dims:dims,cls:cls,rh:rh,hasN:hasN});sumH+=rh;j++;}
+   var info=[],sumH=0,best=null;
+   function tryPack(nn,sc){var out=[],tot=0;for(var jj=ri;jj<ri+nn&&jj<rowsAll.length;jj++){var row=rowsAll[jj],ww=colW*sc;d.setFont('helvetica','normal');d.setFontSize(7.5);
+     var dims=row.map(function(q){var r=(q.bg=='full'?1.44:q.bg=='fullh'?0.554:0.72),hh=ww*r,w2=ww;if(hh>118*sc){hh=118*sc;w2=hh/r;}return{w:w2,h:hh};});
+     var cls=row.map(function(q,kk){var t=q.cap||'';return t?d.splitTextToSize(t,Math.max(20,dims[kk].w-2)).slice(0,14):[];});
+     var mxl=Math.max.apply(null,cls.map(function(l){return l.length;}).concat([0])),hasN=row.some(function(q){return q.name;});
+     var rh=Math.max.apply(null,dims.map(function(x){return x.h;}))+(mxl||hasN?(hasN?5:1.5)+mxl*3.3+2:2);out.push({row:row,dims:dims,cls:cls,rh:rh,hasN:hasN});tot+=rh;}
+     return{out:out,tot:tot,n:out.length};}
+   var maxN=Math.min(maxR,rowsAll.length-ri);
+   for(var nn=maxN;nn>=1&&!best;nn--){for(var sc2=1;sc2>=0.55;sc2-=0.02){var pk=tryPack(nn,sc2);if(pk.tot+4*(nn+1)<=avail){best=pk;break;}}}
+   if(best){info=best.out;sumH=best.tot;}
+   else if(y>BAND+10){newPage();continue;}
+   else{var pk2=tryPack(1,0.6);info=pk2.out;sumH=pk2.tot;}
    if(!info.length){newPage();continue;}
    var n=info.length,more=(ri+n)<rowsAll.length,full=n>=maxR||more,gp,top;
    if(isFirstKind){top=6;gp=n>1?Math.min(19.6,Math.max(5,(avail-sumH-0)/(n))):0;}
-   else if(full){gp=Math.max(3,Math.min(16,(avail-sumH)/(n+1)));top=Math.max(2,(avail-sumH-(n-1)*gp)/2);}
+   else if(full){gp=Math.max(3,Math.min(10,(avail-sumH)/(n+1)));top=Math.max(2,(avail-sumH-(n-1)*gp)/2);}
    else{gp=8;top=5;}
    var yy=y+top;
    info.forEach(function(inf){inf.row.forEach(function(q,k){try{var cv=document.createElement('canvas');pxPaint(cv,q,2000);var x=side+k*(colW+gap)+(colW-inf.dims[k].w)/2;d.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',x,yy,inf.dims[k].w,inf.dims[k].h);
      var ty=yy+inf.dims[k].h+3.5;if(q.name){txt(d,[20,20,20]);d.setFont('helvetica','bold');d.setFontSize(8);d.text((idx+k+1)+'. '+q.name,x,ty);ty+=4.5;}
-     if(q.cap){txt(d,[60,60,60]);d.setFont('helvetica','normal');d.setFontSize(7.5);d.text(d.splitTextToSize(q.cap,colW-2).slice(0,14),x,ty);}}catch(e){console.warn('pdf schema',e);}});
+     if(q.cap){txt(d,[60,60,60]);d.setFont('helvetica','normal');d.setFontSize(7.5);d.text(inf.cls[k],x,ty);}}catch(e){console.warn('pdf schema',e);}});
     idx+=inf.row.length;yy+=inf.rh+gp;});
    ri+=n;
    if(ri<rowsAll.length){newPage();}else{y=Math.min(H-14,yy);if(!isFirstKind&&full)y=H-14-0.01;else y=yy-gp+4;}
