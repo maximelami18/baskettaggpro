@@ -522,29 +522,33 @@ function vLogin(){
 
 // ── Planning (lecture seule) ──
 function absTxt(e){return(e.ab||[]).length;}
+function vmode(){if(!S.vm)S.vm=lsGet('vm','w');return S.vm;}
+function isoWk(s){var d=pdate(s),u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=u.getUTCDay()||7;u.setUTCDate(u.getUTCDate()+4-n);var y=new Date(Date.UTC(u.getUTCFullYear(),0,1));return Math.ceil(((u-y)/864e5+1)/7);}
 function vPlanning(){
-  var t=today(),base=addDays(monday(t),7*S.wk),end=addDays(base,6),ev=events(),days=[];
-  for(var i=0;i<7;i++)days.push(addDays(base,i));
+  var t=today(),DM=vmode()=='d',dsel=S.dd||t,base=DM?dsel:addDays(monday(t),7*S.wk),end=DM?dsel:addDays(base,6),SD=DM?dsel:null,wb=DM?monday(dsel):base,W=DM?(dsel==t?0:1):S.wk,ev=events(),days=[];
+  for(var i=0;i<7;i++)days.push(addDays(wb,i));
   var a=pdate(base),b=pdate(end);
   var sub=(a.getMonth()==b.getMonth()?a.getDate()+' au '+b.getDate()+' '+MOIS[b.getMonth()]:a.getDate()+' '+MOIS[a.getMonth()]+' au '+b.getDate()+' '+MOIS[b.getMonth()]);
-  var strip='<div style="display:flex;gap:4px;align-items:stretch"><button class="chip" style="padding:0 8px" onclick="BTP.wk(-1)" aria-label="Semaine précédente">‹</button><div class="strip" style="flex:1">'+days.map(function(d,i){
+  var strip0='<div style="display:flex;gap:4px;align-items:stretch"><button class="chip" style="padding:0 8px" onclick="'+(DM?'BTP.dd(-7)':'BTP.wk(-1)')+'" aria-label="Semaine précédente">‹</button><div class="strip" style="flex:1">'+days.map(function(d,i){
     var es=ev.filter(function(e){return e.date==d;}),isT=d==t,k=es.some(function(e){return e.kind=='match';})?'m':es.length?'t':'';
-    return '<div class="day '+(isT?'t':'')+'" onclick="BTP.sd(\''+d+'\')" style="cursor:pointer;'+(S.sd==d?'outline:2px solid var(--gl);outline-offset:-2px;':'')+'"><i>'+['L','M','M','J','V','S','D'][i]+'</i><b>'+pdate(d).getDate()+'</b><div class="dot">'+(k?'<s style="background:'+(isT?'#0E0D0C':k=='m'?'#5FC77A':'#D4AA6A')+'"></s>':'')+'</div></div>';}).join('')
-    +'</div><button class="chip" style="padding:0 8px" onclick="BTP.wk(1)" aria-label="Semaine suivante">›</button></div>';
-  var h=strip+tmChips('tmt',true);
-  var td=ev.filter(function(e){return e.date==t&&e.kind=='train';})[0],showTd=td&&S.wk==0&&(!S.sd||S.sd==t);
+    return '<div class="day '+(isT?'t':'')+'" onclick="BTP.'+(DM?'dds':'sd')+'(\''+d+'\')" style="cursor:pointer;'+(SD==d?'outline:2px solid var(--gl);outline-offset:-2px;':'')+'"><i>'+['L','M','M','J','V','S','D'][i]+'</i><b>'+pdate(d).getDate()+'</b><div class="dot">'+(k?'<s style="background:'+(isT?'#0E0D0C':k=='m'?'#5FC77A':'#D4AA6A')+'"></s>':'')+'</div></div>';}).join('')
+    +'</div><button class="chip" style="padding:0 8px" onclick="'+(DM?'BTP.dd(7)':'BTP.wk(1)')+'" aria-label="Semaine suivante">›</button></div>';
+  var strip=DM?strip0:'<div style="display:flex;gap:6px;align-items:stretch"><button class="chip" style="padding:0 14px" onclick="BTP.wk(-1)" aria-label="Semaine précédente">‹</button><button class="chip" style="flex:1;font-weight:800;line-height:1.25" onclick="BTP.wk(0)">Semaine '+isoWk(base)+'<div class="mu" style="font-size:11.5px;font-weight:600">'+sub+(W==0?' · cette semaine':'')+'</div></button><button class="chip" style="padding:0 14px" onclick="BTP.wk(1)" aria-label="Semaine suivante">›</button></div>';
+  var vmb='<div style="display:flex;gap:6px"><button class="chip'+(DM?'':' on')+'" style="flex:1;padding:8px 0" onclick="BTP.vm(\'w\')">Semaine</button><button class="chip'+(DM?' on':'')+'" style="flex:1;padding:8px 0" onclick="BTP.vm(\'d\')">Jour</button></div>';
+  var h=vmb+strip+tmChips('tmt',true);
+  var td=ev.filter(function(e){return e.date==t&&e.kind=='train';})[0],showTd=td&&!td.dn&&W==0&&(!SD||SD==t);
   if(showTd){var n=absTxt(td);
     h+='<div class="card" style="border-color:var(--go);cursor:pointer" onclick="BTP.open(\''+td.id+'\')"><div class="lbl">Entraînement du jour</div><div style="font-size:18px;font-weight:700;margin:4px 0 2px">'+E(cap(dW(t)))+' · '+E(td.time||'')+'</div><div class="mu" style="font-size:13px">'+E(td.room||'')+'</div>'
-      +'<div style="display:flex;gap:6px;margin-top:10px">'+(n?'<span class="tag r">'+n+' '+(n>1?'absent'+(fem()?'es':'s'):'absent'+(fem()?'e':''))+'</span>':'<span class="tag g">Aucune absence</span>')+'</div></div>';}
-  var list=ev.filter(function(e){return e.date>=base&&e.date<=end&&(!S.sd||e.date==S.sd)&&!(showTd&&e.id==td.id);});
+      +'<div style="display:flex;gap:6px;margin-top:10px">'+(n?'<span class="tag r">'+n+' '+(n>1?'absent'+(fem()?'es':'s'):'absent'+(fem()?'e':''))+'</span>':'<span class="tag g">Aucune absence</span>')+'</div>'+((td.pl||[]).length?'<button class="btn" style="margin-top:10px" onclick="event.stopPropagation();BTP.spdf(\''+td.id+'\')">📄 Exporter en PDF</button>':'')+'</div>';}
+  var list=ev.filter(function(e){return e.date>=base&&e.date<=end&&(!SD||e.date==SD)&&!(showTd&&e.id==td.id);});
   list.forEach(function(e){
     var d=pdate(e.date),isM=e.kind=='match',nc=(e.cv||[]).length;
     var sub2=isM?(e.rdv?'Rendez-vous à '+e.rdv:(e.room||'')):(e.room||(e.theme||''));
-    h+='<div class="row" style="border-left-color:'+ecol(e)+';opacity:'+((e.date<t||e.dn)?.55:1)+'" onclick="BTP.open(\''+e.id+'\')"><div style="width:44px;flex:none"><div class="mu" style="font-size:11px;font-weight:600">'+JC[d.getDay()]+'</div><div style="font-size:17px;font-weight:700">'+d.getDate()+'</div></div><div style="min-width:0;flex:1"><div style="font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px">'+tmRowLg(e)+'<span>'+E(isM?titleOf(e):kindLab(e))+' · '+E(e.time||'')+'</span></div><div class="mu" style="font-size:12.5px">'+E(sub2)+'</div></div>'+tmPr(e)+(isM&&nc?'<div class="tag">'+nc+' '+(fem()?'CONVOQUÉES':'CONVOQUÉS')+'</div>':'')+'</div>';
+    h+='<div class="row" style="border-left-color:'+ecol(e)+';opacity:'+((e.date<t||e.dn)?.55:1)+'" onclick="BTP.open(\''+e.id+'\')"><div style="width:44px;flex:none"><div class="mu" style="font-size:11px;font-weight:600">'+JC[d.getDay()]+'</div><div style="font-size:17px;font-weight:700">'+d.getDate()+'</div></div><div style="min-width:0;flex:1"><div style="font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:6px">'+tmRowLg(e)+'<span>'+E(isM?titleOf(e):kindLab(e))+' · '+E(e.time||'')+'</span></div><div class="mu" style="font-size:12.5px">'+E(sub2)+'</div></div>'+tmPr(e)+(!isM&&e.kind!='indiv'&&(e.pl||[]).length?'<button class="chip" style="padding:0 12px;height:34px;flex:none" onclick="event.stopPropagation();BTP.spdf(\''+e.id+'\')">📄 PDF</button>':'')+(isM&&nc?'<div class="tag">'+nc+' '+(fem()?'CONVOQUÉES':'CONVOQUÉS')+'</div>':'')+'</div>';
   });
-  if(!list.length&&!showTd)h+='<div class="card mu" style="font-size:14px">'+(S.sd?'Rien de prévu ce jour-là. Touche à nouveau le jour pour revoir toute la semaine.':'Rien de prévu cette semaine.')+'</div>';
+  if(!list.length&&!showTd)h+='<div class="card mu" style="font-size:14px">'+(SD?'Rien de prévu ce jour-là.':'Rien de prévu cette semaine.')+'</div>';
   h+='<div class="mu" style="font-size:12px;text-align:center;line-height:1.4">Consultation seulement · le planning se modifie sur l’iPad ou l’ordinateur</div>';
-  return page(top('Planning',sub+(nt()>1?' · '+(S.payload.name||''):'')),h);
+  return page(top('Planning',(DM?cap(dW(dsel)):'Semaine '+isoWk(base)+' · '+sub)+(nt()>1?' · '+(S.payload.name||''):'')),h);
 }
 function vEvent(){
   var e=evOf(S.sel);if(!e)return vPlanning();var isM=e.kind=='match',h='';
@@ -555,8 +559,8 @@ function vEvent(){
     cv.forEach(function(x){var tg=x.y===1?['g',acc('Présent')]:x.y===0?['r',acc('Absent')]:['o','Sans réponse'];
       h+='<div class="row" style="cursor:default">'+(x.num?'<span class="tag n">#'+E(x.num)+'</span>':'')+'<div style="flex:1;font-size:14px;font-weight:600">'+E(x.n)+'</div><span class="tag '+tg[0]+'">'+tg[1]+'</span></div>';});
   }
-  if(!isM&&e.kind!='indiv'&&(e.pl||[]).length){h+='<div style="display:flex;gap:8px;margin:2px 0 4px"><button class="btn p" onclick="BTP.pl()">📋 Ouvrir la séance</button><button class="btn" style="width:auto;flex:none;padding:0 18px" onclick="BTP.spdf()">📄 PDF</button></div>';}
-  if(e.dn){h+='<div class="card" style="border-color:var(--gr,#3DC97A)"><div class="lbl" style="color:#3DC97A">✓ Entraînement terminé</div>'+((e.nf||[]).length?'<div style="font-size:13.5px;margin-top:6px;color:#E05252">✗ Pas fait : '+(e.nf||[]).map(E).join(', ')+'</div>':'')+(e.fb?'<div style="font-size:13.5px;margin-top:6px">💬 '+E(e.fb)+'</div>':'')+'</div>';}
+  if(!isM&&e.kind!='indiv'&&(e.pl||[]).length){h+='<div style="display:flex;gap:8px;margin:2px 0 4px"><button class="btn p" onclick="BTP.spl()">📋 Ouvrir la séance</button><button class="btn" style="width:auto;flex:none;padding:0 18px" onclick="BTP.spdf()">📄 PDF</button></div>';}
+  if(e.dn){var bt=String(e.fb||'').trim(),bn=bt.length,bf=bn<50?24:bn<110?20:bn<220?17:bn<420?15:13;h+='<div class="card" style="border-color:#3DC97A"><div class="lbl" style="color:#3DC97A">BILAN DE LA SÉANCE</div>'+(bn?'<div style="font-size:'+bf+'px;font-weight:700;line-height:1.3;margin-top:6px;white-space:pre-wrap;word-break:break-word">'+E(bt)+'</div>':'<div class="mu" style="margin-top:6px">Aucun bilan saisi.</div>')+'</div>';}
   var ab=e.ab||[];
   h+='<div class="lbl">Absences signalées · '+ab.length+'</div>';
   if(!ab.length)h+='<div class="card mu" style="font-size:14px">Aucune absence signalée.</div>';
@@ -1316,11 +1320,12 @@ window.BTP={
     paint();},
   tab:function(t){if(S.bellFrom&&S.sub=='notifs'){var Ln=notes();lsSet('notesSeen',Ln.length?Ln[0].at:Date.now());}S.bellFrom=null;S.tab=t;S.pr=null;S.exv=null;S.pb=null;S.pbg=null;S.sheet=false;window.AN=null;S.view='planning';S.sub='menu';paint();},
   bell:function(){lsSet('notesSeenPrev',lsGet('notesSeen',0));S.bellFrom=S.tab;S.view='planning';S.tab='plus';S.sub='notifs';paint();},
-  wk:function(d){S.wk+=d;S.sd=null;paint();},
+  wk:function(d){S.wk=d?S.wk+d:0;S.sd=null;paint();},
   sd:function(d){S.sd=S.sd==d?null:d;paint();},
   open:function(id){if(!evOf(id))return;S.sel=id;S.view='event';paint();},
-  pl:function(){S.view='plan';paint();},
-  spdf:function(){var e=evOf(S.sel);if(e&&e.pf)BTP.pdf(e.pf);else seancePdf();},
+  spl:function(){S.view='plan';paint();},
+  vm:function(k){S.vm=k;lsSet('vm',k);S.sd=null;paint();},dds:function(d){S.dd=d;paint();},dd:function(n){S.dd=n?addDays(S.dd||today(),n):null;paint();},
+  spdf:function(id){if(id)S.sel=id;var e=evOf(S.sel);if(e&&e.pf)BTP.pdf(e.pf);else seancePdf();},
   q:function(v){S.q=v;var el=document.getElementById('pbl');if(el)el.innerHTML=pbListH();},
   pbg:function(n){try{document.activeElement.blur();}catch(e){}S.pbg=n;S.pb=null;paint();},
   pb:function(id){S.pb=id;window.AN=null;S.pbSpeed=S.pbSpeed||1;paint();},
