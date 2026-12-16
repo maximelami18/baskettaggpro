@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-16-838";
+var APP_VERSION="2026-12-16-840";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -34951,7 +34951,15 @@ function vdPlayer(ex,mx){if(!ex||!ex.vid||!ex.vid.url)return'';var id='vdp'+ex.i
  return'<div id="'+id+'" onclick="vdPlay(\''+id+'\','+ex.id+')" style="max-width:'+mx+'px;margin:6px 0 12px;position:relative;aspect-ratio:16/9;background:#0b0f1c;border-radius:12px;overflow:hidden;cursor:pointer">'+(th?'<img src="'+E(th)+'" style="width:100%;height:100%;object-fit:cover;display:block">':'')+'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.62);border:3px solid #fff;color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;padding-left:6px;box-sizing:border-box">▶</span></span></div>';}
 window.vdPlay=function(id,exid){var ex=exOf(exid),v=vdInfo(ex.vid.url),el=document.getElementById(id);if(v.embed&&el){el.onclick=null;el.style.cursor='default';el.innerHTML='<iframe src="'+v.embed+'" style="width:100%;height:100%;border:0" allow="autoplay;encrypted-media;fullscreen;picture-in-picture" allowfullscreen></iframe>';}else window.open(ex.vid.url,'_blank','noopener');};
 // — fenêtre « Nouvel exercice » : option « Lien vidéo »
-var cxExDraw0=cxExDraw;cxExDraw=function(){cxExDraw0();vdModal();};
+function vdSchGal(){var o=document.getElementById('cxExM'),x=CK.ex;if(!o||!x)return;var old=document.getElementById('vdGal');if(old)old.remove();
+ var L=exSch(x).filter(function(q){return(q.items&&q.items.length)||q.img;});if(!L.length)return;
+ var hd=[].slice.call(o.querySelectorAll('b')).filter(function(b){return/^Schémas ·/.test(b.textContent);})[0];if(!hd)return;var row=hd.parentElement;
+ var g=document.createElement('div');g.id='vdGal';g.style.cssText='margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px';
+ g.innerHTML=L.map(function(q,i){return'<div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden"><div style="position:relative;line-height:0"><canvas data-vdg="'+i+'" style="width:100%;display:block;background:#fff"></canvas><span style="position:absolute;top:8px;left:8px;background:rgba(15,15,20,.78);color:#fff;border-radius:7px;font-weight:700;font-size:11px;line-height:1.2;padding:4px 8px">'+(i+1)+' / '+L.length+'</span></div>'+(q.cap?'<div style="padding:7px 9px;font-size:12px;line-height:1.4;color:var(--txt2)">'+E(q.cap)+'</div>':'')+'</div>';}).join('');
+ row.parentElement.insertBefore(g,row);
+ [].slice.call(g.querySelectorAll('canvas')).forEach(function(cv){var q=L[+cv.dataset.vdg];try{var p={bg:q.bg||x.bg,items:q.items||[],img:q.img};cv.width=400;cv.height=Math.round(.4*HH(p));paintEx(cv.getContext('2d'),p,400);}catch(er){}});
+ [400,1200].forEach(function(t){setTimeout(function(){[].slice.call(g.querySelectorAll('canvas')).forEach(function(cv){var q=L[+cv.dataset.vdg];if(!q||!q.img||!document.body.contains(cv))return;try{var p={bg:q.bg||x.bg,items:q.items||[],img:q.img};paintEx(cv.getContext('2d'),p,400);}catch(er){}});},t);});}
+var cxExDraw0=cxExDraw;cxExDraw=function(){cxExDraw0();vdModal();vdFloat();vdSchGal();};
 function vdImgSt(v){var z=Math.max(1,Math.min(3,+(v&&v.z)||1)),px=v&&v.px!=null?+v.px:50,py=v&&v.py!=null?+v.py:50;return'width:100%;height:100%;object-fit:cover;display:block;object-position:'+px+'% '+py+'%;transform:scale('+z+');transform-origin:'+px+'% '+py+'%;'+'user-select:none;-webkit-user-drag:none;pointer-events:none';}
 window.vdZoom=function(z){var v=CK.ex&&CK.ex.vid;if(!v)return;v.z=+z;var i=document.getElementById('vdPI');if(i)i.style.cssText=vdImgSt(v);var l=document.getElementById('vdZl');if(l)l.textContent=Math.round(v.z*100)+' %';};
 window.vdReset=function(){var v=CK.ex&&CK.ex.vid;if(!v)return;v.z=1;v.px=50;v.py=50;cxExRead();cxExDraw();};
@@ -34967,7 +34975,36 @@ function vdSection(x,isNew){if(!x.vid)return isNew?'':'<div style="margin-top:14
 function vdModal(){var o=document.getElementById('cxExM'),x=CK.ex;if(!o||!x)return;var hd=[].slice.call(o.querySelectorAll('b')).filter(function(b){return b.textContent=='Où je le range ?';})[0];if(!hd)return;var box=hd.parentElement.parentElement,isNew=CK.exNew;
  if(isNew){var sb=[].slice.call(o.querySelectorAll('button')).filter(function(b){return b.textContent=='Exercice vide';})[0];if(sb){var nb=document.createElement('button');nb.className='btn '+(x.vid?'bp':'bg');nb.style.flex='1';nb.textContent='🔗 Lien vidéo';nb.setAttribute('onclick','vdStart()');sb.parentElement.appendChild(nb);
   sb.setAttribute('onclick',"cxExRead();var f=document.getElementById('cxFrom');if(f)f.style.display='none';if(CK.ex.vid&&!CK.ex.vid.url){delete CK.ex.vid;cxExDraw();}");if(x.vid){sb.className='btn bg';var fr=document.getElementById('cxFrom');if(fr)fr.style.display='none';}}}
- var sec=document.createElement('div');sec.innerHTML=vdSection(x,isNew);box.parentElement.insertBefore(sec,box);}
+ var sec=document.createElement('div');sec.innerHTML=vdSection(x,isNew);box.parentElement.insertBefore(sec,box);vdFloat();}
+
+/* — lecteur vidéo flottant dans la fenêtre « Modifier l'exercice » : on regarde la vidéo en écrivant les consignes */
+function vdEmbed(u){u=String(u||'').trim();var m,r={src:'',vert:false};
+ if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)){r.src='https://www.youtube.com/embed/'+m[1]+'?rel=0';r.vert=/shorts\//.test(u);}
+ else if(m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/))r.src='https://player.vimeo.com/video/'+m[1];
+ else if(m=u.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/i)){r.src='https://www.instagram.com/'+(m[1]=='reels'?'reel':m[1])+'/'+m[2]+'/embed';r.vert=true;}
+ else if(m=u.match(/tiktok\.com\/.*\/video\/(\d+)/i)){r.src='https://www.tiktok.com/embed/v2/'+m[1];r.vert=true;}
+ return r;}
+window._vdFl={min:false,big:false,x:null,y:null,url:''};
+function vdFloat(){var o=document.getElementById('cxExM'),x=CK.ex,f=document.getElementById('vdFloat'),S=window._vdFl;
+ var url=x&&x.vid&&x.vid.url;if(!o||!url){if(f)f.remove();S.url='';return;}
+ var em=vdEmbed(url);
+ if(f&&S.url===url&&f.dataset.src===em.src)return;
+ if(f)f.remove();S.url=url;
+ var vert=em.vert,w=S.big?(vert?380:600):(vert?280:380),h=vert?Math.round(w*1.62):Math.round(w*9/16);
+ f=document.createElement('div');f.id='vdFloat';f.dataset.src=em.src;
+ var left=S.x!=null?S.x:Math.max(8,innerWidth-w-18),top=S.y!=null?S.y:Math.max(8,innerHeight-h-60);
+ f.style.cssText='position:fixed;z-index:990;left:'+left+'px;top:'+top+'px;width:'+w+'px;background:var(--surf);border:1px solid var(--bdr2);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55);overflow:hidden;max-width:calc(100vw - 16px)';
+ var hd='<div id="vdFH" style="display:flex;align-items:center;gap:6px;padding:7px 10px;cursor:move;background:var(--surf2);font-size:12px;font-weight:700;color:var(--txt2);touch-action:none;user-select:none"><span style="flex:1">▶ Vidéo · glisse pour déplacer</span><button class="btn bg bsm" style="padding:2px 8px" onclick="vdFlBig()">'+(S.big?'Réduire':'Agrandir')+'</button><button class="btn bg bsm" style="padding:2px 8px" onclick="vdFlMin()">'+(S.min?'Afficher':'Masquer')+'</button></div>';
+ var bd=em.src?'<iframe src="'+E(em.src)+'" style="display:'+(S.min?'none':'block')+';width:100%;height:'+h+'px;border:0;background:#000" allow="autoplay;encrypted-media;fullscreen;picture-in-picture" allowfullscreen></iframe>'
+  :'<div style="display:'+(S.min?'none':'block')+';padding:14px;font-size:13px;line-height:1.5;color:var(--txt2)">Ce lien ne peut pas être lu ici (par exemple un lien « partager » Instagram). Colle le lien direct du reel (instagram.com/reel/…), ou <a href="'+E(url)+'" target="_blank" rel="noopener" style="color:var(--acc)">ouvre la vidéo dans un onglet</a>.</div>';
+ f.innerHTML=hd+bd;document.body.appendChild(f);
+ var H=document.getElementById('vdFH');H.onpointerdown=function(ev){if(ev.target.tagName=='BUTTON')return;ev.preventDefault();var r=f.getBoundingClientRect(),dx=ev.clientX-r.left,dy=ev.clientY-r.top;f.querySelectorAll('iframe').forEach(function(i){i.style.pointerEvents='none';});
+  function mv(e){S.x=Math.max(0,Math.min(innerWidth-60,e.clientX-dx));S.y=Math.max(0,Math.min(innerHeight-40,e.clientY-dy));f.style.left=S.x+'px';f.style.top=S.y+'px';}
+  function up(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);f.querySelectorAll('iframe').forEach(function(i){i.style.pointerEvents='';});}
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);};
+ if(!window._vdFlW)window._vdFlW=setInterval(function(){var q=document.getElementById('vdFloat');if(q&&!document.getElementById('cxExM'))q.remove();},400);}
+window.vdFlMin=function(){window._vdFl.min=!window._vdFl.min;var f=document.getElementById('vdFloat');if(f)f.remove();vdFloat();};
+window.vdFlBig=function(){window._vdFl.big=!window._vdFl.big;var f=document.getElementById('vdFloat');if(f)f.remove();vdFloat();};
 window.vdStart=function(){cxExRead();CK.ex.vid=CK.ex.vid||{url:'',img:''};cxExDraw();};
 window.vdDrop=function(){cxExRead();delete CK.ex.vid;cxExDraw();};
 window.vdUrl=function(v){CK.ex.vid=CK.ex.vid||{url:'',img:''};var ch=CK.ex.vid.url!==v.trim();CK.ex.vid.url=v.trim();if(ch){CK.ex.vid.img='';vdFetch(1);}};
