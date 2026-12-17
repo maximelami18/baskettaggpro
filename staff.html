@@ -1354,11 +1354,14 @@ window.BTP={
     Notification.requestPermission().then(function(r){if(r!='granted'){paint();return;}return pushSub().then(function(){toast('✓ Alertes activées');paint();});}).catch(function(){toast('Impossible d’activer les alertes');});},
   pdf:function(fid){
     if(!navigator.onLine){toast('Il faut du réseau pour ouvrir le PDF');return;}
+    var w=null;try{w=window.open('','_blank');}catch(e){}
     rpc('ps_staff_file',{p_code:S.code,p_id:fid}).then(function(r){
-      if(!r){toast('Document introuvable');return;}
+      if(!r){if(w)try{w.close();}catch(e){}toast('Document introuvable');return;}
       var bin=atob(r.data),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-      var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));window.open(url,'_blank')||(location.href=url);
-    }).catch(function(){toast('Impossible d’ouvrir le document');});
+      var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+      if(w&&!w.closed){try{w.location.href=url;return;}catch(e){}}
+      window.open(url,'_blank')||(location.href=url);
+    }).catch(function(){if(w)try{w.close();}catch(e){}toast('Impossible d’ouvrir le document');});
   }
 };
 
