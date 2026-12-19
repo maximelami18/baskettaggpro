@@ -453,7 +453,7 @@ function loadMedia(){try{loadThumbs();}catch(e){}document.querySelectorAll('[dat
   rpc('ps_staff_file',{p_code:S.code,p_id:f}).then(function(r){if(r&&r.data){MED[f]=r.data.indexOf('data:')==0?r.data:'data:image/jpeg;base64,'+r.data;el.src=MED[f];}}).catch(function(){});});}
 function clearBadge(){try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage('badge-reset');}catch(e){}}
 function top(title,sub,back,right){
-  return '<div class="top">'+(back?'<button onclick="BTP.back()" aria-label="Retour" style="background:none;border:0;padding:6px 6px 6px 0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AA6A" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>':'<div class="logo" onclick="BTP.dg()">B</div>')
+  return '<div class="top">'+(back?'<button onclick="BTP.back()" aria-label="Retour" style="background:none;border:0;padding:6px 6px 6px 0;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AA6A" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>':'<div class="logo" onclick="BTP.diagPh()">B</div>')
    +'<div style="min-width:0;flex:1"><div class="tt">'+E(title)+'</div><div class="ts">'+E(sub||'')+'</div></div>'+(right||(back?'':bellH()))+'</div>';
 }
 function bellH(){var n=0;try{n=notesNew();}catch(e){}
@@ -1270,8 +1270,12 @@ function vPlus(){
     +mrow('Objectifs','Individuels et d’équipe','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>','',"BTP.sub('goals')")
     +mrow('Accès des '+JW(1),'Codes et connexions',IC.key,'',"BTP.sub('acc')")
     +mrow('Documents','PDF envoyés par le coach',IC.doc,bd,"BTP.sub('docs')")
-    +(nt()>1?mrow('Changer d’équipe',E((S.payload&&S.payload.name)||''),IC.tm,'',"BTP.sub('teams')"):''));
+    +(nt()>1?mrow('Changer d’équipe',E((S.payload&&S.payload.name)||''),IC.tm,'',"BTP.sub('teams')"):'')
+    +mrow('Diagnostic photos et logos','Touche pour vérifier ce que reçoit le téléphone','<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>','',"BTP.diagPh()")
+    +(S.dg?'<div class="card" style="font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">'+E(S.dg)+'</div>':''));
 }
+function dgKind(u){u=String(u||'');if(!u)return'aucune';if(/^data:/i.test(u))return'enregistrée ('+Math.round(u.length/1000)+' Ko)';if(/^https?:/i.test(u))return'lien web '+u.replace(/^https?:\/\//,'').split('/')[0];return'autre ('+u.slice(0,20)+')';}
+function dgTest(u){return new Promise(function(r){if(!u)return r('—');var im=new Image(),tm=setTimeout(function(){r('trop long (10 s)');},10000);im.onload=function(){clearTimeout(tm);r('s’affiche ('+im.naturalWidth+'×'+im.naturalHeight+')');};im.onerror=function(){clearTimeout(tm);r('REFUSÉE par le téléphone');};im.src=phU(u);});}
 
 var OKC='#5FC77A',MDC='#F0B14A',LOC='#E8604C';
 function pcol(p){return p>=66?OKC:(p>=40?MDC:LOC);}
@@ -1367,6 +1371,10 @@ function paint(){
 }
 var _dgN=0,_dgT=0;
 window.BTP={
+  diagPh:function(){var R=null;try{R=RAW();}catch(e){}var pl=(R&&R.pl)||[],wp=pl.filter(function(p){return p.ph;}),t=(tmTeams().filter(function(q){return String(q.id)==String(S.payload.id);})[0])||{},ph=wp[0]?wp[0].ph:'',lg=t.lg||'';
+    S.dg='Analyse en cours…';paint();
+    var base='Équipe : '+((S.payload&&S.payload.name)||'?')+'\nVersion des stats reçue : '+((S.payload&&S.payload.sv)||0)+'\nStats joueuses : '+(R===null?'PAS ENCORE REÇUES (rouvre l’onglet Stats, attends, puis retouche ici)':pl.length+' '+JW(1)+', '+wp.length+' avec photo reçue')+'\nPhoto exemple : '+dgKind(ph)+'\nLogo du club : '+dgKind(lg);
+    Promise.all([dgTest(ph),dgTest(lg)]).then(function(r){S.dg=base+'\nTest photo : '+r[0]+'\nTest logo : '+r[1];paint();});},
   dg:function(){},
   typing:function(v){S._in=v.replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);S.err='';
     var bx=document.querySelectorAll('.codebox div');for(var i=0;i<bx.length;i++){bx[i].textContent=S._in[i]||'';bx[i].className=S._in[i]?'f':'';}
