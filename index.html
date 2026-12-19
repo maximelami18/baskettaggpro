@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-19-875";
+var APP_VERSION="2026-12-19-876";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -36528,7 +36528,7 @@ function stxSel(t){var tid=t.id,tm=(window._spMatches?window._spMatches(tid):[])
 function stxSelPub(t){return stxSel(t).map(function(x){return{k:x.k,l:x.l,s:x.s,t:x.t||'',i:x.k==='all'?[]:x.ids};});}
 function stxSigOf(t,sels){var tid=t.id,tm=window._spMatches(tid),ps=Object.keys(DB.pStats||{}),by={};
   tm.forEach(function(m){var pre=m.id+'_',a=[JSON.stringify(m),((DB.statLogs&&DB.statLogs[m.id]&&DB.statLogs[m.id].length)?JSON.stringify(DB.statLogs[m.id]):'0')];ps.forEach(function(k){if(k.indexOf(pre)===0)a.push(k+JSON.stringify(DB.pStats[k]));});by[m.id]=stxHash(a.join('|'));});
-  var g=stxHash('f5'+(stfLg(t)?1:0)+JSON.stringify((seaP(t)||[]).map(function(p){return[p.id,p.first,p.last,p.num,stfPh(p)?1:0,t.numsFixed===false?1:0];}))+JSON.stringify(DB.settings||{})+t.name);
+  var g=stxHash('f6'+(stfLg(t)?1:0)+JSON.stringify((seaP(t)||[]).map(function(p){return[p.id,p.first,p.last,p.num,stfPh(p)?1:0,t.numsFixed===false?1:0];}))+JSON.stringify(DB.settings||{})+t.name);
   var o={};sels.forEach(function(s){var ids=s.ids.length?s.ids:tm.map(function(m){return m.id;});o[s.k]=stxHash(g+ids.map(function(i){return by[i]||'';}).join(','));});return o;}
 function stxClean(h){if(!h)return '';var d=document.createElement('div');d.innerHTML=h;
   [].forEach.call(d.querySelectorAll('.xoH,.xoFl,.xoMs,.tts,button,select,input,textarea,script,img,iframe'),function(e){e.remove();});
@@ -36571,7 +36571,7 @@ function stfThumb(src,logo){return new Promise(function(res){STF.th=STF.th||{};S
   im.onload=function(){try{var c=document.createElement('canvas'),x,w=im.naturalWidth,h=im.naturalHeight;if(logo){var Z=160,k=Math.min(Z/w,Z/h,1),dw=Math.round(w*k),dh=Math.round(h*k);c.width=dw;c.height=dh;x=c.getContext('2d');x.drawImage(im,0,0,dw,dh);fin(c.toDataURL('image/png'));return;}
     c.width=c.height=96;x=c.getContext('2d');var sw=Math.min(w,h),sx=(w-sw)/2,sy=Math.max(0,(h-sw)*0.12);x.drawImage(im,sx,sy,sw,sw,0,0,96,96);fin(c.toDataURL('image/jpeg',0.72));}catch(e){fin('');}};
   im.onerror=function(){fin('');};try{im.src=/^(data:|blob:|https?:)/i.test(src)?src:new URL(src,location.href).href;}catch(e){fin('');}setTimeout(function(){fin('');},15000);});}
-function stfPh(p){if(!p||!p.photo)return '';var v=STF.th&&STF.th[p.photo];if(v)return v;if(/^https?:/i.test(p.photo))return p.photo;if(/^data:/i.test(p.photo))return '';try{return new URL(p.photo,location.href).href;}catch(e){return '';}}
+function stfPh(p){if(!p||!p.photo)return '';var v=STF.th&&STF.th[p.photo];if(v)return v;if(/^https?:/i.test(p.photo))return p.photo;if(/^data:/i.test(p.photo))return p.photo.length<250000?p.photo:'';try{return new URL(p.photo,location.href).href;}catch(e){return '';}}
 function stfLg(t){var u=(t&&(t.logo||t.img))||'';if(!u)return '';if(/^data:/.test(u)&&u.length<200000)return u;var v=STF.th&&STF.th[u];if(v)return v;if(/^https?:/i.test(u))return u;if(/^data:/i.test(u))return '';try{return new URL(u,location.href).href;}catch(e){return '';}}
 function stfThumbs(){var jobs=[];(DB.teams||[]).forEach(function(t){var u=t.logo||t.img||'';if(u&&!(/^data:/.test(u)&&u.length<200000)&&(!STF.th||!STF.th[u]))jobs.push(stfThumb(u,1));});(DB.teams||[]).forEach(function(t){(seaP(t)||[]).forEach(function(p){if(p.photo&&(!STF.th||STF.th[p.photo]==null))jobs.push(stfThumb(p.photo));});});return Promise.all(jobs);}
 function stxCss(used){var cls={},vars={},out=[];try{JSON.parse(localStorage.getItem('btp_stx_clsset')||'[]').forEach(function(x){cls[x]=1;});}catch(e){}used.forEach(function(h){String(h).replace(/class="([^"]*)"/g,function(_,c){c.split(/\s+/).forEach(function(x){if(x)cls[x]=1;});return _;});String(h).replace(/var\((--[\w-]+)/g,function(_,v){vars[v]=1;return _;});});
@@ -36618,7 +36618,7 @@ function stxSoon(){if(!DB.psStaff||!DB.psStaff.some(function(a){return a.on&&!a.
 try{STX.ver=parseInt(localStorage.getItem('btp_stx_ver')||'0')||0;}catch(e){}
 var _sv2=window.saveDB;if(typeof _sv2==='function'){window.saveDB=function(){var r=_sv2.apply(this,arguments);try{stxSoon();}catch(e){}return r;};}
 window.stfSyncNow=function(){toast('Synchronisation des téléphones…','acc');btpProg.start('sync','Synchronisation des téléphones…');stfPublish(true).then(function(ok){btpProg.end('sync',!!ok,ok?'Téléphones synchronisés':'Synchronisation impossible');saveDB();toast(ok?'✓ Téléphones synchronisés (séances, PDF, bilans)':'Synchronisation impossible : vérifie la connexion et les fichiers SQL','acc');});};
-window.stfDiag=function(){var n=0,d=0,h=0,o=0,ok=0,lg=0,lt=0;(DB.teams||[]).forEach(function(t){lt++;if(stfLg(t))lg++;(seaP(t)||[]).forEach(function(q){if(!q.photo)return;n++;if(/^data:/i.test(q.photo))d++;else if(/^https?:/i.test(q.photo))h++;else o++;if(stfPh(q))ok++;});});return n+' photo'+(n>1?'s':'')+' ('+d+' enregistrées, '+h+' en lien web'+(o?', '+o+' autres':'')+') · '+ok+' envoyée'+(ok>1?'s':'')+' · logos : '+lg+'/'+lt+' équipes';};
+window.stfDiag=function(){var n=0,d=0,h=0,o=0,ok=0,lg=0,lt=0,pt=[];(DB.teams||[]).forEach(function(t){lt++;if(stfLg(t))lg++;var tn=0,tw=0,to=0;(seaP(t)||[]).forEach(function(q){tn++;if(!q.photo)return;tw++;n++;if(/^data:/i.test(q.photo))d++;else if(/^https?:/i.test(q.photo))h++;else o++;if(stfPh(q)){ok++;to++;}});if(tn)pt.push((t.name||'?')+' : '+to+'/'+tn);});return n+' photo'+(n>1?'s':'')+' ('+d+' enregistrées, '+h+' en lien web'+(o?', '+o+' autres':'')+') · '+ok+' envoyée'+(ok>1?'s':'')+' · logos : '+lg+'/'+lt+' équipes · par équipe (photos envoyées/joueuses) → '+pt.slice(0,8).join(' ; ');};
 window.stfStatsNow=function(){toast('Publication des stats…','acc');btpProg.start('stats','Préparation des stats…');stxRun(true).then(function(ok){btpProg.end('stats',!!ok,ok?'Stats publiées':'Publication impossible');var dg='';try{dg=' · '+stfDiag();}catch(e){}toast(ok?'Stats publiées pour le staff'+dg:'Publication impossible','acc');});};
 
 
