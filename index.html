@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-19-873";
+var APP_VERSION="2026-12-19-875";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -2495,19 +2495,31 @@ var _lastReconcileRunAt=0;
 // depuis l'ouverture de l'app (plus de rafraîchissement automatique en tâche de fond). Simple appel à
 // la même fonction que le chargement initial, avec un retour visuel puisque celui-ci est déclenché
 // volontairement par le coach (contrairement à l'appel silencieux fait une fois à l'ouverture).
+// ── Barre de progression globale (recharge des données, synchronisation, republication des stats) ──
+window.btpProg=(function(){var el,bar,lb,pc,tm,cr,own=null,cur=0;
+  function mk(){if(el&&el.isConnected)return;if(!document.getElementById('btpProgCss')){var st=document.createElement('style');st.id='btpProgCss';st.textContent='#btpProg{position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-8px);width:min(420px,88vw);background:var(--surf);border:1px solid var(--bdr2);border-radius:10px;padding:10px 14px 12px;z-index:9998;box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}#btpProg.on{opacity:1;transform:translateX(-50%)}#btpProg .t{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--txt,#F0E8D8);margin-bottom:8px}#btpProg .t b{color:var(--acc);font-variant-numeric:tabular-nums}#btpProg .r{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}#btpProg .r i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px;transition:width .35s ease,background .25s}#btpProg.ok .r i{background:#3DC97A}#btpProg.ok .t b{color:#3DC97A}#btpProg.ko .r i{background:#E05252}#btpProg.ko .t b{color:#E05252}';document.head.appendChild(st);}
+    el=document.createElement('div');el.id='btpProg';el.innerHTML='<div class="t"><span></span><b>0 %</b></div><div class="r"><i></i></div>';document.body.appendChild(el);lb=el.firstChild.firstChild;pc=el.firstChild.lastChild;bar=el.lastChild.firstChild;}
+  function put(p,l){cur=Math.max(0,Math.min(100,Math.round(p)));bar.style.width=cur+'%';pc.textContent=cur+' %';if(l)lb.textContent=l;}
+  function stopCr(){if(cr){clearInterval(cr);cr=null;}}
+  return{
+    start:function(o,l,max){clearTimeout(tm);stopCr();mk();own=o;el.className='';bar.style.transition='none';put(0,l);void el.offsetWidth;bar.style.transition='';el.classList.add('on');put(4,l);if(max)this.creep(o,max);},
+    set:function(o,p,l){if(own!==o||!el)return;if(p>cur||l)put(Math.max(p,cur),l);},
+    creep:function(o,max){if(own!==o)return;stopCr();cr=setInterval(function(){if(own!==o){stopCr();return;}if(cur<max)put(cur+(max-cur)*.08);},350);},
+    end:function(o,ok,l){if(own!==o||!el)return;stopCr();own=null;if(ok)put(100,l||'Terminé');else if(l)lb.textContent=l;el.classList.add(ok?'ok':'ko');tm=setTimeout(function(){el.classList.remove('on');},ok?1800:4000);}
+  };})();
 async function manualReloadData(){
-  toast('🔄 Recharge en cours…','acc');
-  var res=await _reconcileWithSupabase({force:true,full:true});
+  toast('🔄 Recharge en cours…','acc');btpProg.start('reload','Recharge des données…',70);
+  var res=await _reconcileWithSupabase({force:true,full:true});btpProg.set('reload',75,'Mise à jour de l’affichage…');
   var pend=0;
   try{var _all=await _ldbGetAllEntries();pend=_all.filter(function(r){return r.pushed===false;}).length;}catch(e){}
-  renderPage();
-  if(!res||!res.ok){
+  renderPage();btpProg.set('reload',92);
+  if(!res||!res.ok){btpProg.end('reload',false,'Échec de la recharge');
     toast('⚠️ Impossible de récupérer les données ('+((res&&res.error)||'erreur inconnue')+') — vérifiez la connexion puis réessayez','red');
     return;
   }
   var msg='✓ Données à jour — '+res.applied+' élément(s) récupéré(s)';
   if(pend>0)msg+=' · ⚠️ '+pend+' en attente d\'envoi vers le serveur';
-  toast(msg,pend>0?'red':'acc');
+  btpProg.end('reload',true,pend>0?'Terminé — envoi en attente':'Données à jour');toast(msg,pend>0?'red':'acc');
 }
 async function _reconcileWithSupabase(opts){
   // Plus de reprogrammation automatique ici (ni Realtime, ni sondage périodique) : la synchronisation
@@ -36455,8 +36467,8 @@ function stfCodes(){stfEns();var l=[];DB.psStaff.forEach(function(a){l.push({cod
 function stfPublish(force){var lic=psLic();stfEns();if(!lic||!navigator.onLine||STF.busy)return Promise.resolve(false);if(!DB.psStaff.length)return Promise.resolve(false);
   var cl=stfCodes(),hc=JSON.stringify(cl),p;try{p=stfPayload();}catch(e){console.error('stfPayload',e);return Promise.resolve(false);}var hp=JSON.stringify(p.teams);
   if(!force&&hc===STF.hashC&&hp===STF.hash)return Promise.resolve(false);STF.busy=true;
-  var ups=(DB.teams||[]).map(function(t){return psPbUp(t.id).catch(function(){});});ups.push(window.stfSesPdfs().catch(function(){}));ups.push(stfThumbs().catch(function(){}));
-  return Promise.all(ups).then(function(){var p2=stfPayload(),hp2=JSON.stringify(p2.teams);return psRpc('ps_coach_staff_sync',{p_licence_key:lic,p_staff:cl}).then(function(){return psRpc('ps_coach_staff_data',{p_licence_key:lic,p_payload:p2});}).then(function(){STF.hashC=hc;STF.hash=hp2;STF.busy=false;return true;});})
+  btpProg.set('sync',8,'Envoi des photos, PDF et playbooks…');btpProg.creep('sync',55);var ups=(DB.teams||[]).map(function(t){return psPbUp(t.id).catch(function(){});});ups.push(window.stfSesPdfs().catch(function(){}));ups.push(stfThumbs().catch(function(){}));
+  return Promise.all(ups).then(function(){btpProg.set('sync',60,'Envoi des accès staff…');var p2=stfPayload(),hp2=JSON.stringify(p2.teams);return psRpc('ps_coach_staff_sync',{p_licence_key:lic,p_staff:cl}).then(function(){btpProg.set('sync',78,'Envoi du planning et des données…');return psRpc('ps_coach_staff_data',{p_licence_key:lic,p_payload:p2});}).then(function(){STF.hashC=hc;STF.hash=hp2;STF.busy=false;return true;});})
   .catch(function(e){STF.busy=false;if(Date.now()-(STF.errAt||0)>60000){STF.errAt=Date.now();toast(/ps_coach_staff|Could not find the function/i.test(String(e.message))?'App staff : le fichier SQL espace_staff_lot1 n’est pas encore lancé dans Supabase':'App staff : envoi impossible pour le moment','red');}return false;});}
 function stfSoon(){stfEns();if(!DB.psStaff.some(function(a){return a.on&&!a.del;}))return;clearTimeout(STF.pubT);STF.pubT=setTimeout(function(){stfPublish(false);},2500);}
 var _sv1=window.saveDB;if(typeof _sv1==='function'){window.saveDB=function(){var r=_sv1.apply(this,arguments);try{stfSoon();}catch(e){}return r;};}
@@ -36516,7 +36528,7 @@ function stxSel(t){var tid=t.id,tm=(window._spMatches?window._spMatches(tid):[])
 function stxSelPub(t){return stxSel(t).map(function(x){return{k:x.k,l:x.l,s:x.s,t:x.t||'',i:x.k==='all'?[]:x.ids};});}
 function stxSigOf(t,sels){var tid=t.id,tm=window._spMatches(tid),ps=Object.keys(DB.pStats||{}),by={};
   tm.forEach(function(m){var pre=m.id+'_',a=[JSON.stringify(m),((DB.statLogs&&DB.statLogs[m.id]&&DB.statLogs[m.id].length)?JSON.stringify(DB.statLogs[m.id]):'0')];ps.forEach(function(k){if(k.indexOf(pre)===0)a.push(k+JSON.stringify(DB.pStats[k]));});by[m.id]=stxHash(a.join('|'));});
-  var g=stxHash('f4'+(stfLg(t)?1:0)+JSON.stringify((seaP(t)||[]).map(function(p){return[p.id,p.first,p.last,p.num,stfPh(p)?1:0,t.numsFixed===false?1:0];}))+JSON.stringify(DB.settings||{})+t.name);
+  var g=stxHash('f5'+(stfLg(t)?1:0)+JSON.stringify((seaP(t)||[]).map(function(p){return[p.id,p.first,p.last,p.num,stfPh(p)?1:0,t.numsFixed===false?1:0];}))+JSON.stringify(DB.settings||{})+t.name);
   var o={};sels.forEach(function(s){var ids=s.ids.length?s.ids:tm.map(function(m){return m.id;});o[s.k]=stxHash(g+ids.map(function(i){return by[i]||'';}).join(','));});return o;}
 function stxClean(h){if(!h)return '';var d=document.createElement('div');d.innerHTML=h;
   [].forEach.call(d.querySelectorAll('.xoH,.xoFl,.xoMs,.tts,button,select,input,textarea,script,img,iframe'),function(e){e.remove();});
@@ -36581,22 +36593,22 @@ function stxChunks(items){var ch=[],cur=[],sz=0;items.forEach(function(it){var n
 function stxTick(){return new Promise(function(r){setTimeout(r,0);});}
 async function stxRun(force){var lic=psLic();if(!lic||!navigator.onLine)return false;if(STX.busy){STX.again=true;return false;}
   if(!DB.psStaff||!DB.psStaff.some(function(a){return a.on&&!a.del;}))return false;
-  if(typeof window._spCapture!=='function')return false;STX.busy=true;var okAll=true;try{await stfThumbs();}catch(e){}
+  if(typeof window._spCapture!=='function')return false;STX.busy=true;var okAll=true;try{btpProg.set('stats',5,'Préparation des photos et logos…');await stfThumbs();}catch(e){}btpProg.set('stats',10,'Calcul des stats…');
   try{var sig=stxLoad();if(force)STX.sig=sig={};var used=[],touched=false;
     for(var ti=0;ti<(DB.teams||[]).length;ti++){var t=DB.teams[ti],tid=String(t.id),sels=stxSel(t),so=stxSigOf(t,sels),tsig=sig[tid]||{},items=[],keep=[];
       for(var si=0;si<sels.length;si++){var sel=sels[si],views=STX_VIEWS.concat(sel.k==='all'?['de','raw']:[]);
         views.forEach(function(v){keep.push(sel.k+'|'+v);});
         if(tsig[sel.k]===so[sel.k])continue;
-        for(var vi=0;vi<views.length;vi++){var v=views[vi],html=stxRender(t,sel,v);items.push({k:sel.k+'|'+v,v:html,h:stxHash(html)});used.push(html);await stxTick();}}
-      if(items.length){try{var ch=stxChunks(items);for(var c=0;c<ch.length;c++)await psRpc('ps_coach_staff_stats_put',{p_licence_key:lic,p_team:tid,p_items:ch[c]});
+        for(var vi=0;vi<views.length;vi++){var v=views[vi],html=stxRender(t,sel,v);items.push({k:sel.k+'|'+v,v:html,h:stxHash(html)});used.push(html);await stxTick();}btpProg.set('stats',10+60*(ti+(si+1)/sels.length)/Math.max(1,(DB.teams||[]).length),'Calcul des stats · '+(t.name||'équipe'));}
+      if(items.length){btpProg.set('stats',10+60*(ti+1)/Math.max(1,(DB.teams||[]).length),'Envoi des stats · '+(t.name||'équipe'));try{var ch=stxChunks(items);for(var c=0;c<ch.length;c++)await psRpc('ps_coach_staff_stats_put',{p_licence_key:lic,p_team:tid,p_items:ch[c]});
           sels.forEach(function(s){tsig[s.k]=so[s.k];});touched=true;}catch(e){okAll=false;throw e;}}
       try{if(items.length||force||!tsig.__eng){var ej=JSON.stringify(stfEngData(t)),eh=stxHash(ej);if(force||tsig.__eng!==eh){var gz=await stfGz(ej),parts=[],pi;for(pi=0;pi<gz.length;pi+=600000)parts.push(gz.slice(pi,pi+600000));
           var its=parts.map(function(pp,ii){return{k:'eng|'+ii,v:pp,h:stxHash(pp)};});var cj=JSON.stringify({n:parts.length,h:eh,len:ej.length});its.push({k:'eng|c',v:cj,h:stxHash(cj)});
           var ch2=stxChunks(its);for(var c2=0;c2<ch2.length;c2++)await psRpc('ps_coach_staff_stats_put',{p_licence_key:lic,p_team:tid,p_items:ch2[c2]});tsig.__eng=eh;tsig.__engn=parts.length;sig[tid]=tsig;touched=true;}}}catch(e){okAll=false;throw e;}
-      keep.push('eng|c');for(var q2=0;q2<(tsig.__engn||0);q2++)keep.push('eng|'+q2);
+      btpProg.set('stats',10+75*(ti+1)/Math.max(1,(DB.teams||[]).length));keep.push('eng|c');for(var q2=0;q2<(tsig.__engn||0);q2++)keep.push('eng|'+q2);
       var gone=Object.keys(tsig).filter(function(k){return k.indexOf('__')!==0&&!so.hasOwnProperty(k);});gone.forEach(function(k){delete tsig[k];});
       if(items.length||gone.length||force){await psRpc('ps_coach_staff_stats_prune',{p_licence_key:lic,p_team:tid,p_keep:keep});sig[tid]=tsig;touched=true;}}
-    if(touched||force){var all=used.slice();
+    if(touched||force){btpProg.set('stats',90,'Finalisation…');var all=used.slice();
       var css=stxCss(all);
       await psRpc('ps_coach_staff_stats_put',{p_licence_key:lic,p_team:'_',p_items:[{k:'css',v:css,h:stxHash(css)}]});
       STX.ver=Date.now();try{localStorage.setItem('btp_stx_ver',String(STX.ver));}catch(e){}stxSave();STF.hash=null;setTimeout(function(){stfPublish(true);},50);}
@@ -36605,8 +36617,9 @@ async function stxRun(force){var lic=psLic();if(!lic||!navigator.onLine)return f
 function stxSoon(){if(!DB.psStaff||!DB.psStaff.some(function(a){return a.on&&!a.del;}))return;clearTimeout(STX.t);STX.t=setTimeout(function(){stxRun(false);},20000);}
 try{STX.ver=parseInt(localStorage.getItem('btp_stx_ver')||'0')||0;}catch(e){}
 var _sv2=window.saveDB;if(typeof _sv2==='function'){window.saveDB=function(){var r=_sv2.apply(this,arguments);try{stxSoon();}catch(e){}return r;};}
-window.stfSyncNow=function(){toast('Synchronisation des téléphones…','acc');stfPublish(true).then(function(ok){saveDB();toast(ok?'✓ Téléphones synchronisés (séances, PDF, bilans)':'Synchronisation impossible : vérifie la connexion et les fichiers SQL','acc');});};
-window.stfStatsNow=function(){toast('Publication des stats…','acc');stxRun(true).then(function(ok){toast(ok?'Stats publiées pour le staff':'Publication impossible','acc');});};
+window.stfSyncNow=function(){toast('Synchronisation des téléphones…','acc');btpProg.start('sync','Synchronisation des téléphones…');stfPublish(true).then(function(ok){btpProg.end('sync',!!ok,ok?'Téléphones synchronisés':'Synchronisation impossible');saveDB();toast(ok?'✓ Téléphones synchronisés (séances, PDF, bilans)':'Synchronisation impossible : vérifie la connexion et les fichiers SQL','acc');});};
+window.stfDiag=function(){var n=0,d=0,h=0,o=0,ok=0,lg=0,lt=0;(DB.teams||[]).forEach(function(t){lt++;if(stfLg(t))lg++;(seaP(t)||[]).forEach(function(q){if(!q.photo)return;n++;if(/^data:/i.test(q.photo))d++;else if(/^https?:/i.test(q.photo))h++;else o++;if(stfPh(q))ok++;});});return n+' photo'+(n>1?'s':'')+' ('+d+' enregistrées, '+h+' en lien web'+(o?', '+o+' autres':'')+') · '+ok+' envoyée'+(ok>1?'s':'')+' · logos : '+lg+'/'+lt+' équipes';};
+window.stfStatsNow=function(){toast('Publication des stats…','acc');btpProg.start('stats','Préparation des stats…');stxRun(true).then(function(ok){btpProg.end('stats',!!ok,ok?'Stats publiées':'Publication impossible');var dg='';try{dg=' · '+stfDiag();}catch(e){}toast(ok?'Stats publiées pour le staff'+dg:'Publication impossible','acc');});};
 
 
 /* ── Lot 3 app staff : demandes venues du téléphone du staff (nouveau code, activer, désactiver un accès joueur) ── */
