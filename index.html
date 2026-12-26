@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-26-886";
+var APP_VERSION="2026-12-26-889";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -49263,17 +49263,20 @@ function xgCompute(team,fm){
 function xgRefRows(ref){
  return SHOT_ZONE_DEFS.map(function(z){var zo=ref.zone[z.key]||{a:0,m:0};return {k:z.key,label:z.label,zone:zo,lv:XG_LV.map(function(l){var c=ref.cell[z.key+'|'+l]||{a:0,m:0},ok=c.a>=XG_MIN;return {a:c.a,m:c.m,p:ok?c.m/c.a:null,ok:ok};})};});
 }
+function xgCard(t,sub,a,b,fm2,mx,pts){
+ var d=(a!=null&&b!=null)?a-b:null,good=d!=null&&d>=0,txt=d==null?'—':(d<0?'−':'+')+(pts?Math.abs(d*100).toFixed(1).replace('.',',')+' pt'+(Math.abs(d*100)>=2?'s':''):Math.abs(d).toFixed(2).replace('.',','));
+ var w=function(v){return v==null?0:Math.max(0,Math.min(100,v/mx*100));};
+ var ln=function(lab,v,col,tc){return '<div style="margin-top:20px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a7d6a">'+lab+'</span><b style="font-size:30px;font-weight:900;line-height:1;color:'+tc+'">'+fm2(v)+'</b></div><div style="height:14px;border-radius:8px;background:rgba(255,255,255,.07);margin-top:9px;overflow:hidden"><i style="display:block;height:100%;width:'+w(v)+'%;background:'+col+';border-radius:8px"></i></div></div>';};
+ return '<div class="spCard" style="padding:22px 24px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:17px">'+t+'</b><div style="font-size:11px;color:#8a7d6a;font-weight:700;margin-top:2px">'+sub+'</div></div><span style="padding:5px 12px;border-radius:999px;background:'+(d==null?'rgba(255,255,255,.06)':good?'rgba(61,220,132,.14)':'rgba(224,82,82,.14)')+';color:'+(d==null?'#8a7d6a':good?'#4BE08C':'#E05252')+';font-size:13px;font-weight:900">'+txt+'</span></div>'+ln('RÉEL',a,'linear-gradient(90deg,#B8893F,#E8C88A)','#F0E8D8')+ln('ATTENDU',b,'#7d7365','#C9BEA9')+'</div>';
+}
 function xgHtml(selTeam,fm,ta){
  var R=xgCompute(selTeam,fm);if(!R.n)return '';
  var fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
  var r2=R.a2?R.m2/R.a2:null,e2=R.a2?R.x2/R.a2:null,r3=R.a3?R.m3/R.a3:null,e3=R.a3?R.x3/R.a3:null;
  var reg=fa?(R.m2+1.5*R.m3)/fa:null,exg=fa?(R.x2+1.5*R.x3)/fa:null,ppr=fa?(2*R.m2+3*R.m3)/fa:null,ppe=fa?(2*R.x2+3*R.x3)/fa:null;
  var posT=(ta&&ta.ortg&&ta.ptsFor)?ta.ptsFor*100/ta.ortg:null,pppR=(ta&&ta.ortg!=null)?ta.ortg/100:null,pppE=(pppR!=null&&posT&&fa)?pppR+((2*R.x2+3*R.x3)-(2*R.m2+3*R.m3))/posT:null;
- var duel=function(a,b,fm2,mx){var w=function(v){return v==null?0:Math.min(100,v/mx*100);};return '<div class="spDuel" style="margin-top:16px"><small>Réel</small><div class="spBar"><i style="width:'+w(a)+'%;background:#D4AA6A"></i></div><b style="color:#F0E8D8">'+fm2(a)+'</b></div><div class="spDuel"><small>Attendu</small><div class="spBar"><i style="width:'+w(b)+'%;background:#8a7d6a"></i></div><b style="color:#F0E8D8">'+fm2(b)+'</b></div>';};
- var cd=function(t,s,a,b,fm2,mx,pts){var d=(a!=null&&b!=null)?a-b:null,good=d!=null&&d>=0,txt=d==null?'—':(d<0?'−':'+')+(pts?Math.abs(d*100).toFixed(1).replace('.',',')+' pt'+(Math.abs(d*100)>=2?'s':''):Math.abs(d).toFixed(2).replace('.',','));
-  return '<div class="spCard" style="padding:18px 20px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:15px">'+t+'</b><div style="font-size:11px;color:#8a7d6a;font-weight:700">'+s+'</div></div><span style="padding:4px 10px;border-radius:999px;background:'+(good?'rgba(61,220,132,.14)':'rgba(224,82,82,.14)')+';color:'+(good?'#4BE08C':'#E05252')+';font-size:12px;font-weight:900">'+txt+'</span></div>'+duel(a,b,fm2,mx)+'</div>';};
  var h=hd('Tirs attendus','expected : le pourcentage qu’un tir de ce type réussit en moyenne, comparé à ce que tu as réussi')
-  +'<div class="spGr" style="grid-template-columns:repeat(5,1fr)">'+cd('2 points','% réel · % attendu',r2,e2,f1,1,1)+cd('3 points','% réel · % attendu',r3,e3,f1,1,1)+cd('eFG%','réel · attendu (même formule)',reg,exg,f1,1,1)+cd('Points par tir','réel · attendu',ppr,ppe,f2,2,0)+cd('Points par possession','réel · attendu',pppR,pppE,f2,2,0)+'</div>';
+  +'<div class="spGr" style="grid-template-columns:repeat(2,1fr);gap:18px">'+xgCard('2 points','% réel · % attendu',r2,e2,f1,1,1)+xgCard('3 points','% réel · % attendu',r3,e3,f1,1,1)+xgCard('eFG%','réel · attendu',reg,exg,f1,1,1)+xgCard('Points par possession','réel · attendu',pppR,pppE,f2,2,0)+'</div>';
  // qualité
  var tot=R.lvC.tres+R.lvC.ouvert+R.lvC.conteste;
  h+='<div class="spCard" style="padding:18px 22px;margin-top:16px"><b>Qualité des tirs pris</b><div style="font-size:12px;color:#8a7d6a;font-weight:700">'+(tot?'niveau du tir saisi sur '+tot+' tirs sur '+R.n+' ('+Math.round(100*tot/R.n)+' %) · le reste est estimé avec la zone seule':'aucun niveau de tir saisi pour l’instant : les tirs sont estimés avec la zone seule')+'</div>';
@@ -49283,11 +49286,31 @@ function xgHtml(selTeam,fm,ta){
 
 var rf=R.ref,rows=xgRefRows(rf),pc=function(p){return (Math.round(p*1000)/10).toFixed(1).replace('.',',')+' %';};
  if(R.nx)h+='<div class="spN" style="margin-top:12px"><b style="color:#E8C88A">'+R.nc+' tirs comparés sur '+R.n+'.</b> '+R.nx+' tir'+(R.nx>1?'s':'')+' sans aucun tir de référence dans le championnat (aucun tir codé dans leur case zone + niveau) : '+(R.nx>1?'ils sont':'il est')+' laissé'+(R.nx>1?'s':'')+' de côté, du réel comme de l’attendu.</div>';
- h+='<div class="spCard" style="padding:18px 22px;margin-top:16px"><b>Base de référence du championnat</b><div style="font-size:12px;color:#a89880;margin:6px 0 12px;line-height:1.6">'+(rf.champ?'<b style="color:#E8C88A">'+E(rf.champ)+'</b> · ':'')+'tous les tirs codés de '+rf.nTeams+' équipe'+(rf.nTeams>1?'s':'')+' de « Mes équipes » dans ce championnat : <b style="color:#E8C88A">'+rf.n+' tirs</b>. Chaque case = le % de réussite de ces tirs pour cette zone à ce niveau. Dès qu’il y a un tir dans une case, elle est calculée. Une case sans aucun tir reste vide : aucun chiffre n’est inventé.</div><table class="spT"><thead><tr><th>ZONE</th><th>TRÈS OUVERT</th><th>OUVERT</th><th>CONTESTÉ</th><th>TOUS NIVEAUX</th></tr></thead><tbody>'
-  +rows.map(function(r){return '<tr><td><b>'+r.label+'</b></td>'+r.lv.map(function(o){return '<td>'+(o.ok?'<b style="color:#E8C88A">'+pc(o.p)+'</b><div style="font-size:10px;color:#8a7d6a">'+o.m+'/'+o.a+' tirs</div>':'<span style="color:#6f675a;font-size:11px">aucun tir</span>')+'</td>';}).join('')+'<td>'+(r.zone.a?'<b>'+Math.round(100*r.zone.m/r.zone.a)+' %</b><div style="font-size:10px;color:#8a7d6a">'+r.zone.m+'/'+r.zone.a+' tirs</div>':'—')+'</td></tr>';}).join('')+'</tbody></table>'
-  +'<div style="font-size:12px;color:#a89880;margin-top:12px;line-height:1.8"><b style="color:#E8C88A">Total équipe :</b> 2PM attendus '+R.x2.toFixed(1).replace('.',',')+' sur '+R.a2+' tirs à 2 pts ('+f1(e2)+') · 3PM attendus '+R.x3.toFixed(1).replace('.',',')+' sur '+R.a3+' tirs à 3 pts ('+f1(e3)+')<br><b style="color:#E8C88A">xeFG%</b> = (2PM attendus + 1,5 × 3PM attendus) ÷ tirs = '+f1(exg)+'<br><b style="color:#E8C88A">PPP attendu</b> = PPP réel + (points attendus des tirs − points réels des tirs) ÷ possessions = '+f2(pppE)+'</div></div>';
+ var xo=!!_spState.xgOpen;
+ h+='<div class="spCard" style="padding:18px 22px;margin-top:16px"><div style="display:flex;align-items:center;gap:12px"><b style="flex:1">Base de référence du championnat</b><button type="button" onclick="spXgT()" style="cursor:pointer;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(212,170,106,.45);background:'+(xo?'rgba(212,170,106,.14)':'transparent')+';color:#E8C88A;font:800 13px Outfit,sans-serif">'+(xo?'Fermer':'Ouvrir')+'</button></div>'
+  +(xo?'<table class="spT" style="margin-top:14px"><thead><tr><th>ZONE</th><th>TRÈS OUVERT</th><th>OUVERT</th><th>CONTESTÉ</th><th>TOUS NIVEAUX</th></tr></thead><tbody>'
+  +rows.map(function(r){return '<tr><td><b>'+r.label+'</b></td>'+r.lv.map(function(o){return '<td>'+(o.ok?'<b style="color:#E8C88A">'+pc(o.p)+'</b><div style="font-size:10px;color:#8a7d6a">'+o.m+'/'+o.a+' tirs</div>':'<span style="color:#6f675a;font-size:11px">aucun tir</span>')+'</td>';}).join('')+'<td>'+(r.zone.a?'<b>'+Math.round(100*r.zone.m/r.zone.a)+' %</b><div style="font-size:10px;color:#8a7d6a">'+r.zone.m+'/'+r.zone.a+' tirs</div>':'—')+'</td></tr>';}).join('')+'</tbody></table>':'')+'</div>';
  return h;
 }
+/* ── Tirs attendus par joueur (Individuel) : même base que l'équipe (championnat de « Mes équipes ») ── */
+function xpCard(selTeam,fm,st,binMap,cp){
+ var ref=xgRef(selTeam),R={n:0,nc:0,nx:0,a2:0,m2:0,a3:0,m3:0,x2:0,x3:0};
+ fm.forEach(function(m){if(m.teamId!=selTeam.id)return;var s=DB.pStats&&DB.pStats[m.id+'_'+st.pid];if(!s||!s.shots)return;
+  s.shots.forEach(function(sh,i){if(sh.x==null||sh.y==null)return;if(binMap&&binMap[m.id+'|'+i]!==st.slice)return;var z=_shotZoneKey(sh.x,sh.y);if(!z)return;R.n++;
+   var o=xgProb(ref,z,sh.lvl||null);if(!o){R.nx++;return;}R.nc++;var is3=!!sh.is3pt,mk=!!sh.made;
+   if(is3){R.a3++;if(mk)R.m3++;R.x3+=o.p;}else{R.a2++;if(mk)R.m2++;R.x2+=o.p;}});});
+ if(!R.n)return '';
+ var fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
+ var r2=R.a2?R.m2/R.a2:null,e2=R.a2?R.x2/R.a2:null,r3=R.a3?R.m3/R.a3:null,e3=R.a3?R.x3/R.a3:null;
+ var rg=fa?(R.m2+1.5*R.m3)/fa:null,eg=fa?(R.x2+1.5*R.x3)/fa:null;
+ var pR=null,pE=null;
+ if(!(st.slice>=0)&&fa){var s=_spAggrPlayer(st.pid,fm),den=(s.pts2r||0)+(s.pts3r||0)+0.44*(s.lfr||0)+(s.bp||0);
+  if(den>0){pR=(s.pts||0)/den;pE=pR+((2*R.x2+3*R.x3)-(2*R.m2+3*R.m3))/den;}}
+ return '<div><div style="font-size:11px;font-weight:800;color:#8a7d6a;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">Tirs attendus · réel contre attendu</div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+xgCard('2 points',R.a2+' tirs',r2,e2,f1,1,1)+xgCard('3 points',R.a3+' tirs',r3,e3,f1,1,1)+xgCard('eFG%','tir global',rg,eg,f1,1,1)+xgCard('Points par possession','réel · attendu',pR,pE,f2,2,0)+'</div>'
+  +(R.nx?'<div style="margin-top:10px;font-size:11px;color:#8a7d6a">'+R.nc+' tirs comparés sur '+R.n+' : '+R.nx+' sans tir de référence dans le championnat.</div>':'')+'</div>';
+}
+window.spXgT=function(){_spState.xgOpen=!_spState.xgOpen;renderStatsPlusPage();};
 /* ── Paniers assistés par zone (Individuel) ── */
 function asHtml(selTeam,fm){
  var st=_spState.as=_spState.as||{pid:null,slice:-1};
@@ -49314,7 +49337,7 @@ function asHtml(selTeam,fm){
  var cor=(zs.cor3L.a+zs.cor3R.a);
  var sv=Object.keys(srv).map(function(k){return {k:k,o:srv[k]};}).sort(function(a,b){return b.o.n-a.o.n;}).map(function(x){var p=(selTeam.players||[]).filter(function(q){return String(q.id)===String(x.k);})[0];if(!p)return '';var zk=Object.keys(x.o.z).sort(function(a,b){return x.o.z[b]-x.o.z[a];})[0];var zl2=SHOT_ZONE_DEFS.filter(function(z){return z.key===zk;})[0];
   return '<tr><td><div style="display:flex;align-items:center;gap:10px">'+avatar(p,38)+'<b>'+nameOf(p)+'</b></div></td><td><b style="color:#E8C88A">'+x.o.n+'</b></td><td style="color:#a89880">'+(zl2?zl2.label:'—')+' ('+x.o.z[zk]+')</td></tr>';}).join('');
- h+='<div style="display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;align-items:start"><div class="spCard" style="padding:16px"><div style="font-size:11px;font-weight:800;color:#8a7d6a;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Paniers assistés · % assisté par zone</div><div style="border-radius:10px;overflow:hidden"><svg viewBox="0 0 1500 1400" style="width:100%;display:block">'+_scZoneChartSVGMarkup(sh)+'</svg></div><div style="font-size:12px;color:#8a7d6a;margin-top:10px">Couleur = % de paniers assistés de la zone (rouge → jaune → vert) · assistés / réussis</div></div>'
+ h+='<div style="display:grid;grid-template-columns:.9fr 1.1fr;gap:18px;align-items:start"><div style="display:flex;flex-direction:column;gap:18px"><div class="spCard" style="padding:16px"><div style="font-size:11px;font-weight:800;color:#8a7d6a;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Paniers assistés · % assisté par zone</div><div style="border-radius:10px;overflow:hidden"><svg viewBox="0 0 1500 1400" style="width:100%;display:block">'+_scZoneChartSVGMarkup(sh)+'</svg></div><div style="font-size:12px;color:#8a7d6a;margin-top:10px">Couleur = % de paniers assistés de la zone (rouge → jaune → vert) · assistés / réussis</div></div>'+xpCard(selTeam,fm,st,binMap,cp)+'</div>'
   +'<div style="display:flex;flex-direction:column;gap:18px"><div class="spCard" style="padding:18px 22px"><div style="display:flex;gap:34px;align-items:center"><div><div style="font-size:40px;font-weight:900;color:#D4AA6A;line-height:1">'+Math.round(100*totA/totM)+' %</div><div style="font-size:12px;color:#8a7d6a;font-weight:700;margin-top:6px">de ses paniers sont assistés ('+totA+'/'+totM+')</div></div>'+'</div></div>'
   +'<div class="spCard" style="padding:0;overflow-x:auto"><table class="spT"><thead><tr><th>ZONE</th><th>RÉUSSIS</th><th>ASSISTÉS</th><th>% ASSISTÉ</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
   +(sv?'<div class="spCard" style="padding:0;overflow-x:auto"><table class="spT"><thead><tr><th>QUI LE SERT</th><th>PASSES DÉCISIVES</th><th>ZONE FAVORITE</th></tr></thead><tbody>'+sv+'</tbody></table></div>':'')+'</div></div>';
