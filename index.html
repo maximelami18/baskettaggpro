@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-26-891";
+var APP_VERSION="2026-12-26-893";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -49249,9 +49249,10 @@ function xgProb(ref,z,lv){
 }
 function xgCompute(team,fm){
  var S=xgShots(team,fm),ref=xgRef(team);
- var res={n:S.length,nc:0,nx:0,a2:0,m2:0,a3:0,m3:0,x2:0,x3:0,nl:0,lvC:{tres:0,ouvert:0,conteste:0},lvA:{},ex:{},ref:ref,src:{cell:0,zone:0}};
+ var res={n:S.length,A2:0,M2:0,A3:0,M3:0,nc:0,nx:0,a2:0,m2:0,a3:0,m3:0,x2:0,x3:0,nl:0,lvC:{tres:0,ouvert:0,conteste:0},lvA:{},ex:{},ref:ref,src:{cell:0,zone:0}};
  S.forEach(function(sh){
-  if(sh.lv){res.nl++;res.lvC[sh.lv]++;}
+  if(sh.is3){res.A3++;if(sh.made)res.M3++;}else{res.A2++;if(sh.made)res.M2++;}
+  if(!sh.lv)return;res.nl++;res.lvC[sh.lv]++;
   var o=xgProb(ref,sh.z,sh.lv);
   if(!o){res.nx++;return;}
   res.nc++;res.src[o.src]++;var p=o.p;
@@ -49263,8 +49264,8 @@ function xgCompute(team,fm){
 function xgRefRows(ref){
  return SHOT_ZONE_DEFS.map(function(z){var zo=ref.zone[z.key]||{a:0,m:0};return {k:z.key,label:z.label,zone:zo,lv:XG_LV.map(function(l){var c=ref.cell[z.key+'|'+l]||{a:0,m:0},ok=c.a>=XG_MIN;return {a:c.a,m:c.m,p:ok?c.m/c.a:null,ok:ok};})};});
 }
-function xgCard(t,sub,a,b,fm2,mx,pts){
- var d=(a!=null&&b!=null)?a-b:null,good=d!=null&&d>=0,txt=d==null?'—':(d<0?'−':'+')+(pts?Math.abs(d*100).toFixed(1).replace('.',',')+' pt'+(Math.abs(d*100)>=2?'s':''):Math.abs(d).toFixed(2).replace('.',','));
+function xgCard(t,sub,a,b,fm2,mx,pts,ad){
+ var d=(a!=null&&b!=null)?(ad!=null?ad:a)-b:null,good=d!=null&&d>=0,txt=d==null?'—':(d<0?'−':'+')+(pts?Math.abs(d*100).toFixed(1).replace('.',',')+' pt'+(Math.abs(d*100)>=2?'s':''):Math.abs(d).toFixed(2).replace('.',','));
  var w=function(v){return v==null?0:Math.max(0,Math.min(100,v/mx*100));};
  var ln=function(lab,v,col,tc){return '<div style="margin-top:20px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span style="font-size:11px;font-weight:800;letter-spacing:.14em;color:#8a7d6a">'+lab+'</span><b style="font-size:30px;font-weight:900;line-height:1;color:'+tc+'">'+fm2(v)+'</b></div><div style="height:14px;border-radius:8px;background:rgba(255,255,255,.07);margin-top:9px;overflow:hidden"><i style="display:block;height:100%;width:'+w(v)+'%;background:'+col+';border-radius:8px"></i></div></div>';};
  return '<div class="spCard" style="padding:22px 24px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><b style="font-size:17px">'+t+'</b><div style="font-size:11px;color:#8a7d6a;font-weight:700;margin-top:2px">'+sub+'</div></div><span style="padding:5px 12px;border-radius:999px;background:'+(d==null?'rgba(255,255,255,.06)':good?'rgba(61,220,132,.14)':'rgba(224,82,82,.14)')+';color:'+(d==null?'#8a7d6a':good?'#4BE08C':'#E05252')+';font-size:13px;font-weight:900">'+txt+'</span></div>'+ln('RÉEL',a,'linear-gradient(90deg,#B8893F,#E8C88A)','#F0E8D8')+ln('ATTENDU',b,'#7d7365','#C9BEA9')+'</div>';
@@ -49272,11 +49273,11 @@ function xgCard(t,sub,a,b,fm2,mx,pts){
 function xgHtml(selTeam,fm,ta){
  var R=xgCompute(selTeam,fm);if(!R.n)return '';
  var nt=function(n){return n+' tir'+(n>1?'s':'');},fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
- var r2=R.a2?R.m2/R.a2:null,e2=R.a2?R.x2/R.a2:null,r3=R.a3?R.m3/R.a3:null,e3=R.a3?R.x3/R.a3:null;
- var reg=fa?(R.m2+1.5*R.m3)/fa:null,exg=fa?(R.x2+1.5*R.x3)/fa:null,ppr=fa?(2*R.m2+3*R.m3)/fa:null,ppe=fa?(2*R.x2+3*R.x3)/fa:null;
+ var r2=R.A2?R.M2/R.A2:null,e2=R.a2?R.x2/R.a2:null,r3=R.A3?R.M3/R.A3:null,e3=R.a3?R.x3/R.a3:null,d2=R.a2?R.m2/R.a2:null,d3=R.a3?R.m3/R.a3:null,faA=R.A2+R.A3;
+ var reg=faA?(R.M2+1.5*R.M3)/faA:null,exg=fa?(R.x2+1.5*R.x3)/fa:null,dg=fa?(R.m2+1.5*R.m3)/fa:null,ppr=null,ppe=null;
  var posT=(ta&&ta.ortg&&ta.ptsFor)?ta.ptsFor*100/ta.ortg:null,pppR=(ta&&ta.ortg!=null)?ta.ortg/100:null,pppE=(pppR!=null&&posT&&fa)?pppR+((2*R.x2+3*R.x3)-(2*R.m2+3*R.m3))/posT:null;
  var h=hd('Tirs attendus','expected : le pourcentage qu’un tir de ce type réussit en moyenne, comparé à ce que tu as réussi')
-  +'<div class="spGr" style="grid-template-columns:repeat(2,1fr);gap:18px">'+xgCard('2 points','% réel · % attendu · '+nt(R.a2),r2,e2,f1,1,1)+xgCard('3 points','% réel · % attendu · '+nt(R.a3),r3,e3,f1,1,1)+xgCard('eFG%','% réel · % attendu · '+nt(fa),reg,exg,f1,1,1)+xgCard('PPP','réel · attendu',pppR,pppE,f2,2,0)+'</div>';
+  +'<div class="spGr" style="grid-template-columns:repeat(2,1fr);gap:18px">'+xgCard('2 points','% réel · % attendu · '+nt(R.A2),r2,e2,f1,1,1,d2)+xgCard('3 points','% réel · % attendu · '+nt(R.A3),r3,e3,f1,1,1,d3)+xgCard('eFG%','% réel · % attendu · '+nt(faA),reg,exg,f1,1,1,dg)+xgCard('PPP','réel · attendu',pppR,pppE,f2,2,0)+'</div>';
  // qualité
  var tot=R.lvC.tres+R.lvC.ouvert+R.lvC.conteste;
  h+='<div class="spCard" style="padding:18px 22px;margin-top:16px"><b>Qualité des tirs pris</b><div style="font-size:12px;color:#8a7d6a;font-weight:700">'+(tot?'niveau du tir saisi sur '+tot+' tirs sur '+R.n+' ('+Math.round(100*tot/R.n)+' %) · le reste est estimé avec la zone seule':'aucun niveau de tir saisi pour l’instant : les tirs sont estimés avec la zone seule')+'</div>';
@@ -49293,20 +49294,20 @@ var rf=R.ref,rows=xgRefRows(rf),pc=function(p){return (Math.round(p*1000)/10).to
 }
 /* ── Tirs attendus par joueur (Individuel) : même base que l'équipe (championnat de « Mes équipes ») ── */
 function xpCard(selTeam,fm,st,binMap,cp){
- var ref=xgRef(selTeam),R={n:0,nc:0,nx:0,a2:0,m2:0,a3:0,m3:0,x2:0,x3:0};
+ var ref=xgRef(selTeam),R={n:0,A2:0,M2:0,A3:0,M3:0,nc:0,nx:0,a2:0,m2:0,a3:0,m3:0,x2:0,x3:0};
  fm.forEach(function(m){if(m.teamId!=selTeam.id)return;var s=DB.pStats&&DB.pStats[m.id+'_'+st.pid];if(!s||!s.shots)return;
-  s.shots.forEach(function(sh,i){if(sh.x==null||sh.y==null)return;if(binMap&&binMap[m.id+'|'+i]!==st.slice)return;var z=_shotZoneKey(sh.x,sh.y);if(!z)return;R.n++;
-   var o=xgProb(ref,z,sh.lvl||null);if(!o){R.nx++;return;}R.nc++;var is3=!!sh.is3pt,mk=!!sh.made;
+  s.shots.forEach(function(sh,i){if(sh.x==null||sh.y==null)return;if(binMap&&binMap[m.id+'|'+i]!==st.slice)return;var z=_shotZoneKey(sh.x,sh.y);if(!z)return;R.n++;if(sh.is3pt){R.A3++;if(sh.made)R.M3++;}else{R.A2++;if(sh.made)R.M2++;}
+   if(!sh.lvl)return;var o=xgProb(ref,z,sh.lvl);if(!o){R.nx++;return;}R.nc++;var is3=!!sh.is3pt,mk=!!sh.made;
    if(is3){R.a3++;if(mk)R.m3++;R.x3+=o.p;}else{R.a2++;if(mk)R.m2++;R.x2+=o.p;}});});
  if(!R.n)return '';
  var nt=function(n){return n+' tir'+(n>1?'s':'');},fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
- var r2=R.a2?R.m2/R.a2:null,e2=R.a2?R.x2/R.a2:null,r3=R.a3?R.m3/R.a3:null,e3=R.a3?R.x3/R.a3:null;
- var rg=fa?(R.m2+1.5*R.m3)/fa:null,eg=fa?(R.x2+1.5*R.x3)/fa:null;
+ var r2=R.A2?R.M2/R.A2:null,e2=R.a2?R.x2/R.a2:null,r3=R.A3?R.M3/R.A3:null,e3=R.a3?R.x3/R.a3:null,d2=R.a2?R.m2/R.a2:null,d3=R.a3?R.m3/R.a3:null,faA=R.A2+R.A3;
+ var rg=faA?(R.M2+1.5*R.M3)/faA:null,eg=fa?(R.x2+1.5*R.x3)/fa:null,dg=fa?(R.m2+1.5*R.m3)/fa:null;
  var pR=null,pE=null;
  if(!(st.slice>=0)&&fa){var s=_spAggrPlayer(st.pid,fm),den=(s.pts2r||0)+(s.pts3r||0)+0.44*(s.lfr||0)+(s.bp||0);
   if(den>0){pR=(s.pts||0)/den;pE=pR+((2*R.x2+3*R.x3)-(2*R.m2+3*R.m3))/den;}}
  return '<div><div style="font-size:11px;font-weight:800;color:#8a7d6a;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">Tirs attendus · réel contre attendu</div>'
-  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+xgCard('2 points','% réel · % attendu · '+nt(R.a2),r2,e2,f1,1,1)+xgCard('3 points','% réel · % attendu · '+nt(R.a3),r3,e3,f1,1,1)+xgCard('eFG%','% réel · % attendu · '+nt(fa),rg,eg,f1,1,1)+xgCard('PPP','réel · attendu',pR,pE,f2,2,0)+'</div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+xgCard('2 points','% réel · % attendu · '+nt(R.A2),r2,e2,f1,1,1,d2)+xgCard('3 points','% réel · % attendu · '+nt(R.A3),r3,e3,f1,1,1,d3)+xgCard('eFG%','% réel · % attendu · '+nt(faA),rg,eg,f1,1,1,dg)+xgCard('PPP','réel · attendu',pR,pE,f2,2,0)+'</div>'
   +(R.nx?'<div style="margin-top:10px;font-size:11px;color:#8a7d6a">'+R.nc+' tirs comparés sur '+R.n+' : '+R.nx+' sans tir de référence dans le championnat.</div>':'')+'</div>';
 }
 /* ── Paniers assistés par zone (Individuel) ── */
@@ -52839,14 +52840,8 @@ function rqFlush(d){var q=_RQ;_RQ=[];q.sort(function(a,b){return b[5]-a[5];});va
  q.forEach(function(s){var hz=Math.abs(s[1]-s[3])<E,c=hz?s[1]:s[0],a=hz?s[0]:s[1],b=hz?s[2]:s[3];
   for(var i=0;i<kept.length;i++){var k=kept[i];if(k.h===hz&&Math.abs(k.c-c)<E&&k.a<=a+E&&k.b>=b-E)return;}
   kept.push({h:hz,c:c,a:a,b:b,s:s});});
- kept.forEach(function(k){var s=k.s;draw(d,s[4]);d.setLineWidth(s[5]);d.line(s[0],s[1],s[2],s[3]);});
- var C=_RC;_RC=[];var n=C.length,par=[];for(var i=0;i<n;i++)par[i]=i;function f(i){while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;}
- for(var i=0;i<n;i++)for(var j=i+1;j<n;j++){var a=C[i],b=C[j];if(a[0]<=b[2]+0.4&&b[0]<=a[2]+0.4&&a[1]<=b[3]+0.4&&b[1]<=a[3]+0.4){var ra=f(i),rb=f(j);if(ra!==rb)par[ra]=rb;}}
- var G={};for(var i=0;i<n;i++){var r=f(i),g=G[r];if(!g)G[r]=C[i].slice();else{g[0]=Math.min(g[0],C[i][0]);g[1]=Math.min(g[1],C[i][1]);g[2]=Math.max(g[2],C[i][2]);g[3]=Math.max(g[3],C[i][3]);}}
- Object.keys(G).forEach(function(k){var g=G[k],w=g[2]-g[0],h=g[3]-g[1];if(w<8||h<4)return;var R=Math.min(3.2,h/2,w/2),K=.5523*R;
-  [[g[0],g[1],1,1],[g[2],g[1],-1,1],[g[0],g[3],1,-1],[g[2],g[3],-1,-1]].forEach(function(c){var cx=c[0],cy=c[1],sx=c[2],sy=c[3];
-   fill(d,[255,255,255]);d.lines([[sx*R,0],[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx,cy,[1,1],'F',true);
-   draw(d,[214,204,180]);d.setLineWidth(0.25);d.lines([[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx+sx*R,cy,[1,1],'S',false);});});}
+ var C=_RC;_RC=[];var G=window.__btpGroups(C,0.4,8,4);
+ window.__btpDraw(d,G,kept.map(function(k){return k.s;}),3.2,function(s){draw(d,s[4]);d.setLineWidth(s[5]);d.line(s[0],s[1],s[2],s[3]);},function(c){fill(d,c);},function(c){draw(d,c);},0.18,[214,204,180]);}
 function tableHead(d,RE,y,g){
  var cw=g.cw,x=M;
  function cell(x,y,w,h,t,sz,col,cs){rqFB(d,x,y,w,h,[243,239,230],[214,204,180],0.18);d.setFont('helvetica','bold');var z=sz;d.setFontSize(z);while(z>3.6&&d.getTextWidth(t)+(t.length-1)*cs>w-1.2){z-=0.2;d.setFontSize(z);}txt(d,col);sp(d,t,x+w/2,y+h/2+z*0.13,cs,'center');}
@@ -53191,17 +53186,10 @@ function T(t,x,y,px,o){o=o||{};t=clean(t);fnt(o.b);fz(px);C(o.c||INK);var cs=o.c
 function TW(t,px,b,cs){t=clean(t);fnt(b);fz(px);return d.getTextWidth(t)+(t.length>0?(t.length-1)*(cs||0):0);}
 var SEEN={},QL=[];function SEG(x1,y1,x2,y2,c,lw){var k=[x1,y1,x2,y2].map(function(v){return Math.round(v*10);}).join('|');if(SEEN[k])return;SEEN[k]=1;QL.push([x1,y1,x2,y2,c,lw]);}
 var CELLS=[];
-function MASKS(){var C=CELLS;CELLS=[];if(!C.length)return;var n=C.length,par=[];for(var i=0;i<n;i++)par[i]=i;function f(i){while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;}
- for(var i=0;i<n;i++)for(var j=i+1;j<n;j++){var a=C[i],b=C[j];if(a[0]<=b[2]+1.5&&b[0]<=a[2]+1.5&&a[1]<=b[3]+1.5&&b[1]<=a[3]+1.5){var ra=f(i),rb=f(j);if(ra!==rb)par[ra]=rb;}}
- var G={};for(var i=0;i<n;i++){var r=f(i),g=G[r];if(!g)G[r]=[C[i][0],C[i][1],C[i][2],C[i][3]];else{g[0]=Math.min(g[0],C[i][0]);g[1]=Math.min(g[1],C[i][1]);g[2]=Math.max(g[2],C[i][2]);g[3]=Math.max(g[3],C[i][3]);}}
- Object.keys(G).forEach(function(k){var g=G[k],w=g[2]-g[0],h=g[3]-g[1];if(w<24||h<12)return;var R=Math.min(12,h/2,w/2),K=.5523*R;
-  [[g[0],g[1],1,1],[g[2],g[1],-1,1],[g[0],g[3],1,-1],[g[2],g[3],-1,-1]].forEach(function(c){var cx=c[0],cy=c[1],sx=c[2],sy=c[3];
-   var arc=[sx*0,0,0,0,0,0];
-   F([255,255,255]);d.lines([[sx*R,0],[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx,cy,[1,1],'F',true);
-   S([214,204,180]);d.setLineWidth(1);d.lines([[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx+sx*R,cy,[1,1],'S',false);});});}
-function FLUSHL(){QL.forEach(function(q){S(q[4]);d.setLineWidth(q[5]||1);d.line(q[0],q[1],q[2],q[3]);});QL=[];SEEN={};MASKS();}
-function RR(x,y,w,h,r,fc,sc,lw){if(!(w>0&&h>0))return;if(!r&&sc){CELLS.push([x,y,x+w,y+h]);if(fc){F(fc);d.rect(x,y,w,h,'F');}SEG(x,y,x+w,y,sc,lw);SEG(x,y+h,x+w,y+h,sc,lw);SEG(x,y,x,y+h,sc,lw);SEG(x+w,y,x+w,y+h,sc,lw);return;}if(fc)F(fc);if(sc){S(sc);d.setLineWidth(lw||1);}var m=fc&&sc?'FD':fc?'F':'S';if(r)d.roundedRect(x,y,w,h,r,r,m);else d.rect(x,y,w,h,m);}
+function FLUSHL(){var C=CELLS,L=QL;CELLS=[];QL=[];SEEN={};var G=window.__btpGroups(C,1.5,24,12);
+ window.__btpDraw(d,G,L,12,function(q){S(q[4]);d.setLineWidth(q[5]||1);d.line(q[0],q[1],q[2],q[3]);},F,S,1,[214,204,180]);}
 function RCB(x,y,w,h){d.saveGraphicsState();d.roundedRect(x,y,w,h,12,12,null);d.clip();d.discardPath();}function RCE(x,y,w,h){d.restoreGraphicsState();S([214,204,180]);d.setLineWidth(1);d.roundedRect(x,y,w,h,12,12,"S");}
+function RR(x,y,w,h,r,fc,sc,lw){if(!(w>0&&h>0))return;if(!r&&sc){CELLS.push([x,y,x+w,y+h]);if(fc){F(fc);d.rect(x,y,w,h,'F');}SEG(x,y,x+w,y,sc,lw);SEG(x,y+h,x+w,y+h,sc,lw);SEG(x,y,x,y+h,sc,lw);SEG(x+w,y,x+w,y+h,sc,lw);return;}if(fc)F(fc);if(sc){S(sc);d.setLineWidth(lw||1);}var m=fc&&sc?'FD':fc?'F':'S';if(r)d.roundedRect(x,y,w,h,r,r,m);else d.rect(x,y,w,h,m);}
 function CI(cx,cy,r,fc,sc,lw){if(fc)F(fc);if(sc){S(sc);d.setLineWidth(lw||1);}d.circle(cx,cy,r,fc&&sc?'FD':fc?'F':'S');}
 function LN(x1,y1,x2,y2,c,lw){if(x1===x2||y1===y2){SEG(x1,y1,x2,y2,c,lw);return;}S(c);d.setLineWidth(lw||1);d.line(x1,y1,x2,y2);}
 function OP(a){try{d.setGState(new d.GState({opacity:a}));}catch(e){}}
@@ -53339,10 +53327,10 @@ function pgCollectifXG(D){
   var x=MX+i*(cw+17);RR(x,y0,cw,h0,13,[251,248,242],[217,205,180],1.5);T(k[0],x+20,y0+27,9.8,{b:1,c:MUT,cs:1.3});T(k[1],x+20,y0+82,46,{b:1,c:k[3]});T(k[2],x+20,y0+105,10.4,{c:[119,119,119],w:cw-40});});
  if(!X||!X.n){return;}
  SEC(272,'Tirs attendus','expected : ce que ces tirs rapportent en moyenne, comparé à ce que tu as réellement marqué',1.28,RX-330);
- var fa=X.a2+X.a3,r2=X.a2?X.m2/X.a2:null,e2=X.a2?X.x2/X.a2:null,r3=X.a3?X.m3/X.a3:null,e3=X.a3?X.x3/X.a3:null,reg=fa?(X.m2+1.5*X.m3)/fa:null,exg=fa?(X.x2+1.5*X.x3)/fa:null,ppr=fa?(2*X.m2+3*X.m3)/fa:null,ppe=fa?(2*X.x2+3*X.x3)/fa:null;
+ var fa=X.a2+X.a3,faA=X.A2+X.A3,r2=X.A2?X.M2/X.A2:null,e2=X.a2?X.x2/X.a2:null,r3=X.A3?X.M3/X.A3:null,e3=X.a3?X.x3/X.a3:null,d2=X.a2?X.m2/X.a2:null,d3=X.a3?X.m3/X.a3:null,dg=fa?(X.m2+1.5*X.m3)/fa:null,reg=faA?(X.M2+1.5*X.M3)/faA:null,exg=fa?(X.x2+1.5*X.x3)/fa:null,ppr=fa?(2*X.m2+3*X.m3)/fa:null,ppe=fa?(2*X.x2+3*X.x3)/fa:null;
  var pT=(ta&&ta.ortg&&ta.ptsFor)?ta.ptsFor*100/ta.ortg:null,pR=(ta&&ta.ortg!=null)?ta.ortg/100:null,pE=(pR!=null&&pT&&fa)?pR+((2*X.x2+3*X.x3)-(2*X.m2+3*X.m3))/pT:null;
- var ntx=function(n){return n+' tir'+(n>1?'s':'');};var C4=[['2 points','% réel · % attendu · '+ntx(X.a2),r2,e2,f1,1,1],['3 points','% réel · % attendu · '+ntx(X.a3),r3,e3,f1,1,1],['eFG%','% réel · % attendu · '+ntx(fa),reg,exg,f1,1,1],['PPP','réel · attendu',pR,pE,f2,2,0]],w4=(RX-MX-3*12)/4,y1=286,h1=124;
- C4.forEach(function(c,i){var x=MX+i*(w4+12),dif=(c[2]!=null&&c[3]!=null)?c[2]-c[3]:null,good=dif!=null&&dif>=0;
+ var ntx=function(n){return n+' tir'+(n>1?'s':'');};var C4=[['2 points','% réel · % attendu · '+ntx(X.A2),r2,e2,f1,1,1,d2],['3 points','% réel · % attendu · '+ntx(X.A3),r3,e3,f1,1,1,d3],['eFG%','% réel · % attendu · '+ntx(faA),reg,exg,f1,1,1,dg],['PPP','réel · attendu',pR,pE,f2,2,0]],w4=(RX-MX-3*12)/4,y1=286,h1=124;
+ C4.forEach(function(c,i){var x=MX+i*(w4+12),dif=(c[2]!=null&&c[3]!=null)?(c[7]!=null?c[7]:c[2])-c[3]:null,good=dif!=null&&dif>=0;
   RR(x,y1,w4,h1,13,[251,248,242],[217,205,180],1.5);T(c[0],x+16,y1+27,14,{b:1,w:w4-110});T(c[1],x+16,y1+41,9.4,{c:MUT,w:w4-110});
   var txt=dif==null?'—':(dif<0?'−':'+')+(c[6]?Math.abs(dif*100).toFixed(1).replace('.',',')+' pt':Math.abs(dif).toFixed(2).replace('.',','));
   var pw=TW(txt,9.5,1)+18;RR(x+w4-16-pw,y1+14,pw,18,9,good?[222,242,226]:[250,226,225]);T(txt,x+w4-16-pw/2,y1+26.4,9.5,{b:1,c:good?GRN:RED,a:'c'});
@@ -54011,6 +53999,22 @@ function sched(){if(q)return;q=true;(window.requestAnimationFrame||setTimeout)(r
 new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
 run();
 })();
+</script>
+<script>
+/* v892 — PDF : tableaux fermés comme des cartes (clip arrondi + un seul contour) */
+window.__btpGroups=function(C,tol,minW,minH){var n=C.length,par=[];for(var i=0;i<n;i++)par[i]=i;function f(i){while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;}
+ for(var i=0;i<n;i++)for(var j=i+1;j<n;j++){var a=C[i],b=C[j];if(a[0]<=b[2]+tol&&b[0]<=a[2]+tol&&a[1]<=b[3]+tol&&b[1]<=a[3]+tol){var ra=f(i),rb=f(j);if(ra!==rb)par[ra]=rb;}}
+ var G={};for(var i=0;i<n;i++){var r=f(i),g=G[r];if(!g)G[r]=C[i].slice(0,4);else{g[0]=Math.min(g[0],C[i][0]);g[1]=Math.min(g[1],C[i][1]);g[2]=Math.max(g[2],C[i][2]);g[3]=Math.max(g[3],C[i][3]);}}
+ return Object.keys(G).map(function(k){return G[k];}).filter(function(g){return g[2]-g[0]>=minW&&g[3]-g[1]>=minH;});};
+/* lines: [x1,y1,x2,y2,col,lw]; drawLine(l) ; setF/setS(col) ; renvoie rien */
+window.__btpDraw=function(d,G,lines,R,drawLine,setF,setS,lw,col){
+ var used={};
+ G.forEach(function(g,gi){var ls=lines.filter(function(l,i){var mx=(l[0]+l[2])/2,my=(l[1]+l[3])/2;if(mx>=g[0]-0.01&&mx<=g[2]+0.01&&my>=g[1]-0.01&&my<=g[3]+0.01){used[i]=1;return true;}return false;});
+  d.saveGraphicsState();d.roundedRect(g[0],g[1],g[2]-g[0],g[3]-g[1],R,R,null);d.clip();d.discardPath();ls.forEach(drawLine);d.restoreGraphicsState();});
+ lines.forEach(function(l,i){if(!used[i])drawLine(l);});
+ G.forEach(function(g){var w=g[2]-g[0],h=g[3]-g[1],r=Math.min(R,w/2,h/2),K=.5523*r;
+  [[g[0],g[1],1,1],[g[2],g[1],-1,1],[g[0],g[3],1,-1],[g[2],g[3],-1,-1]].forEach(function(c){var sx=c[2],sy=c[3];setF([255,255,255]);d.lines([[sx*r,0],[-sx*K,0,-sx*r,sy*(r-K),-sx*r,sy*r]],c[0],c[1],[1,1],'F',true);});
+  setS(col);d.setLineWidth(lw);d.roundedRect(g[0],g[1],w,h,r,r,'S');});};
 </script>
 </body>
 </html>
