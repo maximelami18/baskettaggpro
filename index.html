@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-26-893";
+var APP_VERSION="2026-12-26-895";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -48814,6 +48814,24 @@ function viewTeam(selTeam,fm){
 function formules(rows,sub){return '<details class="spFm"><summary><b>Formules</b><span style="color:#6A5E50;font-size:12px">'+sub+'</span><em>Afficher ▾</em></summary>'+rows.map(function(r){return '<div class="fr"><div style="font-weight:700;color:#D4AA6A">'+r[0]+'</div><div style="color:#A89880">'+r[1]+'</div></div>';}).join('')+'</details>';}
 
 /* ── Individuel ── */
+/* Lignes « équipe » et « adversaire » du tableau des stats avancées individuelles (mêmes formules que les colonnes) */
+function _spTeamAdvRows(selTeam,fm){
+ var ta=_spCalcTeamAdv(selTeam,fm),s=ta.s||{},o=ta.oppAgg||{},ff=_spFF(ta);
+ function side(x,oRebo,oRebd,ffs,ownPlayers){
+  var fga=(x.pts2r||0)+(x.pts3r||0),fgm=(x.pts2m||0)+(x.pts3m||0),fta=x.lfr||0,to=x.bp||0,pts=2*(x.pts2m||0)+3*(x.pts3m||0)+(x.lfm||0);
+  var has=fga>0||fta>0;if(!has)return {mj:fm.length};
+  var rebo=x.rebo||0,rebd=x.rebd||0,den=fga+0.44*fta+to,rd=(oRebo>0||oRebd>0);
+  return {mj:fm.length,efg:ffs.efg,tov:ffs.tov,ftr:ffs.ftr,
+   ts:(fga+fta)>0?pts/(2*(fga+0.44*fta)):null,ppp:den>0?pts/den:null,
+   orb:rd&&(rebo+oRebd)>0?rebo/(rebo+oRebd):null,drb:rd&&(rebd+oRebo)>0?rebd/(rebd+oRebo):null,
+   trb:rd&&(rebo+rebd+oRebo+oRebd)>0?(rebo+rebd)/(rebo+rebd+oRebo+oRebd):null,
+   ast:ownPlayers&&fgm>0?(x.pd||0)/fgm:null};
+ }
+ var me=side(s,o.rebo||0,o.rebd||0,ff.me,true),op=side(o,s.rebo||0,s.rebd||0,ff.opp,false);
+ var mm=0,aa=0;try{if(window.__xr)(selTeam.players||[]).forEach(function(p){var a=window.__xr.assisted(selTeam,p.id,fm);if(a&&a.made>0){mm+=a.made;aa+=a.ass;}});}catch(e){}
+ me.pass=mm>0?aa/mm:null;
+ return {me:me,opp:op};
+}
 function viewPlayers(selTeam,fm){
  var teamTot=_spAggrTeam(selTeam,fm),rows=[];
  (selTeam.players||[]).forEach(function(p){
@@ -48835,12 +48853,21 @@ function viewPlayers(selTeam,fm){
  var JW=_tgF(selTeam)?'Joueuse':'Joueur';
  var h=hd('Stats avancées individuelles','clique sur une colonne pour classer : un clic du plus haut au plus bas, un second clic en sens inverse')+lgd();
  h+='<div style="font-size:12px;color:#a89880;margin:0 0 8px"><b style="color:#E8C88A">PAN. ASS.%</b> = ses paniers marqués après une passe ÷ ses paniers marqués. Matchs pris en live avec le passeur ; sinon « — ».</div>';
- h+='<div class="spCard" style="overflow-x:auto"><table class="spT xhT"><thead><tr><th>'+JW+'</th>'+COLS.map(function(c){var on=c[0]===st.k;return '<th class="srt'+(on?' on':'')+'" onclick="spSort(\''+c[0]+'\')">'+c[1]+' '+(on?(st.dir==='desc'?'▼':'▲'):'<span style="opacity:.45">⇅</span>')+'</th>';}).join('')+'</tr></thead><tbody>';
  var colVals={};COLS.forEach(function(c){colVals[c[0]]=rows.map(c[2]);});
+ var GRP=[['MATCHS',['mj']],['EFFICACITÉ',['efg','ts','ftr','ppp']],['IMPACT',['pie','usg']],['REBONDS %',['orb','drb','trb']],['JEU %',['ast','pass','tov']]];
+ var ORD=[],FST={};GRP.forEach(function(g){g[1].forEach(function(k,i){var c=COLS.filter(function(x){return x[0]===k;})[0];if(c){ORD.push(c);if(i===0)FST[k]=1;}});});
+ var tr2=_spTeamAdvRows(selTeam,fm);
+ h+='<div class="spCard xhAw"><table class="spT xhT xhA"><colgroup><col style="width:20%"><col style="width:6.5%">'+ORD.slice(1).map(function(){return '<col>';}).join('')+'</colgroup><thead><tr><th rowspan="2" class="xgh0">'+JW+'</th>'
+  +GRP.map(function(g){return '<th colspan="'+g[1].length+'" class="xgh xgs">'+g[0]+'</th>';}).join('')+'</tr><tr>'
+  +ORD.map(function(c){var on=c[0]===st.k;return '<th class="srt'+(on?' on':'')+(FST[c[0]]?' xgs':'')+'" onclick="spSort(\''+c[0]+'\')">'+c[1]+' '+(on?(st.dir==='desc'?'▼':'▲'):'<span style="opacity:.45">⇅</span>')+'</th>';}).join('')+'</tr></thead><tbody>';
  sorted.forEach(function(r){
   var n=nh(r.p);
-  h+='<tr><td><div style="display:flex;align-items:center;gap:12px">'+avatar(r.p,34)+(n?'<span class="spNum">'+esc(n)+'</span>':'')+'<b>'+nameOf(r.p)+'</b></div></td>'
-   +COLS.map(function(c){var v=c[2](r),k=c[4]===0?'':cl(colVals[c[0]],v,!!c[4]);return '<td'+(k?' class="'+k+'"':'')+(c[0]==='mj'?' style="color:#8a7d6a"':'')+'>'+c[3](v)+'</td>';}).join('')+'</tr>';
+  h+='<tr><td><div style="display:flex;align-items:center;gap:12px"><span class="xhAv">'+avatar(r.p,34)+'</span>'+(n?'<span class="spNum">'+esc(n)+'</span>':'')+'<b>'+nameOf(r.p)+'</b></div></td>'
+   +ORD.map(function(c){var v=c[2](r),k=c[4]===0?'':cl(colVals[c[0]],v,!!c[4]);return '<td'+(k||FST[c[0]]?' class="'+(k||'')+(k&&FST[c[0]]?' ':'')+(FST[c[0]]?'xgs':'')+'"':'')+(c[0]==='mj'?' style="color:#8a7d6a"':'')+'>'+c[3](v)+'</td>';}).join('')+'</tr>';
+ });
+ var logo=selTeam.logo?'<img src="'+selTeam.logo+'" class="xhLg" alt="">':'<span class="xhLg"></span>';
+ [['xhTm first',logo+'<b>'+esc(selTeam.name||'Mon équipe')+'</b>',tr2.me],['xhOp','<span class="xhLg"></span><b>Adversaire</b>',tr2.opp]].forEach(function(z){
+  h+='<tr class="'+z[0]+'"><td><div style="display:flex;align-items:center;gap:12px">'+z[1]+'</div></td>'+ORD.map(function(c){var v=z[2][c[0]];return '<td'+(FST[c[0]]?' class="xgs"':'')+'>'+(v==null?'—':c[3](v))+'</td>';}).join('')+'</tr>';
  });
  h+='</tbody></table></div><div class="spN">Seules la meilleure et la pire valeur de chaque colonne sont colorées. TOV% : le plus bas est le meilleur.</div>';
  h+=asHtml(selTeam,fm);
@@ -49448,6 +49475,20 @@ css.textContent='.xoCard:has(.xoTb),.xoCard:has(.xhT),.spCard:has(.xhT){overflow
 +'.xoTb tbody tr:last-child td,.xhT tbody tr:last-child td,.spT tbody tr:last-child td{border-bottom:1px solid '+LN+'!important}'
 +'.xoTb tbody tr:last-child td:first-child,.xhT tbody tr:last-child td:first-child,.spT tbody tr:last-child td:first-child{border-bottom-left-radius:'+R+'}'
 +'.xoTb tbody tr:last-child td:last-child,.xhT tbody tr:last-child td:last-child,.spT tbody tr:last-child td:last-child{border-bottom-right-radius:'+R+'}';
+css.textContent+='.xhAw{container-type:inline-size}.xhA{table-layout:fixed;width:100%}'
++'.xhA th,.xhA td{padding-left:1px!important;padding-right:1px!important}'
++'.xhA thead th{font-size:10px;font-size:clamp(7px,.82cqw,11px);letter-spacing:.04em;white-space:normal!important;line-height:1.2;padding-top:10px!important;padding-bottom:10px!important;vertical-align:middle}'
++'.xhA thead th.xgh{letter-spacing:.16em;text-align:center;font-size:clamp(7px,.78cqw,10px)}'
++'.xhA thead th.xgh0{vertical-align:bottom}'
++'.xhA td{font-size:13px;font-size:clamp(9px,1.12cqw,15px)}'
++'.xhA td:first-child,.xhA th:first-child{padding-left:clamp(8px,1.4cqw,20px)!important;text-align:left;white-space:normal}'
++'.xhA td:first-child div{gap:clamp(5px,.9cqw,12px)!important;min-width:0}.xhA td:first-child b{font-size:clamp(9px,1.1cqw,15px);white-space:nowrap}'
++'.xhA .spNum{font-size:clamp(8px,.9cqw,12px)!important;padding:clamp(1px,.2cqw,3px) clamp(3px,.5cqw,7px)!important}'
++'.xhA .xhAv>span{width:clamp(20px,2.5cqw,34px)!important;height:clamp(20px,2.5cqw,34px)!important;font-size:clamp(7px,.9cqw,12px)!important}'
++'.xhA .xhLg{width:clamp(20px,2.5cqw,34px);height:clamp(20px,2.5cqw,34px);object-fit:contain;display:inline-block;flex-shrink:0}'
++'.xhA .xgs{border-left:1px solid rgba(212,170,106,.28)}'
++'.xhA tr.xhTm td{background:rgba(212,170,106,.07);font-weight:900;color:#E8C88A}.xhA tr.xhTm.first td{border-top:1px solid rgba(212,170,106,.45)}'
++'.xhA tr.xhOp td{background:rgba(255,255,255,.03);font-weight:800;color:#cfc4ae}';
 document.head.appendChild(css);
 var cur=null;
 function grid(tb){var rows=[].slice.call(tb.rows),occ=[],map=new Map();
@@ -53983,20 +54024,25 @@ window.adPdf=function(){
 (function(){var _n=window.navTo;window.navTo=function(p){try{if(p==='matches'&&typeof _dTId!=='undefined'&&gT(_dTId))_matchTeamFilter=[_dTId];}catch(e){}return _n.apply(this,arguments);};})();
 </script><!--ADEND-->
 <script>
-/* v891 — tous les tableaux : coins arrondis partout (aucun coin carré visible) */
+/* v891/894 — tous les tableaux : coins arrondis partout (aucun coin carré visible, même avec cellules fusionnées) */
 (function(){
 var st=document.createElement('style');
 var R='14px';
-st.textContent='table.btpR{border-collapse:separate!important;border-spacing:0}'
-+'table.btpR>:first-child>tr:first-child>:first-child{border-top-left-radius:'+R+'}'
-+'table.btpR>:first-child>tr:first-child>:last-child{border-top-right-radius:'+R+'}'
-+'table.btpR>:last-child>tr:last-child>:first-child{border-bottom-left-radius:'+R+'}'
-+'table.btpR>:last-child>tr:last-child>:last-child{border-bottom-right-radius:'+R+'}'
-+'table.btpR{border-radius:'+R+'}';
+st.textContent='table.btpR{border-collapse:separate!important;border-spacing:0;border-radius:'+R+'}'
++'table.btpR td.btpTL,table.btpR th.btpTL{border-top-left-radius:'+R+'}'
++'table.btpR td.btpTR,table.btpR th.btpTR{border-top-right-radius:'+R+'}'
++'table.btpR td.btpBL,table.btpR th.btpBL{border-bottom-left-radius:'+R+'}'
++'table.btpR td.btpBR,table.btpR th.btpBR{border-bottom-right-radius:'+R+'}';
 document.head.appendChild(st);
-var q=false;function run(){q=false;var t=document.querySelectorAll('table:not(.btpR)');for(var i=0;i<t.length;i++)t[i].classList.add('btpR');}
+function mark(t){var W=t.offsetWidth,H=t.offsetHeight;if(!W||!H)return false;var rs=t.rows,R=rs.length,cs=t.querySelectorAll('td,th'),n=cs.length;if(t.__btpN===n&&t.__btpR===R&&t.__btpW===W)return true;
+ var occ=[],pos=[],C=0,i,j,x,y;
+ for(i=0;i<R;i++){occ[i]=occ[i]||[];var c=0,cl=rs[i].cells;for(j=0;j<cl.length;j++){while(occ[i][c])c++;var cp=cl[j].colSpan||1,rp=cl[j].rowSpan||1;pos.push([cl[j],i,c,cp,rp]);for(y=0;y<rp;y++){occ[i+y]=occ[i+y]||[];for(x=0;x<cp;x++)occ[i+y][c+x]=1;}c+=cp;if(c>C)C=c;}}
+ for(i=0;i<pos.length;i++){var p=pos[i],e=p[0].classList;e.toggle('btpTL',p[1]===0&&p[2]===0);e.toggle('btpTR',p[1]===0&&p[2]+p[3]>=C);e.toggle('btpBL',p[2]===0&&p[1]+p[4]>=R);e.toggle('btpBR',p[2]+p[3]>=C&&p[1]+p[4]>=R);}
+ t.__btpN=n;t.__btpR=R;t.__btpW=W;return true;}
+var q=false;function run(){q=false;var t=document.querySelectorAll('table');for(var i=0;i<t.length;i++){if(!t[i].classList.contains('btpR'))t[i].classList.add('btpR');mark(t[i]);}}
 function sched(){if(q)return;q=true;(window.requestAnimationFrame||setTimeout)(run);}
 new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener('resize',sched);setInterval(sched,1500);
 run();
 })();
 </script>
