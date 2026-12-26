@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-26-889";
+var APP_VERSION="2026-12-26-891";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -48716,7 +48716,7 @@ var CSS=Ec(
 +'.spIco{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(212,170,106,.15);color:#D4AA6A;font-size:16px;flex:none}'
 +'.spFm{margin-top:22px;border-radius:16px;background:#202020;border:1px solid rgba(212,170,106,.15)}'
 +'.spFm summary{display:flex;align-items:center;gap:10px;padding:16px 22px;cursor:pointer;list-style:none}.spFm summary::-webkit-details-marker{display:none}'
-+'.spFm summary b{font-size:15px}.spFm summary em{font-style:normal;margin-left:auto;color:#D4AA6A;font-weight:800}'
++'.spFm summary b{font-size:15px}.spFm summary em{font-style:normal;margin-left:auto;color:#D4AA6A;font-weight:800}.spFm[open]>summary em{font-size:0}.spFm[open]>summary em::after{content:"Masquer ▴";font-size:14px}'
 +'.spFm div.fr{display:grid;grid-template-columns:1fr 2fr;border-top:1px solid rgba(255,255,255,.05);font-size:12px}.spFm div.fr>div{padding:9px 22px}'
 );
 function css(){X.css();if(document.getElementById('xv41css'))return;var s=document.createElement('style');s.id='xv41css';s.textContent=CSS;document.head.appendChild(s);}
@@ -49271,12 +49271,12 @@ function xgCard(t,sub,a,b,fm2,mx,pts){
 }
 function xgHtml(selTeam,fm,ta){
  var R=xgCompute(selTeam,fm);if(!R.n)return '';
- var fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
+ var nt=function(n){return n+' tir'+(n>1?'s':'');},fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
  var r2=R.a2?R.m2/R.a2:null,e2=R.a2?R.x2/R.a2:null,r3=R.a3?R.m3/R.a3:null,e3=R.a3?R.x3/R.a3:null;
  var reg=fa?(R.m2+1.5*R.m3)/fa:null,exg=fa?(R.x2+1.5*R.x3)/fa:null,ppr=fa?(2*R.m2+3*R.m3)/fa:null,ppe=fa?(2*R.x2+3*R.x3)/fa:null;
  var posT=(ta&&ta.ortg&&ta.ptsFor)?ta.ptsFor*100/ta.ortg:null,pppR=(ta&&ta.ortg!=null)?ta.ortg/100:null,pppE=(pppR!=null&&posT&&fa)?pppR+((2*R.x2+3*R.x3)-(2*R.m2+3*R.m3))/posT:null;
  var h=hd('Tirs attendus','expected : le pourcentage qu’un tir de ce type réussit en moyenne, comparé à ce que tu as réussi')
-  +'<div class="spGr" style="grid-template-columns:repeat(2,1fr);gap:18px">'+xgCard('2 points','% réel · % attendu',r2,e2,f1,1,1)+xgCard('3 points','% réel · % attendu',r3,e3,f1,1,1)+xgCard('eFG%','réel · attendu',reg,exg,f1,1,1)+xgCard('Points par possession','réel · attendu',pppR,pppE,f2,2,0)+'</div>';
+  +'<div class="spGr" style="grid-template-columns:repeat(2,1fr);gap:18px">'+xgCard('2 points','% réel · % attendu · '+nt(R.a2),r2,e2,f1,1,1)+xgCard('3 points','% réel · % attendu · '+nt(R.a3),r3,e3,f1,1,1)+xgCard('eFG%','% réel · % attendu · '+nt(fa),reg,exg,f1,1,1)+xgCard('PPP','réel · attendu',pppR,pppE,f2,2,0)+'</div>';
  // qualité
  var tot=R.lvC.tres+R.lvC.ouvert+R.lvC.conteste;
  h+='<div class="spCard" style="padding:18px 22px;margin-top:16px"><b>Qualité des tirs pris</b><div style="font-size:12px;color:#8a7d6a;font-weight:700">'+(tot?'niveau du tir saisi sur '+tot+' tirs sur '+R.n+' ('+Math.round(100*tot/R.n)+' %) · le reste est estimé avec la zone seule':'aucun niveau de tir saisi pour l’instant : les tirs sont estimés avec la zone seule')+'</div>';
@@ -49286,10 +49286,9 @@ function xgHtml(selTeam,fm,ta){
 
 var rf=R.ref,rows=xgRefRows(rf),pc=function(p){return (Math.round(p*1000)/10).toFixed(1).replace('.',',')+' %';};
  if(R.nx)h+='<div class="spN" style="margin-top:12px"><b style="color:#E8C88A">'+R.nc+' tirs comparés sur '+R.n+'.</b> '+R.nx+' tir'+(R.nx>1?'s':'')+' sans aucun tir de référence dans le championnat (aucun tir codé dans leur case zone + niveau) : '+(R.nx>1?'ils sont':'il est')+' laissé'+(R.nx>1?'s':'')+' de côté, du réel comme de l’attendu.</div>';
- var xo=!!_spState.xgOpen;
- h+='<div class="spCard" style="padding:18px 22px;margin-top:16px"><div style="display:flex;align-items:center;gap:12px"><b style="flex:1">Base de référence du championnat</b><button type="button" onclick="spXgT()" style="cursor:pointer;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(212,170,106,.45);background:'+(xo?'rgba(212,170,106,.14)':'transparent')+';color:#E8C88A;font:800 13px Outfit,sans-serif">'+(xo?'Fermer':'Ouvrir')+'</button></div>'
-  +(xo?'<table class="spT" style="margin-top:14px"><thead><tr><th>ZONE</th><th>TRÈS OUVERT</th><th>OUVERT</th><th>CONTESTÉ</th><th>TOUS NIVEAUX</th></tr></thead><tbody>'
-  +rows.map(function(r){return '<tr><td><b>'+r.label+'</b></td>'+r.lv.map(function(o){return '<td>'+(o.ok?'<b style="color:#E8C88A">'+pc(o.p)+'</b><div style="font-size:10px;color:#8a7d6a">'+o.m+'/'+o.a+' tirs</div>':'<span style="color:#6f675a;font-size:11px">aucun tir</span>')+'</td>';}).join('')+'<td>'+(r.zone.a?'<b>'+Math.round(100*r.zone.m/r.zone.a)+' %</b><div style="font-size:10px;color:#8a7d6a">'+r.zone.m+'/'+r.zone.a+' tirs</div>':'—')+'</td></tr>';}).join('')+'</tbody></table>':'')+'</div>';
+ h+='<details class="spFm" style="margin-top:16px;overflow:hidden"><summary><b>Base de référence du championnat</b><em>Afficher ▾</em></summary>'
+  +'<table class="spT"><thead><tr><th>ZONE</th><th>TRÈS OUVERT</th><th>OUVERT</th><th>CONTESTÉ</th><th>TOUS NIVEAUX</th></tr></thead><tbody>'
+  +rows.map(function(r){return '<tr><td><b>'+r.label+'</b></td>'+r.lv.map(function(o){return '<td>'+(o.ok?'<b style="color:#E8C88A">'+pc(o.p)+'</b><div style="font-size:10px;color:#8a7d6a">'+o.m+'/'+o.a+' tirs</div>':'<span style="color:#6f675a;font-size:11px">aucun tir</span>')+'</td>';}).join('')+'<td>'+(r.zone.a?'<b>'+Math.round(100*r.zone.m/r.zone.a)+' %</b><div style="font-size:10px;color:#8a7d6a">'+r.zone.m+'/'+r.zone.a+' tirs</div>':'—')+'</td></tr>';}).join('')+'</tbody></table></details>';
  return h;
 }
 /* ── Tirs attendus par joueur (Individuel) : même base que l'équipe (championnat de « Mes équipes ») ── */
@@ -49300,17 +49299,16 @@ function xpCard(selTeam,fm,st,binMap,cp){
    var o=xgProb(ref,z,sh.lvl||null);if(!o){R.nx++;return;}R.nc++;var is3=!!sh.is3pt,mk=!!sh.made;
    if(is3){R.a3++;if(mk)R.m3++;R.x3+=o.p;}else{R.a2++;if(mk)R.m2++;R.x2+=o.p;}});});
  if(!R.n)return '';
- var fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
+ var nt=function(n){return n+' tir'+(n>1?'s':'');},fa=R.a2+R.a3,f1=function(v){return v==null?'—':(Math.round(v*1000)/10).toFixed(1).replace('.',',')+' %';},f2=function(v){return v==null?'—':v.toFixed(2).replace('.',',');};
  var r2=R.a2?R.m2/R.a2:null,e2=R.a2?R.x2/R.a2:null,r3=R.a3?R.m3/R.a3:null,e3=R.a3?R.x3/R.a3:null;
  var rg=fa?(R.m2+1.5*R.m3)/fa:null,eg=fa?(R.x2+1.5*R.x3)/fa:null;
  var pR=null,pE=null;
  if(!(st.slice>=0)&&fa){var s=_spAggrPlayer(st.pid,fm),den=(s.pts2r||0)+(s.pts3r||0)+0.44*(s.lfr||0)+(s.bp||0);
   if(den>0){pR=(s.pts||0)/den;pE=pR+((2*R.x2+3*R.x3)-(2*R.m2+3*R.m3))/den;}}
  return '<div><div style="font-size:11px;font-weight:800;color:#8a7d6a;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px">Tirs attendus · réel contre attendu</div>'
-  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+xgCard('2 points',R.a2+' tirs',r2,e2,f1,1,1)+xgCard('3 points',R.a3+' tirs',r3,e3,f1,1,1)+xgCard('eFG%','tir global',rg,eg,f1,1,1)+xgCard('Points par possession','réel · attendu',pR,pE,f2,2,0)+'</div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+xgCard('2 points','% réel · % attendu · '+nt(R.a2),r2,e2,f1,1,1)+xgCard('3 points','% réel · % attendu · '+nt(R.a3),r3,e3,f1,1,1)+xgCard('eFG%','% réel · % attendu · '+nt(fa),rg,eg,f1,1,1)+xgCard('PPP','réel · attendu',pR,pE,f2,2,0)+'</div>'
   +(R.nx?'<div style="margin-top:10px;font-size:11px;color:#8a7d6a">'+R.nc+' tirs comparés sur '+R.n+' : '+R.nx+' sans tir de référence dans le championnat.</div>':'')+'</div>';
 }
-window.spXgT=function(){_spState.xgOpen=!_spState.xgOpen;renderStatsPlusPage();};
 /* ── Paniers assistés par zone (Individuel) ── */
 function asHtml(selTeam,fm){
  var st=_spState.as=_spState.as||{pid:null,slice:-1};
@@ -49430,9 +49428,10 @@ window._spPdfData=function(view,selTeam,fm){window.__spD={};css();X.PH.length=0;
 (function(){
 var SEL='.xhR';
 var css=document.createElement('style');
-var R='0px',LN='rgba(212,170,106,.3)';
-css.textContent='.xoCard:has(.xoTb),.xoCard:has(.xhT),.spCard:has(.xhT){overflow-x:clip!important;overflow-y:visible!important;border-radius:0!important}'
+var R='18px',LN='rgba(212,170,106,.3)';
+css.textContent='.xoCard:has(.xoTb),.xoCard:has(.xhT),.spCard:has(.xhT){overflow-x:clip!important;overflow-y:visible!important;border-radius:20px!important}'
 +'.xoTb thead th,.xhT thead th,.spT thead th{position:sticky;z-index:6}'
++'.xoTb,.xhT,table.spT{border-collapse:separate!important;border-spacing:0}.xhT thead tr:first-child th:first-child{border-top-left-radius:'+R+'}.xhT thead tr:first-child th:last-child{border-top-right-radius:'+R+'}'
 /* tableau fermé en haut : coins arrondis + trait supérieur */
 +'.xoTb thead tr:first-child th:first-child,.spT thead tr:first-child th:first-child{border-top-left-radius:'+R+'}'
 +'.xoTb thead tr:first-child th:last-child,.spT thead tr:first-child th:last-child{border-top-right-radius:'+R+'}'
@@ -49937,7 +49936,7 @@ window.spBubSet=function(i){BB.c=i;BB.open=false;bubRender();};
 window.spBubOpen=function(ev){if(ev)ev.stopPropagation();BB.open=!BB.open;bubRender();};
 document.addEventListener('click',function(){if(BB.open){BB.open=false;bubRender();}});
 if(typeof window.renderStatsPlusPage==='function'){var ORIG=window.renderStatsPlusPage;window.renderStatsPlusPage=function(){ORIG.apply(this,arguments);
- try{if(_spState.view!=='players')return;var d=spPlayers();if(!d||!d.rows.length)return;BB.data=d;BB.open=false;X.PH.length=0;var xo=document.querySelector('#pageArea .xo');if(!xo)return;var div=document.createElement('div');div.id='spBub';xo.appendChild(div);div.innerHTML=X.E(bubInner());}catch(e){console.error('Stats+ bulles',e);}};}
+ try{if(_spState.view!=='players')return;var d=spPlayers();if(!d||!d.rows.length)return;BB.data=d;BB.open=false;X.PH.length=0;var xo=document.querySelector('#pageArea .xo');if(!xo)return;var div=document.createElement('div');div.id='spBub';xo.appendChild(div);div.innerHTML=X.E(bubInner());var fmx=[].slice.call(xo.querySelectorAll('details.spFm')).filter(function(x){var b=x.querySelector('summary b');return b&&b.textContent==='Formules';})[0];if(fmx){var ho=fmx.parentNode;if(ho!==xo||ho.lastElementChild!==fmx)xo.appendChild(fmx);}}catch(e){console.error('Stats+ bulles',e);}};}
 /* ====================== Rapport Joueur : évolution ====================== */
 var EV=window._rjEvo=window._rjEvo||{sel:['pts'],open:false,incl:true,d:null};
 function mvOf(s){var t2=s.pts2r||0,t3=s.pts3r||0,tt=t2+t3,tm=(s.pts2m||0)+(s.pts3m||0),lr=s.lfr||0;return{min:s.min||0,pts:s.pts||0,tm:tm,tt:tt,pct:tt>0?tm/tt:NaN,pts2m:s.pts2m||0,pts2r:t2,pct2:t2>0?(s.pts2m||0)/t2:NaN,pts3m:s.pts3m||0,pts3r:t3,pct3:t3>0?(s.pts3m||0)/t3:NaN,lfm:s.lfm||0,lfr:lr,pctlf:lr>0?(s.lfm||0)/lr:NaN,rebo:s.rebo||0,rebd:s.rebd||0,reb:(s.rebo||0)+(s.rebd||0),pd:s.pd||0,inter:s.inter||0,contre:s.contre||0,bp:s.bp||0,fi:s.fi||0,fc:s.fc||0,eval:s.eval||0,pm:s.pm||0};}
@@ -50123,7 +50122,7 @@ css.textContent=[
 '.x48H1{position:relative;padding-bottom:7px;margin:0}.x48H1:after{content:"";position:absolute;left:0;bottom:0;width:56px;height:3px;border-radius:3px;background:linear-gradient(90deg,#E8C88A,rgba(212,170,106,0))}',
 '.x48Bc{font-size:12.5px;color:var(--txt3);margin-bottom:10px;font-weight:600}.x48Bc b{color:var(--acc)}.x48Bc a{color:var(--txt3);cursor:pointer}.x48Bc a:hover{color:var(--acc)}',
 '.x48Sec{font-size:13px;font-weight:900;letter-spacing:.14em;color:var(--acc);text-transform:uppercase;margin:18px 0 10px}',
-'.x48S{overflow-x:auto;border:1px solid var(--bdr);border-radius:0;background:var(--surf)}.x48T{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%;white-space:nowrap}',
+'.x48S{overflow-x:auto;border:1px solid var(--bdr);border-radius:16px;background:var(--surf)}.x48T{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%;white-space:nowrap}',
 '.x48T th{position:sticky;top:0;color:var(--acc);font-size:10.5px;letter-spacing:.08em;font-weight:800;padding:10px 9px;text-align:center;background:#262626;border-bottom:1px solid var(--bdr);cursor:pointer;user-select:none}.x48T tr.gh th{cursor:default;font-size:10px;color:var(--txt3);padding:7px 9px}',
 '.x48T td{padding:8px 5px;font-size:12px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);color:var(--txt2);font-weight:600;background:var(--surf)}',
 '.x48T td:first-child,.x48T th:first-child{text-align:left;position:sticky;left:0;background:var(--surf);z-index:2;padding-left:14px;min-width:190px}.x48T th:first-child{background:#262626;z-index:7}',
@@ -51312,7 +51311,7 @@ window.__x50.qfq=function(rows,nm){try{
 
 /* ---------- Comparaison (même présentation que « Mes équipes ») ---------- */
 var sc=document.createElement('style');
-sc.textContent='.x50Cc{background:#202020;border:1px solid rgba(212,170,106,.15);border-radius:0;overflow:hidden}.x50Ch2{display:grid;align-items:center;padding:12px 6px;background:#171717}.x50Ch2 .t{text-align:center;font-size:12px;font-weight:900;letter-spacing:.16em;color:#D4AA6A;text-transform:uppercase}.x50Ch2 .lg{display:flex;justify-content:center}'
+sc.textContent='.x50Cc{background:#202020;border:1px solid rgba(212,170,106,.15);border-radius:16px;overflow:hidden}.x50Ch2{display:grid;align-items:center;padding:12px 6px;background:#171717}.x50Ch2 .t{text-align:center;font-size:12px;font-weight:900;letter-spacing:.16em;color:#D4AA6A;text-transform:uppercase}.x50Ch2 .lg{display:flex;justify-content:center}'
 +'.x50Cr2{display:grid;align-items:stretch;border-top:1px solid rgba(255,255,255,.05)}.x50Cv{display:flex;align-items:center;justify-content:center;padding:10px 6px;font-size:19px;font-weight:900;color:#F0E8D8;position:relative}.x50Cv.w{color:#4BE08C}.x50Cl{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 26px;font-size:12.5px;font-weight:700;color:#A89880;background:rgba(255,255,255,.02)}'
 +'.x50Dt{position:absolute;top:50%;margin-top:-6px;width:12px;height:12px;border-radius:50%;background:#3DDC84;box-shadow:0 0 10px rgba(61,220,132,.65)}.x50Dt.l{left:12px}.x50Dt.r{right:12px}'
 +'.x50Hero{margin-top:6px;padding:26px 34px;border-radius:20px;border:1px solid rgba(212,170,106,.15);background:radial-gradient(90% 140% at 50% 0,rgba(212,170,106,.12),transparent 70%),#202020}.x50Id{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.x50Id b{font-size:24px;font-weight:900;line-height:1.1;color:#F0E8D8}.x50Id small{font-size:13px;color:#8a7d6a;font-weight:700}.x50Big{font-size:76px;font-weight:900;line-height:1;color:#F0E8D8}'
@@ -52835,12 +52834,19 @@ function legend(d,y){
   d.setFont('helvetica','normal');d.setFontSize(7.2);txt(d,[68,68,68]);d.text(l[1],x+6.4+1.6,y+2.8);x+=6.4+1.6+d.getTextWidth(l[1])+4.2;});}
 var _RQ=[];function rqBox(x,y,w,h,col,lw){_RQ.push([x,y,x+w,y,col,lw],[x,y+h,x+w,y+h,col,lw],[x,y,x,y+h,col,lw],[x+w,y,x+w,y+h,col,lw]);}
 function rqLine(x1,y1,x2,y2,col,lw){_RQ.push([Math.min(x1,x2),Math.min(y1,y2),Math.max(x1,x2),Math.max(y1,y2),col,lw]);}
-function rqFB(d,x,y,w,h,fc,col,lw){if(fc){fill(d,fc);d.rect(x,y,w,h,'F');}rqBox(x,y,w,h,col,lw);}
+var _RC=[];function rqFB(d,x,y,w,h,fc,col,lw){_RC.push([x,y,x+w,y+h]);if(fc){fill(d,fc);d.rect(x,y,w,h,'F');}rqBox(x,y,w,h,col,lw);}
 function rqFlush(d){var q=_RQ;_RQ=[];q.sort(function(a,b){return b[5]-a[5];});var kept=[],E=0.02;
  q.forEach(function(s){var hz=Math.abs(s[1]-s[3])<E,c=hz?s[1]:s[0],a=hz?s[0]:s[1],b=hz?s[2]:s[3];
   for(var i=0;i<kept.length;i++){var k=kept[i];if(k.h===hz&&Math.abs(k.c-c)<E&&k.a<=a+E&&k.b>=b-E)return;}
   kept.push({h:hz,c:c,a:a,b:b,s:s});});
- kept.forEach(function(k){var s=k.s;draw(d,s[4]);d.setLineWidth(s[5]);d.line(s[0],s[1],s[2],s[3]);});}
+ kept.forEach(function(k){var s=k.s;draw(d,s[4]);d.setLineWidth(s[5]);d.line(s[0],s[1],s[2],s[3]);});
+ var C=_RC;_RC=[];var n=C.length,par=[];for(var i=0;i<n;i++)par[i]=i;function f(i){while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;}
+ for(var i=0;i<n;i++)for(var j=i+1;j<n;j++){var a=C[i],b=C[j];if(a[0]<=b[2]+0.4&&b[0]<=a[2]+0.4&&a[1]<=b[3]+0.4&&b[1]<=a[3]+0.4){var ra=f(i),rb=f(j);if(ra!==rb)par[ra]=rb;}}
+ var G={};for(var i=0;i<n;i++){var r=f(i),g=G[r];if(!g)G[r]=C[i].slice();else{g[0]=Math.min(g[0],C[i][0]);g[1]=Math.min(g[1],C[i][1]);g[2]=Math.max(g[2],C[i][2]);g[3]=Math.max(g[3],C[i][3]);}}
+ Object.keys(G).forEach(function(k){var g=G[k],w=g[2]-g[0],h=g[3]-g[1];if(w<8||h<4)return;var R=Math.min(3.2,h/2,w/2),K=.5523*R;
+  [[g[0],g[1],1,1],[g[2],g[1],-1,1],[g[0],g[3],1,-1],[g[2],g[3],-1,-1]].forEach(function(c){var cx=c[0],cy=c[1],sx=c[2],sy=c[3];
+   fill(d,[255,255,255]);d.lines([[sx*R,0],[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx,cy,[1,1],'F',true);
+   draw(d,[214,204,180]);d.setLineWidth(0.25);d.lines([[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx+sx*R,cy,[1,1],'S',false);});});}
 function tableHead(d,RE,y,g){
  var cw=g.cw,x=M;
  function cell(x,y,w,h,t,sz,col,cs){rqFB(d,x,y,w,h,[243,239,230],[214,204,180],0.18);d.setFont('helvetica','bold');var z=sz;d.setFontSize(z);while(z>3.6&&d.getTextWidth(t)+(t.length-1)*cs>w-1.2){z-=0.2;d.setFontSize(z);}txt(d,col);sp(d,t,x+w/2,y+h/2+z*0.13,cs,'center');}
@@ -53032,6 +53038,7 @@ function header(D,ctx){var y=74,h=98;
 /* ── tableau match par match ── */
 function table(D,y,rows,rh,first,last){
  var cols=D.cols,n=cols.length,w0=178,cw=(RX-MX-w0)/n,x0=MX,tw=RX-MX,hh=19;
+ var yEnd=y+hh*2+rh*rows.length+((last&&D.mj>1)?2*rh:0);d.saveGraphicsState();d.roundedRect(x0,y,tw,yEnd-y,9,9,null);d.clip();d.discardPath();
  var gb={};var a=0;D.GRP.forEach(function(g){gb[a]={n:g[1].length,t:g[0]};a+=g[1].length;});
  /* en-têtes */
  RR(x0,y,tw,hh*2,0,[243,239,230]);
@@ -53059,7 +53066,7 @@ function table(D,y,rows,rh,first,last){
  d.line(x0+w0,y+hh,x0+tw,y+hh);
  S([205,191,157]);d.setLineWidth(1);d.line(x0+w0,y,x0+w0,yb);
  var gs=D.gStart||{};cols.forEach(function(k,i){var gx=x0+w0+i*cw;if(gs[k]&&i>0){S([205,191,157]);d.setLineWidth(1.1);d.line(gx,y,gx,yb);}else if(i>0){S([224,217,200]);d.setLineWidth(0.8);d.line(gx,y+hh,gx,yb);}});
- S([214,204,180]);d.setLineWidth(1);d.rect(x0,y,tw,yb-y,'S');
+ d.restoreGraphicsState();S([214,204,180]);d.setLineWidth(1);d.roundedRect(x0,y,tw,yb-y,9,9,'S');
  return yb;}
 /* ── cartes graphiques ── */
 function card(x,y,w,h){RR(x,y,w,h,10,[251,248,242],[217,205,180],1.2);}
@@ -53183,8 +53190,18 @@ function T(t,x,y,px,o){o=o||{};t=clean(t);fnt(o.b);fz(px);C(o.c||INK);var cs=o.c
  var xx=o.a=='c'?x-w/2:o.a=='r'?x-w:x;if(cs)d.text(t,xx,y,{charSpace:cs});else d.text(t,xx,y);return w;}
 function TW(t,px,b,cs){t=clean(t);fnt(b);fz(px);return d.getTextWidth(t)+(t.length>0?(t.length-1)*(cs||0):0);}
 var SEEN={},QL=[];function SEG(x1,y1,x2,y2,c,lw){var k=[x1,y1,x2,y2].map(function(v){return Math.round(v*10);}).join('|');if(SEEN[k])return;SEEN[k]=1;QL.push([x1,y1,x2,y2,c,lw]);}
-function FLUSHL(){QL.forEach(function(q){S(q[4]);d.setLineWidth(q[5]||1);d.line(q[0],q[1],q[2],q[3]);});QL=[];SEEN={};}
-function RR(x,y,w,h,r,fc,sc,lw){if(!(w>0&&h>0))return;if(!r&&sc){if(fc){F(fc);d.rect(x,y,w,h,'F');}SEG(x,y,x+w,y,sc,lw);SEG(x,y+h,x+w,y+h,sc,lw);SEG(x,y,x,y+h,sc,lw);SEG(x+w,y,x+w,y+h,sc,lw);return;}if(fc)F(fc);if(sc){S(sc);d.setLineWidth(lw||1);}var m=fc&&sc?'FD':fc?'F':'S';if(r)d.roundedRect(x,y,w,h,r,r,m);else d.rect(x,y,w,h,m);}
+var CELLS=[];
+function MASKS(){var C=CELLS;CELLS=[];if(!C.length)return;var n=C.length,par=[];for(var i=0;i<n;i++)par[i]=i;function f(i){while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;}
+ for(var i=0;i<n;i++)for(var j=i+1;j<n;j++){var a=C[i],b=C[j];if(a[0]<=b[2]+1.5&&b[0]<=a[2]+1.5&&a[1]<=b[3]+1.5&&b[1]<=a[3]+1.5){var ra=f(i),rb=f(j);if(ra!==rb)par[ra]=rb;}}
+ var G={};for(var i=0;i<n;i++){var r=f(i),g=G[r];if(!g)G[r]=[C[i][0],C[i][1],C[i][2],C[i][3]];else{g[0]=Math.min(g[0],C[i][0]);g[1]=Math.min(g[1],C[i][1]);g[2]=Math.max(g[2],C[i][2]);g[3]=Math.max(g[3],C[i][3]);}}
+ Object.keys(G).forEach(function(k){var g=G[k],w=g[2]-g[0],h=g[3]-g[1];if(w<24||h<12)return;var R=Math.min(12,h/2,w/2),K=.5523*R;
+  [[g[0],g[1],1,1],[g[2],g[1],-1,1],[g[0],g[3],1,-1],[g[2],g[3],-1,-1]].forEach(function(c){var cx=c[0],cy=c[1],sx=c[2],sy=c[3];
+   var arc=[sx*0,0,0,0,0,0];
+   F([255,255,255]);d.lines([[sx*R,0],[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx,cy,[1,1],'F',true);
+   S([214,204,180]);d.setLineWidth(1);d.lines([[-sx*K,0,-sx*R,sy*(R-K),-sx*R,sy*R]],cx+sx*R,cy,[1,1],'S',false);});});}
+function FLUSHL(){QL.forEach(function(q){S(q[4]);d.setLineWidth(q[5]||1);d.line(q[0],q[1],q[2],q[3]);});QL=[];SEEN={};MASKS();}
+function RR(x,y,w,h,r,fc,sc,lw){if(!(w>0&&h>0))return;if(!r&&sc){CELLS.push([x,y,x+w,y+h]);if(fc){F(fc);d.rect(x,y,w,h,'F');}SEG(x,y,x+w,y,sc,lw);SEG(x,y+h,x+w,y+h,sc,lw);SEG(x,y,x,y+h,sc,lw);SEG(x+w,y,x+w,y+h,sc,lw);return;}if(fc)F(fc);if(sc){S(sc);d.setLineWidth(lw||1);}var m=fc&&sc?'FD':fc?'F':'S';if(r)d.roundedRect(x,y,w,h,r,r,m);else d.rect(x,y,w,h,m);}
+function RCB(x,y,w,h){d.saveGraphicsState();d.roundedRect(x,y,w,h,12,12,null);d.clip();d.discardPath();}function RCE(x,y,w,h){d.restoreGraphicsState();S([214,204,180]);d.setLineWidth(1);d.roundedRect(x,y,w,h,12,12,"S");}
 function CI(cx,cy,r,fc,sc,lw){if(fc)F(fc);if(sc){S(sc);d.setLineWidth(lw||1);}d.circle(cx,cy,r,fc&&sc?'FD':fc?'F':'S');}
 function LN(x1,y1,x2,y2,c,lw){if(x1===x2||y1===y2){SEG(x1,y1,x2,y2,c,lw);return;}S(c);d.setLineWidth(lw||1);d.line(x1,y1,x2,y2);}
 function OP(a){try{d.setGState(new d.GState({opacity:a}));}catch(e){}}
@@ -53324,7 +53341,7 @@ function pgCollectifXG(D){
  SEC(272,'Tirs attendus','expected : ce que ces tirs rapportent en moyenne, comparé à ce que tu as réellement marqué',1.28,RX-330);
  var fa=X.a2+X.a3,r2=X.a2?X.m2/X.a2:null,e2=X.a2?X.x2/X.a2:null,r3=X.a3?X.m3/X.a3:null,e3=X.a3?X.x3/X.a3:null,reg=fa?(X.m2+1.5*X.m3)/fa:null,exg=fa?(X.x2+1.5*X.x3)/fa:null,ppr=fa?(2*X.m2+3*X.m3)/fa:null,ppe=fa?(2*X.x2+3*X.x3)/fa:null;
  var pT=(ta&&ta.ortg&&ta.ptsFor)?ta.ptsFor*100/ta.ortg:null,pR=(ta&&ta.ortg!=null)?ta.ortg/100:null,pE=(pR!=null&&pT&&fa)?pR+((2*X.x2+3*X.x3)-(2*X.m2+3*X.m3))/pT:null;
- var C4=[['2 points','% réel · % attendu',r2,e2,f1,1,1],['3 points','% réel · % attendu',r3,e3,f1,1,1],['eFG%','réel · attendu',reg,exg,f1,1,1],['Points par tir','réel · attendu',ppr,ppe,f2,2,0],['Points par possession','réel · attendu',pR,pE,f2,2,0]],w4=(RX-MX-4*12)/5,y1=286,h1=124;
+ var ntx=function(n){return n+' tir'+(n>1?'s':'');};var C4=[['2 points','% réel · % attendu · '+ntx(X.a2),r2,e2,f1,1,1],['3 points','% réel · % attendu · '+ntx(X.a3),r3,e3,f1,1,1],['eFG%','% réel · % attendu · '+ntx(fa),reg,exg,f1,1,1],['PPP','réel · attendu',pR,pE,f2,2,0]],w4=(RX-MX-3*12)/4,y1=286,h1=124;
  C4.forEach(function(c,i){var x=MX+i*(w4+12),dif=(c[2]!=null&&c[3]!=null)?c[2]-c[3]:null,good=dif!=null&&dif>=0;
   RR(x,y1,w4,h1,13,[251,248,242],[217,205,180],1.5);T(c[0],x+16,y1+27,14,{b:1,w:w4-110});T(c[1],x+16,y1+41,9.4,{c:MUT,w:w4-110});
   var txt=dif==null?'—':(dif<0?'−':'+')+(c[6]?Math.abs(dif*100).toFixed(1).replace('.',',')+' pt':Math.abs(dif).toFixed(2).replace('.',','));
@@ -53334,14 +53351,14 @@ function pgCollectifXG(D){
  var tot=X.lvC.tres+X.lvC.ouvert+X.lvC.conteste,y2=y1+h1+17;
  RR(MX,y2,RX-MX,86,13,[251,248,242],[217,205,180],1.5);T('Qualité des tirs pris',MX+20,y2+26,14,{b:1});
  T(tot?'niveau du tir saisi sur '+tot+' tirs sur '+X.n+' ('+Math.round(100*tot/X.n)+' %) · le reste est estimé avec la zone seule':'aucun niveau de tir saisi : les tirs sont estimés avec la zone seule',MX+20,y2+41,9.6,{c:MUT});
- if(tot){var bx=MX+20,bw=RX-MX-40;[['tres','Très ouvert',[200,236,213],[46,139,62]],['ouvert','Ouvert',[250,230,196],[176,106,16]],['conteste','Contesté',[246,214,212],RED]].forEach(function(l){var v=X.lvC[l[0]];if(!v)return;var w=bw*v/tot;RR(bx,y2+50,w,26,0,l[2]);T(l[1]+' '+Math.round(100*v/tot)+' %',bx+w/2,y2+67,10.5,{b:1,c:l[3],a:'c',w:w-8});bx+=w;});}
+ if(tot){var bx=MX+20,bw=RX-MX-40;d.saveGraphicsState();d.roundedRect(bx,y2+50,bw,26,8,8,null);d.clip();d.discardPath();[['tres','Très ouvert',[200,236,213],[46,139,62]],['ouvert','Ouvert',[250,230,196],[176,106,16]],['conteste','Contesté',[246,214,212],RED]].forEach(function(l){var v=X.lvC[l[0]];if(!v)return;var w=bw*v/tot;RR(bx,y2+50,w,26,0,l[2]);T(l[1]+' '+Math.round(100*v/tot)+' %',bx+w/2,y2+67,10.5,{b:1,c:l[3],a:'c',w:w-8});bx+=w;});d.restoreGraphicsState();}
  /* base de référence du championnat */
  var rf=X.ref,rows=window.__xg.refRows(rf);
  NEWPAGE('COLLECTIF',false);
  SEC(105,'Base de référence du championnat','% de réussite des tirs selon la zone et le niveau',1.28);
  T((rf.champ?rf.champ+' · ':'')+'tous les tirs codés de '+rf.nTeams+' équipe'+(rf.nTeams>1?'s':'')+' dans ce championnat : '+rf.n+' tirs. Dès qu’il y a un tir dans une case, elle est calculée ; sinon « aucun tir ».',MX,128,10.4,{c:[102,102,102],w:RX-MX});
  var ty=146,cws=[250,0,0,0,0];var rest=RX-MX-cws[0];for(var q=1;q<5;q++)cws[q]=rest/4;
- var hd=['ZONE','TRÈS OUVERT','OUVERT','CONTESTÉ','TOUS NIVEAUX'],x=MX;
+ var hd=['ZONE','TRÈS OUVERT','OUVERT','CONTESTÉ','TOUS NIVEAUX'],x=MX;RCB(MX,ty,RX-MX,26+rows.length*34);
  hd.forEach(function(t,j){RR(x,ty,cws[j],26,0,[243,239,230],[214,204,180],1);T(t,j==0?x+10:x+cws[j]/2,ty+17,8.3,{b:1,c:[85,85,85],cs:.5,a:j==0?'l':'c'});x+=cws[j];});
  ty+=26;
  rows.forEach(function(r,i){var yy=ty+i*34,x2=MX;
@@ -53349,7 +53366,7 @@ function pgCollectifXG(D){
   cells.push([r.zone.a?Math.round(100*r.zone.m/r.zone.a)+' %':'—',r.zone.a?r.zone.m+'/'+r.zone.a+' tirs':'',1]);
   RR(x2,yy,cws[0],34,0,null,[224,217,200],1);T(r.label,x2+10,yy+21,10.5,{b:1,w:cws[0]-16});x2+=cws[0];
   cells.forEach(function(c,j){RR(x2,yy,cws[j+1],34,0,null,[224,217,200],1);if(c[2]){T(c[0],x2+cws[j+1]/2,yy+15,11,{b:1,c:GD,a:'c'});T(c[1],x2+cws[j+1]/2,yy+27,8,{c:MUT,a:'c'});}else{T(c[0],x2+cws[j+1]/2,yy+15,9,{c:[160,150,130],a:'c'});T(c[1],x2+cws[j+1]/2,yy+27,8,{c:[160,150,130],a:'c'});}x2+=cws[j+1];});});
- var ny=ty+rows.length*34+22;
+ RCE(MX,ty-26,RX-MX,26+rows.length*34);var ny=ty+rows.length*34+22;
  T('Total équipe : 2PM attendus '+dc(X.x2)+' sur '+X.a2+' tirs à 2 pts ('+f1(e2)+') · 3PM attendus '+dc(X.x3)+' sur '+X.a3+' tirs à 3 pts ('+f1(e3)+')',MX,ny,10,{b:1,c:GD});
  T('xeFG% = (2PM attendus + 1,5 × 3PM attendus) ÷ tirs = '+f1(exg)+(X.nx?' · '+X.nc+' tirs comparés sur '+X.n+' ('+X.nx+' sans aucun tir de référence)':''),MX,ny+17,9.4,{c:MUT,w:RX-MX});
 }
@@ -53360,26 +53377,26 @@ function pgAssist(A){
   var top=NEWPAGE('INDIVIDUEL',false);top=88;
   SEC(top+14,'Paniers assistés par zone','% de paniers assistés par zone · assistés / réussis',1.1,RX-380);top+=34;
   var cw=[170,52,52,52],rest=RX-MX-cw.reduce(function(a,b){return a+b;},0),zw=rest/zd.length,x=MX;
-  var cap=Math.floor((746-top-hh)/42);if(cap<1)cap=1;
+  var cap=Math.floor((746-top-hh)/42);if(cap<1)cap=1;var nA=Math.min(cap,rows.length-i);RCB(MX,top,RX-MX,hh+nA*42);
   ['JOUEUR'.replace('JOUEUR',g.JJ),'RÉUSSIS','ASSISTÉS','% ASS.'].forEach(function(t,j){RR(x,top,cw[j],hh,0,[243,239,230],[214,204,180],1);T(t,j==0?x+10:x+cw[j]/2,top+22,8,{b:1,c:[85,85,85],cs:.4,a:j==0?'l':'c'});x+=cw[j];});
   zd.forEach(function(z){RR(x,top,zw,hh,0,[243,239,230],[214,204,180],1);var L=wrap(z.label,7.4,1,zw-6);L.slice(0,2).forEach(function(l,k){T(l,x+zw/2,top+(L.length>1?15:22)+k*10,7.4,{b:1,c:[85,85,85],a:'c'});});x+=zw;});
   var y=top+hh,n=Math.min(cap,rows.length-i);
-  if(!rows.length){EMPTY(y+10,'Aucun panier marqué sur cette sélection.');return;}
+  if(!rows.length){d.restoreGraphicsState();EMPTY(y+10,'Aucun panier marqué sur cette sélection.');return;}
   for(var k=0;k<n;k++,i++){var r=rows[i],yy=y+k*42,cy=yy+21;x=MX;
    RR(x,yy,cw[0],42,0,null,[205,191,157],1);AVT(x+22,cy,13,r.p);T((r.p.first||'')+' '+(r.p.last||''),x+44,cy+4,10.5,{b:1,w:cw[0]-52});x+=cw[0];
    [String(r.m),String(r.a),r.m?Math.round(100*r.a/r.m)+' %':'—'].forEach(function(t,j){RR(x,yy,cw[j+1],42,0,null,[224,217,200],1);T(t,x+cw[j+1]/2,cy+4.5,11,{b:j==2,c:j==2?GD:INK,a:'c'});x+=cw[j+1];});
    zd.forEach(function(z){var o=r.zs[z.key],pc=o.m?Math.round(100*o.a/o.m):null,fc=pc==null?null:pc>=70?[222,242,226]:pc>=45?[252,243,214]:[250,226,225];RR(x,yy,zw,42,0,fc,[224,217,200],1);
     if(pc==null)T('—',x+zw/2,cy+4,11,{c:[153,153,153],a:'c'});else{T(pc+' %',x+zw/2,cy+1,11,{b:1,a:'c'});T(o.a+'/'+o.m,x+zw/2,cy+13,7.8,{c:MUT,a:'c'});}x+=zw;});}
-  NOTE(Math.min(738,y+n*42+16),'Couleur = % de paniers assistés de la zone (vert 70 % et plus, jaune 45 à 69 %, rouge en dessous). Chiffres = assistés / réussis.',8.6);
+  RCE(MX,top,RX-MX,hh+n*42);NOTE(Math.min(738,y+n*42+16),'Couleur = % de paniers assistés de la zone (vert 70 % et plus, jaune 45 à 69 %, rouge en dessous). Chiffres = assistés / réussis.',8.6);
   first=false;if(i>=rows.length)break;}
 }
 /* ───────── CHRONO 24 s ───────── */
-function TBL(y,tb,rh){var n=tb.head.length,fw=tb.fw,cw=(RX-MX-fw)/(n-1),x=MX;rh=rh||24;
+function TBL(y,tb,rh){var n=tb.head.length,fw=tb.fw,cw=(RX-MX-fw)/(n-1),x=MX;rh=rh||24;var y00=y,hT=24;tb.rows.forEach(function(r){hT+=r.p?30:rh;});RCB(MX,y00,RX-MX,hT);
  tb.head.forEach(function(t,j){var w=j==0?fw:cw;RR(x,y,w,24,0,[243,239,230],[214,204,180],1);T(t,j==0?x+10:x+w/2,y+16,7.8,{b:1,c:[85,85,85],cs:.3,a:j==0?'l':'c'});x+=w;});y+=24;
  tb.rows.forEach(function(r,i){x=MX;var h=r.p?30:rh;if(r.tot)RR(MX,y,RX-MX,h,0,[238,228,206]);
   r.cells.forEach(function(t,j){var w=j==0?fw:cw;RR(x,y,w,h,0,null,[224,217,200],1);
    if(j==0&&r.p){AVT(x+20,y+h/2,10,r.p);T(t,x+38,y+h/2+4,10,{b:1,w:fw-46});}else T(t,j==0?x+10:x+w/2,y+h/2+4,j==0?10.5:10,{b:j==0||j==2||r.tot,c:j==2&&t!=='—'?GD:INK,a:j==0?'l':'c'});x+=w;});y+=h;});
- return y;}
+ RCE(MX,y00,RX-MX,hT);return y;}
 function pgChrono(D){
  NEWPAGE('CHRONO 24 S',true);
  SEC(157,'Chrono des 24 secondes','chaque action est rangée selon les secondes restantes · '+D.nC+' match'+(D.nC>1?'s':'')+' avec chrono sur '+D.nM,1,RX-MX-300);
@@ -53401,6 +53418,7 @@ function pgIndividuel(D){
   var y0=NEWPAGE('INDIVIDUEL',first),y;
   if(first){SEC(156,'Stats individuelles avancées','classées par '+lab+' '+(D.st.dir==='desc'?'décroissant':'croissant')+' · '+CTX.nm+' match'+(CTX.nm>1?'s':''),z);LGD(177,"Meilleure de l'équipe",'Moins bonne de l\'équipe');y=190;}
   else y=y0+10;
+  var nI=Math.min(Math.floor((752-(y+hh))/rh),rows.length-i);if(nI<1)nI=1;var yI=y;RCB(MX,yI,RX-MX,hh+nI*rh);
   /* en-tête */
   RR(MX,y,tw0,hh,0,[243,239,230],[214,204,180],1);T(g.JJ,MX+10,y+16,8.3,{b:1,c:[85,85,85],cs:.5});
   var x=MX+tw0;RR(x,y,mj,hh,0,[243,239,230],[214,204,180],1);T('MJ',x+mj/2,y+16,8.3,{b:1,c:[85,85,85],cs:.5,a:'c'});x+=mj;
@@ -53412,7 +53430,7 @@ function pgIndividuel(D){
    RR(MX,yy,tw0,rh,0,null,[205,191,157],1);AVT(MX+19,yy+rh/2,11.5,r.p);T((r.p.first||'')+' '+(r.p.last||''),MX+36,yy+rh/2+3.6,10.4,{b:1,w:tw0-42});
    var x2=MX+tw0;RR(x2,yy,mj,rh,0,null,[224,217,200],1);T(r.cells[0].t,x2+mj/2,yy+rh/2+3.4,9.4,{c:[153,153,153],a:'c'});x2+=mj;
    r.cells.slice(1).forEach(function(c){var st=c.k=='G2'?GRNF:c.k=='R2'?RED:null;RR(x2,yy,cwid,rh,0,st,[224,217,200],1);T(c.t,x2+cwid/2,yy+rh/2+3.4,9.4,{b:1,c:st?[255,255,255]:[51,51,51],a:'c'});x2+=cwid;});}
-  y+=n*rh;
+  y+=n*rh;RCE(MX,yI,RX-MX,y-yI);
   first=false;
   if(i>=rows.length){NOTE(y+16,'EFG% = tir effectif · TS% = tir réel · USG% = part des possessions utilisées · AST% = passes décisives · TOV% = balles perdues · PIE% = impact global sur le match. Les couleurs comparent les '+g.Js+' entre elles sur chaque colonne.',8.3);break;}
  }
@@ -53976,6 +53994,24 @@ window.adPdf=function(){
 };
 (function(){var _n=window.navTo;window.navTo=function(p){try{if(p==='matches'&&typeof _dTId!=='undefined'&&gT(_dTId))_matchTeamFilter=[_dTId];}catch(e){}return _n.apply(this,arguments);};})();
 </script><!--ADEND-->
+<script>
+/* v891 — tous les tableaux : coins arrondis partout (aucun coin carré visible) */
+(function(){
+var st=document.createElement('style');
+var R='14px';
+st.textContent='table.btpR{border-collapse:separate!important;border-spacing:0}'
++'table.btpR>:first-child>tr:first-child>:first-child{border-top-left-radius:'+R+'}'
++'table.btpR>:first-child>tr:first-child>:last-child{border-top-right-radius:'+R+'}'
++'table.btpR>:last-child>tr:last-child>:first-child{border-bottom-left-radius:'+R+'}'
++'table.btpR>:last-child>tr:last-child>:last-child{border-bottom-right-radius:'+R+'}'
++'table.btpR{border-radius:'+R+'}';
+document.head.appendChild(st);
+var q=false;function run(){q=false;var t=document.querySelectorAll('table:not(.btpR)');for(var i=0;i<t.length;i++)t[i].classList.add('btpR');}
+function sched(){if(q)return;q=true;(window.requestAnimationFrame||setTimeout)(run);}
+new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
+run();
+})();
+</script>
 </body>
 </html>
 
