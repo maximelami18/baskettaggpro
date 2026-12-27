@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-27-918";
+var APP_VERSION="2026-12-27-919";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -50329,7 +50329,9 @@ window.x48Sort=function(id,k){var s=X.sort[id]||{};if(s.k===k)s.d=-s.d;else{s={k
 
 /* ---------- cartes ---------- */
 function cover(inner,chipL,chipR,key,extra,rOff){return'<div class="bx-cv"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1">'+inner+'</div>'+(chipL?'<span class="pl rk" style="left:14px;right:auto;z-index:2">'+chipL+'</span>':'')+(chipR?'<span class="pl" style="z-index:2'+(rOff?';right:'+rOff+'px':'')+'">'+chipR+'</span>':'')+''+(extra||'')+'</div>';}
-function nPlayersLg(lg){var nm=lgName(lg);return DB.scPlayers.filter(function(p){return(p.lgs||[]).concat(p.lg?[p.lg]:[]).some(function(x){return nz(x)===nz(nm);});}).length;}
+function nPlayersLg(lg){var nm=lgName(lg),NM={},R={},pre=lg+'|',tm=sx().tm,info=(DB.scMeta||{}).lgInfo||{};[nm,bbLgName(lg),String(lg).replace(/-/g,' '),(info[lg]||{}).name,(sx().lg[lg]||{}).name].forEach(function(x){if(x)NM[nz(x)]=1;});
+  Object.keys(tm).forEach(function(k){if(k.indexOf(pre)===0)((tm[k]||{}).players||[]).forEach(function(q){if(q&&q.slug)R[q.slug]=1;});});
+  return DB.scPlayers.filter(function(p){if(p.bbSlug&&R[p.bbSlug])return true;var nmOk=(p.lgs||[]).concat(p.lg?[p.lg]:[]).some(function(x){return NM[nz(x)];});if(!nmOk)nmOk=((DB.scGames||{})[p.id]||[]).some(function(r){return r&&r[26]&&NM[nz(r[26])];});return nmOk&&(!window.rcAtt||window.rcAtt(p,nm)!==false);}).length;}
 function lgCard(lg){var d=lgData(lg),ct=lgCt(lg),nt=d?d.teams.length:0,np=nPlayersLg(lg),at=d&&d.at,nm=lgName(lg),q=Q(lg);
   return'<div class="bx-bc2 xvS" style="cursor:pointer" onclick="x48Go(\'lg\',\''+q+'\')"><div class="xvBand" style="background:#D4AA6A"><b>'+(ct?(ct.f||'')+' '+E2(String(ct.n).toUpperCase()):'')+'</b><b>'+(d?nt+' ÉQUIPE'+(nt>1?'S':''):'À IMPORTER')+'</b></div>'
    +'<div class="bx-cv xvCv xvBig"><div class="w">'+logoEl(lgLogo(lg),nm,190)+'</div><span class="x48Dots" title="Modifier" onclick="event.stopPropagation();x48CardMenu(\''+q+'\',\''+Q(lgLogo(lg))+'\')">⋯</span>'
@@ -50392,7 +50394,7 @@ function homeHtml(){var L=leagues(),kp=function(i,v,l){return'<div class="sc-kpi
   var h='<div class="sc x48"><div class="sc-hero sc-h315"><div class="sc-wm315">SCOUT</div><div class="sc-hl"><div class="sc-kick">Basket Tagg Pro</div><div class="sc-h1 x48NoT">SCOUT</div></div>'
   +'<div class="sc-act x898A">'+seaSel()+'<button class="sc-btn" onclick="x48Go(\'cmp\')">⚖️ Comparer les championnats</button></div>'
   +'<div class="sc-kpis">'+kp('🏆',L.length,'Championnats')+kp('🛡',nt,'Équipes')+kp('👥',np,'Joueurs')+kp('⏱',at?ago(at):'—','Dernière actualisation')+'</div></div><div style="height:22px"></div>'+pgBar();
-  var no=0;try{no=orphList().length;}catch(e){}h+='<div class="x48Orph" style="margin:0 0 14px;padding:14px 18px;border-radius:16px;border:1px solid '+(no?'rgba(224,82,82,.45)':'var(--bdr)')+';background:'+(no?'rgba(224,82,82,.08)':'rgba(255,255,255,.03)')+';display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="flex:1;min-width:220px;font-weight:700">'+(no?no+' joueur'+(no>1?'s':'')+' importé'+(no>1?'s':'')+' restent dans ta liste alors que leur championnat n’est plus importé.':'Aucun joueur sans championnat importé.')+'</span><button class="sc-btn" onclick="x48PurgeOrph()">🧹 Nettoyer</button></div>';
+  var no=0;try{no=orphList().length;}catch(e){}if(no)h+='<div class="x48Orph" style="margin:0 0 14px;padding:14px 18px;border-radius:16px;border:1px solid '+(no?'rgba(224,82,82,.45)':'var(--bdr)')+';background:'+(no?'rgba(224,82,82,.08)':'rgba(255,255,255,.03)')+';display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="flex:1;min-width:220px;font-weight:700">'+(no?no+' joueur'+(no>1?'s':'')+' importé'+(no>1?'s':'')+' restent dans ta liste alors que leur championnat n’est plus importé.':'Aucun joueur sans championnat importé.')+'</span><button class="sc-btn" onclick="x48PurgeOrph()">🧹 Nettoyer</button></div>';
   h+=window.x48GenBar()+'<div class="bx-grid">'+L.filter(window.x48GenOk).map(lgCard).join('')+'<div class="bx-add" onclick="x48Add()"><b>+ Ajouter un championnat</b><span>Importer les équipes, stats et joueurs</span></div></div></div>';return h;}
 function head(logo,name,sub,refLbl,refFn,extra){return'<div class="x48Hd">'+logo+'<div><h1 class="x48H1">'+E2(name)+'</h1><small>'+sub+'</small></div><span style="flex:1"></span>'+seaSel()+(extra||'')+'<button class="bx-btn" '+(X.busy?'disabled':'')+' onclick="'+refFn+'">🔄 '+refLbl+'</button></div>';}
 function emptyHtml(txt,btn){return'<div class="x48Emp"><b>'+txt+'</b>'+(X.load['x']?'':'')+(btn||'')+'</div>';}
