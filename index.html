@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-27-925";
+var APP_VERSION="2026-12-27-927";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -38805,7 +38805,7 @@ function bbBar(p){var ss=bbSeasons(p);if(!ss.length)return'';bbFillComps(p);var 
   var pill=function(k,l,lg){return'<button class="bb-sp'+(sel===k?' on':'')+'" onclick="scSsn(\''+k+'\')">'+lg+l+'</button>';};
   return'<div class="bb-sea">'+pill('all','Toutes les saisons','')+ss.map(function(s){var lgs=[];bbRowsOf(p,s).forEach(function(r){var u=bbClubLogo(r);if(u&&lgs.indexOf(u)<0)lgs.push(u);});return pill(s,s,lgs.length?lgs.map(function(u){return cl2(u,24,"this.parentNode.outerHTML=\'<span class=bb-ph></span>\'");}).join(''):'<span class="bb-ph"></span>');}).join('')+'</div>';}
 window.scSsn=function(k){SC.ssn=k;SC.mf='';drawer();};
-function bbCompsCell(p,r){var L=bbCompsOf(p,r);if(!L.length)return bbCompCell(r);return'<span class="bb-cs">'+L.map(function(l){return lgBadge(l);}).join('')+'</span>';}
+function bbCompsCell(p,r){var L=bbCompsOf(p,r);if(!L.length)return bbCompCell(r);var h=L.map(function(l){return lgBadge(l);}).join('');if(!h){var f=[];if(r.comp)f.push(r.comp);if(r.compSlug){try{var _n=bbLgName(r.compSlug);if(_n&&f.indexOf(_n)<0)f.push(_n);}catch(e){}}for(var i=0;i<f.length&&!h;i++)h=lgBadge(f[i]);}return'<span class="bb-cs">'+h+'</span>';}
 function bbCompCell(r){var _na=window.__lgP&&window.rcAtt&&r.comp&&window.rcAtt(window.__lgP,r.comp)===false;if(_na)return'<span style="color:var(--txt3)">—</span>';return (r.compLogo&&bbImp(r.comp))?'<img class="bb-cl" src="'+E(r.compLogo)+'" referrerpolicy="no-referrer" title="'+E(r.comp||'')+'" onerror="this.outerHTML=\''+(r.comp?'':'')+'—\'">':(r.comp?(lgBadge(r.comp)||'<span style="color:var(--txt3)">—</span>'):'<span style="color:var(--txt3)">—</span>');}
 function bbSeasonTbl(p){if(!(p.bbs&&p.bbs.length))return seasonTbl(p);var sel=bbSel(p),R=p.bbs.slice().sort(function(a,b){return String(b.season).localeCompare(String(a.season))||String(b.last||'').localeCompare(String(a.last||''))||((b.gp||0)-(a.gp||0));});
   var f=function(v){return v==null?'—':f1b(v);},pc=function(v){return v==null?'—':pcb(v);};
@@ -38839,6 +38839,7 @@ function rankInner(p){var ls=rkLeaguesOf(p);if(!ls.length)return'';var mg=rkMinG
   if(p.bbs&&p.bbs.length){var sl=bbSel(p);if(sl!==bbCur(p)||sl==='all')return hd('')+M('Le classement est disponible pour la saison en cours : choisis-la dans la barre du haut.');}
   var names=ls.map(function(x){return x[0];}),lg=(SC.mf&&names.indexOf(SC.mf)>=0)?SC.mf:(ls.length===1?ls[0][0]:'');
   if(!lg)return hd('')+M('Choisis une compétition dans « Stats par match » pour voir le classement.');
+  if((typeof bbImp==='function'&&!bbImp(lg))||(window.rcAtt&&window.rcAtt(p,lg)===false))return hd('')+M('Championnat non importé pour ce joueur : pas de classement.');
   var XP=null;try{XP=window.__xr&&window.__xr.pos(p,lg);}catch(e){console.error(e);}
   var gp=XP?XP.gp:ls.filter(function(x){return x[0]===lg;})[0][1],body;
   if(gp<mg)body=M('Pas classé : '+gp+' match'+(gp>1?'s':'')+' joué'+(gp>1?'s':'')+' dans cette compétition (minimum '+mg+').');
@@ -54553,6 +54554,8 @@ window.rcDiag=function(){var I=window.__x48i,sc=window.__scb&&window.__scb.SC,ou
   var info=(DB.scMeta||{}).lgInfo||{};out.push('lgInfo: '+Object.keys(info).map(function(k){return k+'='+info[k].name;}).join(' ; '));
   var keys=Object.keys(tm),by={};keys.forEach(function(k){var a=k.split('|'),d=tm[k]||{},inR=false;[d.players].concat(Object.keys(d.pc||{}).map(function(c){return d.pc[c];})).forEach(function(L){(L||[]).forEach(function(q){if(q&&q.slug&&q.slug===p.bbSlug)inR=true;});});(by[a[0]]=by[a[0]]||{n:0,in:0}).n++;if(inR)by[a[0]].in++;});
   out.push('ÉQUIPES par championnat (nb équipes, dont où le joueur est dans l’effectif): '+JSON.stringify(by));
+  var rl={};((DB.scGames||{})[p.id]||[]).forEach(function(r){rl[r[26]]=1;});Object.keys(rl).forEach(function(n){out.push('LIGNE parcours « '+n+' » : rcAtt = '+window.rcAtt(p,n));});
+  var tn=[];Object.keys(tm).forEach(function(k){if(/^(lfb|euroleague)\|/.test(k))tn.push(k+' => '+((tm[k]||{}).name||'?'));});out.push('ÉQUIPES lfb/euroleague: '+tn.join(' ; '));
   var names=['EuroLeague','LBWL','LFB'];names.forEach(function(n){out.push('rcAtt("'+n+'") = '+window.rcAtt(p,n));});}
  }catch(e){out.push('ERREUR '+e.message);}
  var o=document.getElementById('rcDiag');if(o)o.remove();o=document.createElement('div');o.id='rcDiag';o.style.cssText='position:fixed;inset:20px;z-index:99999;background:#111;color:#eee;border:1px solid #D4AA6A;border-radius:16px;padding:18px;overflow:auto;font:12px/1.5 monospace;white-space:pre-wrap';
