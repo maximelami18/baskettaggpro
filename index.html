@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-27-921";
+var APP_VERSION="2026-12-27-922";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -54503,12 +54503,17 @@ window.rcCanon=function(n,fem){var I=window.__x48i;if(!I||!n)return null;var k=f
   var g=pick[0],nm=ln(g),coll=ks.some(function(g2){return g2!==g&&k(ln(g2))===k(nm)&&gf(g2)!==gf(g);});
   return nm+(coll&&gf(g)?' Féminin':'');};
 window.rcLabelF=function(l){if(/\sf[ée]minin$/i.test(String(l)))return true;return!window.rcCanon(l,false);};
-window.rcAtt=function(p,n){var I=window.__x48i;if(!I||!p||!p.bbSlug||!n)return true;var k=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\((?![^)]*(?:f\b|fem|wom|dam))[^)]*\)/g,'').replace(/[^a-z0-9]/g,'');},t=k(String(n).replace(/\sf[ée]minin$/i,'')),info=(DB.scMeta&&DB.scMeta.lgInfo)||{},ks=[],hit=[],tm;
+window.rcAtt=function(p,n){var I=window.__x48i;if(!I||!p||!n)return true;var k=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\((?![^)]*(?:f\b|fem|wom|dam))[^)]*\)/g,'').replace(/[^a-z0-9]/g,'');},t=k(String(n).replace(/\sf[ée]minin$/i,'')),info=(DB.scMeta&&DB.scMeta.lgInfo)||{},ks=[],hit=[],tm;
   try{tm=I.sx().tm;Object.keys(I.sx().lg).forEach(function(g){ks.push(g);});((DB.scMeta&&DB.scMeta.bbLeagues)||[]).forEach(function(g){if(ks.indexOf(g)<0)ks.push(g);});}catch(e){return true;}
-  ks.forEach(function(g){var ln='';try{ln=I.lgName(g);}catch(e){}if([g,ln,(info[g]||{}).name].some(function(x){return x&&k(x)===t;}))hit.push(g);});
-  if(!hit.length)return true;var known=false;
-  for(var i=0;i<hit.length;i++){var pre=hit[i]+'|';for(var key in tm){if(key.indexOf(pre)!==0)continue;var pl=(tm[key]||{}).players;if(pl&&pl.length){known=true;for(var j=0;j<pl.length;j++)if(pl[j]&&pl[j].slug===p.bbSlug)return true;}}}
-  return !known;};
+  ks.forEach(function(g){var ln='';try{ln=I.lgName(g);}catch(e){}var rn=((DB.scMeta&&DB.scMeta.lgRen)||{})[g];if([g,ln,(info[g]||{}).name].concat(rn&&rn.from||[]).some(function(x){return x&&k(x)===t;}))hit.push(g);});
+  if(!hit.length)return true;var known=false,teams={},slugs={};
+  for(var i=0;i<hit.length;i++){var pre=hit[i]+'|';for(var key in tm){if(key.indexOf(pre)!==0)continue;known=true;var d=tm[key]||{},q=key.split('|');slugs[q[1]]=1;if(d.name)teams[k(d.name)]=1;
+    if(p.bbSlug){var lists=[d.players];if(d.pc)for(var c in d.pc)lists.push(d.pc[c]);for(var a=0;a<lists.length;a++){var pl=lists[a];if(pl)for(var j=0;j<pl.length;j++)if(pl[j]&&pl[j].slug===p.bbSlug)return true;}}}}
+  if(!known)return true;
+  if(p.clubSlug&&slugs[p.clubSlug])return true;
+  var cl={};if(p.club)cl[k(p.club)]=1;((DB.scGames||{})[p.id]||[]).forEach(function(r){if(r&&r[34]&&k(r[26])===t)cl[k(r[34])]=1;});
+  for(var c2 in cl){if(c2&&teams[c2])return true;}
+  return false;};
 var GC=null;
 window.rcGender=function(p){if(!p)return'M';var tm,sig;try{tm=window.__x48i.sx().tm;sig=Object.keys(tm).length+'|'+(DB.scPlayers||[]).length;}catch(e){return window.plFem0?(window.plFem0(p)?'F':'M'):'M';}
   if(!GC||GC.sig!==sig){var F={},T={};Object.keys(tm).forEach(function(key){var q=key.split('|'),fm=false;try{fm=!!window.lgFem(q[0]);}catch(e){}if(!fm)return;T[q[1]]=1;((tm[key]||{}).players||[]).forEach(function(pp){if(pp&&pp.slug)F[pp.slug]=1;});});GC={sig:sig,F:F,T:T};}
