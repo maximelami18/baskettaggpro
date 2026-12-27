@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-27-924";
+var APP_VERSION="2026-12-27-925";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -37153,7 +37153,7 @@ window.scEbBulk=function(){if(_ebBulk){_ebBulk.stop=true;return;}db();
   Promise.all([work(),work(),work()]).then(function(){_ebBulk=null;if(st.odd&&st.odd.length){console.log('[Scout] fiches sans stats ou à vérifier ('+st.odd.length+') :\n'+st.odd.join('\n'));window._ebOdd=st.odd;}try{saveDB();}catch(e){}renderScoutPage();
     toast(st.streak>=15?'Arrêt : le serveur ne répond pas (fonction eb-fiche déployée ?) · '+st.ok+' fiches chargées':(st.stop?'Arrêté':'✓ Terminé')+' · '+st.ok+' fiche'+(st.ok>1?'s':'')+' chargée'+(st.ok>1?'s':'')+(st.bad?' · '+st.bad+' échec(s)':'')+(st.odd&&st.odd.length?' · '+st.odd.length+' sans stats ou à vérifier (voir console)':''),st.bad||st.streak>=15?'red':'acc');});};
 window.scDs=function(l){SC.ds=l||'';drawer();};
-function closeDr(){var o=document.getElementById('scDr');if(o)o.remove();SC.open=null;}
+function closeDr(){var o=document.getElementById('scDr');if(o)o.remove();SC.open=null;window.__lgP=null;}
 window.scClose=function(){closeDr();renderScoutPage();};
 function ytq(p){return'https://www.youtube.com/results?search_query='+encodeURIComponent(full(p)+' '+(p.club||'')+' basketball');}
 function drawer(){var p=pl(SC.open);if(!p)return;var o=document.getElementById('scDr'),ps=posOf(p.pos),s=stOf(sn(p)),age=ageOf(p);
@@ -38293,7 +38293,7 @@ window.scMediaClose=function(){var o=document.getElementById('scMd');if(o)o.remo
 window.scHl=function(id){var p=pl(id);if(!p)return;var v=(p.videos||[])[0];if(v&&v.url){window.open(v.url,'_blank','noopener');return;}toast('Aucune vidéo pour l\'instant : ajoutes-en dans « Médias & notes »','acc');scMedia(id);};
 
 /* ── fiche joueur ── */
-function drawer(){var _p=pl(SC.open);window.__lgP=_p||null;try{return drawer0();}finally{window.__lgP=null;}}
+function drawer(){var _p=pl(SC.open);window.__lgP=_p||null;return drawer0();}
 function drawer0(){var p=pl(SC.open);if(!p)return;var o=document.getElementById('scDr'),ps=posOf(p.pos),age=ageOf(p),lib=isLibre(p);
   if(SC.mfId!==p.id){SC.mfId=p.id;SC.mf='';SC.rf='';SC.ssn='';}
   if(!o){o=document.createElement('div');o.id='scDr';o.className='sc-ov';o.onclick=function(e){if(e.target===o)scClose();};document.body.appendChild(o);}
@@ -54512,7 +54512,8 @@ window.rcAtt=function(p,n){var I=window.__x48i;if(!I||!p||!n)return true;var k=f
   if(!known)return true;
   if(p.clubSlug&&slugs[p.clubSlug])return true;
   var cl={};if(p.club)cl[k(p.club)]=1;((DB.scGames||{})[p.id]||[]).forEach(function(r){if(r&&r[34]&&k(r[26])===t)cl[k(r[34])]=1;});
-  for(var c2 in cl){if(c2&&teams[c2])return true;}
+  for(var c2 in cl){if(!c2)continue;if(teams[c2])return true;if(c2.length>=4)for(var tn in teams){if(tn.length>=4&&(tn.indexOf(c2)>=0||c2.indexOf(tn)>=0))return true;}}
+  if(p.clubSlug&&p.clubSlug.length>=4)for(var sl in slugs){if(sl.length>=4&&(sl.indexOf(p.clubSlug)>=0||p.clubSlug.indexOf(sl)>=0))return true;}
   return false;};
 var GC=null;
 window.rcGender=function(p){if(!p)return'M';var tm,sig;try{tm=window.__x48i.sx().tm;sig=Object.keys(tm).length+'|'+(DB.scPlayers||[]).length;}catch(e){return window.plFem0?(window.plFem0(p)?'F':'M'):'M';}
@@ -54557,6 +54558,9 @@ window.rcDiag=function(){var I=window.__x48i,sc=window.__scb&&window.__scb.SC,ou
  var o=document.getElementById('rcDiag');if(o)o.remove();o=document.createElement('div');o.id='rcDiag';o.style.cssText='position:fixed;inset:20px;z-index:99999;background:#111;color:#eee;border:1px solid #D4AA6A;border-radius:16px;padding:18px;overflow:auto;font:12px/1.5 monospace;white-space:pre-wrap';
  o.textContent=out.join('\n\n');var b=document.createElement('button');b.textContent='Fermer';b.style.cssText='position:sticky;top:0;float:right;padding:6px 12px';b.onclick=function(){o.remove();};o.insertBefore(b,o.firstChild);document.body.appendChild(o);};
 document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.altKey&&(e.key==='d'||e.key==='D'||e.code==='KeyD')){e.preventDefault();window.rcDiag();}});
+
+/* le contexte « joueur de la fiche » ne sert qu'à la fiche : jamais pour les listes derrière */
+['renderScoutPage','rcRender'].forEach(function(n){var f=window[n];if(typeof f!=='function'||f.__lgw)return;var w=function(){var s=window.__lgP;window.__lgP=null;try{return f.apply(this,arguments);}finally{if(window.__lgP==null)window.__lgP=s;}};w.__lgw=1;window[n]=w;});
 
 /* RC-END */
 </script>
