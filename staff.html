@@ -481,7 +481,7 @@ function load(code,silent){
       }).catch(function(){S.err='Code inconnu ou accès désactivé. Vérifie le code auprès du coach.';paint();return false;});
     }
     S.code=code;lsSet('code',code);S.me={name:r.name,role:r.role,sid:r.sid};S.root=r.payload||{};S.notes=r.notes||[];
-    var sv=lsGet('tid',null);if(S.tid==null&&sv!=null)S.tid=sv;setTeam();lsSet('tid',S.tid);
+    var sv=lsGet('tid',null);if(S.tid==null&&sv!=null){S.tid=sv;S.tmf=lsGet('tmf',null);}setTeam();var _sl=tmSel();if(_sl.indexOf(String(S.tid))<0){S.tid=_sl[0];setTeam();}if(_sl.length<2)S.tmf=null;lsSet('tid',S.tid);lsSet('tmf',S.tmf);
     var sg=JSON.stringify([S.me,S.root,S.notes,S.tid]);save();S.err='';notifyNew();if(typeof Notification!=='undefined'&&Notification.permission=='granted')pushSub();
     if(silent&&sg===S._sg)return true;S._sg=sg;paint();return true;
   }).catch(function(e){
@@ -1411,9 +1411,9 @@ window.BTP={
     var msg=kind=='renew'?'Créer un nouveau code pour '+a.n+' ?\nL’ancien code et l’ancien lien ne fonctionneront plus.':kind=='off'?'Désactiver l’accès de '+a.n+' ?':'Réactiver l’accès de '+a.n+' ?';if(!confirm(msg))return;
     if(!navigator.onLine){toast('Il faut du réseau');return;}
     rpc('ps_staff_cmd',{p_code:S.code,p_kind:kind,p_target:code}).then(function(){var p=lsGet('accPend',{});p[code]={k:kind,at:Date.now()};lsSet('accPend',p);toast('✓ Demande envoyée au logiciel');paint();}).catch(function(){toast('Envoi impossible pour le moment');});},
-  tmt:function(id){id=String(id);var f=tmSel().slice(),i=f.indexOf(id);if(i>=0){if(f.length>1)f.splice(i,1);}else f.push(id);S.tmf=f;paint();},
-  teamS:function(id){S.tid=id;lsSet('tid',id);setTeam();S.tmf=null;S.pb=null;S.pr=null;paint();},
-  team:function(id){S.tmf=null;S.tid=id;lsSet('tid',id);setTeam();S.pb=null;S.pbg=null;S.pr=null;S.sel=null;S.sd=null;S.wk=0;S.tab='planning';S.sub='menu';S.view='planning';paint();},
+  tmt:function(id){id=String(id);var f=tmSel().slice(),i=f.indexOf(id);if(i>=0){if(f.length>1)f.splice(i,1);}else f.push(id);S.tmf=f.length>1?f:null;lsSet('tmf',S.tmf);var nt=f.indexOf(String(S.tid))>=0?S.tid:f[0];if(String(nt)!=String(S.tid)){S.tid=nt;lsSet('tid',nt);setTeam();S.pb=null;S.pr=null;}paint();},
+  teamS:function(id){S.tid=id;lsSet('tid',id);setTeam();S.tmf=null;lsSet('tmf',null);S.pb=null;S.pr=null;paint();},
+  team:function(id){S.tmf=null;lsSet('tmf',null);S.tid=id;lsSet('tid',id);setTeam();S.pb=null;S.pbg=null;S.pr=null;S.sel=null;S.sd=null;S.wk=0;S.tab='planning';S.sub='menu';S.view='planning';paint();},
   pbPlay:function(){if(!AN)return;if(AN.g>=AN.total)AN.g=0;AN.playing=!AN.playing;pbBtn2();},
   pbRst:function(){if(!AN)return;AN.g=0;AN.playing=true;pbBtn2();},
   pbSeek:function(v){if(!AN)return;AN.g=v/1000*AN.total;AN.playing=false;pbBtn2();},
