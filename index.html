@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2026-12-28-944";
+var APP_VERSION="2026-12-28-945";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -50156,6 +50156,7 @@ var CT={'betclic-elite':['France','🇫🇷'],'pro-b':['France','🇫🇷'],'nm1
 function E2(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function Q(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
 function nz(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+function nmk(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean).sort().join('');}
 function nowY(){return B.yr()||new Date().getFullYear();}
 function seaLbl(y){return y+'-'+(+y+1);}
 var MTC={},MTH=0;var MTK=['sec','pts','ast','stl','blk','m2','a2','m3','a3','ftm','fta','oreb','dreb','to','ba','pf','fd','pm','eval'];
@@ -50297,9 +50298,9 @@ function frTeams(lg){var r=lgRec(lg);if(r.fr&&r.fr.length)return Promise.resolve
 function frOf(lg,t){var r=lgRec(lg),L=r.fr||[];return L.filter(function(x){return x.slug===t.slug;})[0]||L.filter(function(x){return nz(x.name)===nz(t.name);})[0]||L.filter(function(x){var a=nz(x.name),b=nz(t.name);return a&&b&&(a.indexOf(b)>=0||b.indexOf(a)>=0);})[0]||null;}
 function bioOf(p){if(!p||!p.bbSlug||p.bio!=null||p.bioAt)return Promise.resolve();return xCall('action=bio&slug='+encodeURIComponent(p.bbSlug)).then(function(j){p.bio=j.bio||'';p.bioAt=Date.now();}).catch(function(){});}
 /* joueurs d'une équipe : fiche complète (existant) + texte de présentation */
-function playedOf(lg,t,y){var own=((sx().sc[tmKey(lg,t.slug,y)]||{}).games||[]).filter(function(g){return g.done&&g.id&&sheetOf(g.id);});if(!own.length)return null;var S={};Object.keys(sx().sc).forEach(function(k){var a=k.split('|');if(a[0]!==lg||a[2]!==String(y))return;((sx().sc[k]||{}).games||[]).forEach(function(g){if(!g.done||!g.id)return;var m=sheetOf(g.id);if(!m)return;m.players.forEach(function(r){var o=nr(r.st);if(o.sec>0)S[r.slug]=1;});});});return S;}
+function playedOf(lg,t,y){var own=((sx().sc[tmKey(lg,t.slug,y)]||{}).games||[]).filter(function(g){return g.done&&g.id&&sheetOf(g.id);});if(!own.length)return null;var S={};Object.keys(sx().sc).forEach(function(k){var a=k.split('|');if(a[0]!==lg||a[2]!==String(y))return;((sx().sc[k]||{}).games||[]).forEach(function(g){if(!g.done||!g.id)return;var m=sheetOf(g.id);if(!m)return;m.players.forEach(function(r){var o=nr(r.st);if(o.sec>0){S[r.slug]=1;if(r.name)S['n:'+nmk(r.name)]=1;}});});});return S;}
 function importPlayers(lg,t,fr,st,lab){if(String(curSea())!==String(nowY()))return Promise.resolve();
-  return bbCall('action=roster&team='+encodeURIComponent(fr.slug)).then(function(r){var P=r.players||[];var PL=playedOf(lg,t,curSea());if(PL){P=P.filter(function(pp){if(PL[pp.slug])return true;st.skip++;return false;});}st.tot+=P.length;var c=Promise.resolve();
+  return bbCall('action=roster&team='+encodeURIComponent(fr.slug)).then(function(r){var P=r.players||[];var PL=playedOf(lg,t,curSea());if(PL){P=P.filter(function(pp){if(PL[pp.slug]||PL['n:'+nmk(pp.name)])return true;st.skip++;return false;});}st.tot+=P.length;var c=Promise.resolve();
     P.forEach(function(pp,i){c=c.then(function(){if(X.stop)return;say(lab+' · '+pp.name+'\n'+(i+1)+'/'+P.length+' joueurs');
       return bbCall('action=player&slug='+encodeURIComponent(pp.slug)+'&league='+encodeURIComponent(lg)+'&year='+nowY()).then(function(j2){if(!bbHasCur(j2)){st.skip++;return;}bbApply(j2,lg,fr,st);st.n++;var p=DB.scPlayers.filter(function(x){return x.bbSlug===pp.slug;})[0];return bioOf(p);}).catch(function(e){st.fail++;st.errs.push(pp.name+' : '+e.message);}).then(function(){return wait(700);});});});
     return c;});}
@@ -50443,7 +50444,7 @@ function teamHtml(){var lg=X.lg,ts=X.team,y=curSea(),d=lgData(lg,y),t=d&&d.teams
   else if(X.tabT==='adv'){P=msPlayers(lg,ts,y,tr,t,P);h+=cpBar(lg,tr)+msBar(lg,ts,y,tr,t)+'<div class="x48Sec">Statistiques avancées des joueurs</div>'+table('pa',G_PA,P,'Joueur',plNameCell(lg),'pie');}
   else{if(!mine.length)h+=emptyHtml('Aucune fiche joueur pour cette équipe','<div style="margin-top:6px;font-size:13px">Les fiches se remplissent lors de l’actualisation de la saison en cours.</div>');else{SC.view='grid';h+='<div id="scRes"><div class="sc-cnt315"><span><b style="color:var(--txt)">'+mine.length+'</b> joueur'+(mine.length>1?'s':'')+'</span></div><div class="sc-grid">'+mine.map(card).join('')+'</div></div>';}}
   return h+'</div>';}
-function inTeam(p,tr,t){var sl=tr.players.map(function(x){return x.slug;});if(p.bbSlug&&sl.indexOf(p.bbSlug)>=0)return true;if(!tr.players.length)return false;var c=nz(p.club);return!!c&&(c===nz(t.name)||(nz(tr.name)&&c===nz(tr.name)));}
+function inTeam(p,tr,t){var sl=tr.players.map(function(x){return x.slug;});if(p.bbSlug&&sl.indexOf(p.bbSlug)>=0)return true;if(!tr.players.length)return false;var pk=nmk((p.first||'')+' '+(p.last||''));if(pk&&tr.players.some(function(x){return nmk(x.name)===pk;}))return true;var c=nz(p.club);return!!c&&(c===nz(t.name)||(nz(tr.name)&&c===nz(tr.name)));}
 function cmpAgg(lg,y){var d=lgData(lg,y);if(!d||!d.teams||!d.teams.length)return null;
   try{window.x48RdF=null;if(Object.keys(sxm().mt).length)d.teams.forEach(function(t){recalcT(lg,y,t);});}catch(e){console.error(e);}
   var T=d.teams.filter(function(t){return t.st&&t.st.gp>0;});if(!T.length)return null;
