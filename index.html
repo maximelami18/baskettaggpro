@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function(){
 var _SB_URL="https://umuvirwbtpflizxupwbr.supabase.co";
 // Version de ce fichier — à incrémenter à chaque déploiement, en cohérence avec la valeur
 // mise à jour dans la table Supabase `app_version` (voir _checkAppVersion ci-dessous).
-var APP_VERSION="2027-01-01-1000";
+var APP_VERSION="2027-01-01-1001";
 /* ═══ v682 — saisons dans le carnet du coach (affichage uniquement ; base d'exercices commune) ═══ */
 function seaDateIn(tid,d){
   var t=seaTeam(tid);if(!t||!d)return true;var L=seaList(t);if(L.length<2)return true;
@@ -51163,15 +51163,15 @@ window.exportScoutCollectifPDF=function(mode){
  KP.forEach(function(k,i){var x=M+i*(kw+2);card(d,x,y,kw,13.2,3);spt(d,k[0],x+kw/2,y+4.4,5.4,C_MUT,0.4,'center');tx(d,k[1],x+kw/2,y+10.6,13,true,k[2],'center');});
  y+=16;
  /* hero */
- var fams=root.kids,nf=fams.length,hr=Math.ceil(nf/3),hh=Math.max(40,hr*(27)+4+(hr-1)*2.6);
+ var fams=root.kids,nf=fams.length,fcols=nf<=3?Math.max(1,nf):(nf===4?2:3),hr=Math.ceil(nf/fcols),hh=Math.max(40,hr*(27)+4+(hr-1)*2.6);
  card(d,M,y,CW,hh,4);var ppR=pcR(root.ppp,def);
  spt(d,def?'DÉFENSE — PTS ENCAISSÉS / POSSESSION':'ATTAQUE — POINTS / POSSESSION',M+7,y+7,6.4,C_GOLDD,0.5,'left');
  tx(d,(root.ppp!=null?root.ppp.toFixed(2):'—'),M+7,y+19,30,true,ppR);d.setFontSize(30);var pw=sw(d,root.ppp!=null?root.ppp.toFixed(2):'—');tx(d,'PPP',M+7+pw+2,y+19,9,true,C_MUT);
  var st=[['Possessions',String(root.poss)],[def?'Points':'Points',String(root.pts)],[def?'Stops':'Réussites',root.rea+' ('+Math.round(root.rea/(root.poss||1)*100)+' %)']],sxx=M+7;
  st.forEach(function(s){lab(s[0],sxx,y+hh-10.5);tx(d,s[1],sxx,y+hh-5,9,true,C_TX);sxx+=Math.max(26,sw(d,s[1])+8);});
  qd(d,C_BD);d.setLineWidth(0.25);d.line(M+84,y+4,M+84,y+hh-4);
- var fx0=M+89,fw=(CW-89-5-2*2.6)/3;
- fams.forEach(function(f,i){var r=Math.floor(i/3),c=i%3,x=fx0+c*(fw+2.6),yy=y+3+r*(27+2.6);card(d,x,yy,fw,27,3,[255,255,255]);
+ var fx0=M+89,availW=CW-89-5,chH=(hh-6-(hr-1)*2.6)/hr;
+ fams.forEach(function(f,i){var r=Math.floor(i/fcols),c=i%fcols,cnt=Math.min(fcols,nf-r*fcols),fw=(availW-(cnt-1)*2.6)/cnt,x=fx0+c*(fw+2.6),y0c=y+3+r*(chH+2.6),yy=y0c+Math.max(0,(chH-27)/2);card(d,x,y0c,fw,chH,3,[255,255,255]);
   tx(d,clipT(d,f.n,fw-6,8,true),x+3.5,yy+5.6,8,true,C_TX);var pp=pcR(f.ppp,def);tx(d,f.ppp!=null?f.ppp.toFixed(2):'—',x+3.5,yy+14.2,18,true,pp);d.setFontSize(18);var w1=sw(d,f.ppp!=null?f.ppp.toFixed(2):'—');tx(d,'PPP',x+3.5+w1+1.4,yy+14.2,6,true,C_MUT);
   tx(d,f.poss+' poss.  ·  '+f.pts+' pts',x+3.5,yy+18.4,6.6,false,[91,82,64]);
   var part=Math.round(f.poss/root.poss*100);qf(d,[238,230,210]);d.roundedRect(x+3.5,yy+20,fw-7,1.8,0.9,0.9,'F');qf(d,pp);d.roundedRect(x+3.5,yy+20,Math.max(1.8,(fw-7)*part/100),1.8,0.9,0.9,'F');tx(d,part+' % des possessions',x+3.5,yy+24.6,5.4,false,C_MUT);});
@@ -51180,14 +51180,14 @@ window.exportScoutCollectifPDF=function(mode){
  var rowsN=0;fams.forEach(function(f){rowsN+=1+f.kids.length;});
  ensure(10+rowsN*5.3+4,'RENTABILITÉ');
  h2(d,def?'Répartition de notre défense':'Répartition de notre attaque',M,y+3);tx(d,'famille › sous-famille  ·  % des possessions  ·  PPP  ·  % = part du niveau au-dessus',M+(def?70:68),y+3,6.6,false,C_MUT);
- y+=6;var rh0=y;card(d,M,y,CW,rowsN*5.3+3,3);var ry=y+3.4;
+ y+=6;var rh0=y;card(d,M,y,CW,rowsN*5.3+3,3);var ry=y+1.5+2.65;
  var bx=M+58,bw=CW-58-64;
- function repRow(n,par,lvl){var part=Math.round(n.poss/par.poss*100),pp=pcR(n.ppp,def),ind=lvl?5:0;
-  tx(d,clipT(d,n.n,52-ind,lvl?7:8,!lvl),M+4+ind,ry+1.6,lvl?7:8,!lvl,lvl?[61,54,41]:C_TX);
-  qf(d,lvl?[241,235,218]:[238,230,210]);d.roundedRect(bx,ry-1.4,bw,lvl?2.6:3.6,1,1,'F');qf(d,pp);if(lvl){d.setGState(new d.GState({opacity:0.6}));}d.roundedRect(bx,ry-1.4,Math.max(1.2,bw*part/100),lvl?2.6:3.6,1,1,'F');if(lvl){d.setGState(new d.GState({opacity:1}));}
-  tx(d,part+' %',bx+bw+9,ry+1.4,lvl?6.4:7,true,C_TX,'right');
-  var t=(n.ppp!=null?n.ppp.toFixed(2):'—')+' PPP';d.setFont('helvetica','bold');d.setFontSize(6.4);var cw2=17;if(lvl){qf(d,[255,255,255]);qd(d,pp);d.setLineWidth(0.35);d.roundedRect(bx+bw+11.5,ry-2.2,cw2,4.4,2.2,2.2,'FD');tx(d,t,bx+bw+11.5+cw2/2,ry+0.9,6.4,true,pp,'center');}else{qf(d,pp);d.roundedRect(bx+bw+11.5,ry-2.2,cw2,4.4,2.2,2.2,'F');tx(d,t,bx+bw+11.5+cw2/2,ry+0.9,6.4,true,[255,255,255],'center');}
-  tx(d,n.poss+' poss.  ·  '+n.pts+' pts',W-M-3,ry+1.2,6.2,!lvl,lvl?C_MUT:[61,54,41],'right');ry+=5.3;}
+ function repRow(n,par,lvl){var part=Math.round(n.poss/par.poss*100),pp=pcR(n.ppp,def),ind=lvl?5:0,fs1=lvl?7:8,bh=lvl?2.6:3.6;
+  tx(d,clipT(d,n.n,52-ind,fs1,!lvl),M+4+ind,ry+cbl(fs1),fs1,!lvl,lvl?[61,54,41]:C_TX);
+  qf(d,lvl?[241,235,218]:[238,230,210]);d.roundedRect(bx,ry-bh/2,bw,bh,1,1,'F');qf(d,pp);if(lvl){d.setGState(new d.GState({opacity:0.6}));}d.roundedRect(bx,ry-bh/2,Math.max(1.2,bw*part/100),bh,1,1,'F');if(lvl){d.setGState(new d.GState({opacity:1}));}
+  tx(d,part+' %',bx+bw+9,ry+cbl(lvl?6.4:7),lvl?6.4:7,true,C_TX,'right');
+  var t=(n.ppp!=null?n.ppp.toFixed(2):'—')+' PPP';d.setFont('helvetica','bold');d.setFontSize(6.4);var cw2=17;if(lvl){qf(d,[255,255,255]);qd(d,pp);d.setLineWidth(0.35);d.roundedRect(bx+bw+11.5,ry-2.2,cw2,4.4,2.2,2.2,'FD');tx(d,t,bx+bw+11.5+cw2/2,ry+cbl(6.4),6.4,true,pp,'center');}else{qf(d,pp);d.roundedRect(bx+bw+11.5,ry-2.2,cw2,4.4,2.2,2.2,'F');tx(d,t,bx+bw+11.5+cw2/2,ry+cbl(6.4),6.4,true,[255,255,255],'center');}
+  tx(d,n.poss+' poss.  ·  '+n.pts+' pts',W-M-3,ry+cbl(6.2),6.2,!lvl,lvl?C_MUT:[61,54,41],'right');ry+=5.3;}
  fams.forEach(function(f){repRow(f,root,0);f.kids.forEach(function(s){repRow(s,f,1);});});
  y=ry+4;
  /* ===== PAGE : bulles ===== */
